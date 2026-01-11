@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Brain Rot Stealer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>🧠 Brain Rot Stealer 🧠</h1>
+    <p id="brainRotDisplay">Brain Rot: 0 €</p>
+    <p id="rateDisplay">Income: 0 €/sec</p>
+
+    <button id="clickButton">Steal Brain Rot!</button>
+    <button id="stealButton">Attempt Steal</button>
+    <button id="inventoryButton">📊 View Inventory & Stats</button>
+
+    <div id="charactersList"></div>
+
+    <!-- Inventory Modal -->
+    <div id="inventoryModal" class="modal">
+        <div class="modal-content">
+            <span id="closeInventory">&times;</span>
+            <h2>Your Brainrot Euros Dashboard</h2>
+            <p id="rateSummary"></p>
+            <div id="inventoryContent"></div>
+        </div>
+    </div>
+
+    <p id="winMessage" style="display:none;">💀 You win! Your mind has completely rotted and turned into Euros!</p>
+    <script src="script.js"></script>
+</body>
+</html>

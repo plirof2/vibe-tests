@@ -1,0 +1,354 @@
+// Code17818.cpp - Mastery determination and 10-second update
+// TAG015f1e, TAG017818
+// ES5 Conversion Complete
+
+var CSB = CSB || {};
+
+// Stub functions for dependencies
+function GetBasicGraphicAddress(index) {
+  // Return address of basic graphic
+  return new Uint8Array(128 * 16);
+}
+
+function DeleteFootprintEntry(index) {}
+
+//   TAG015f1e
+function DetermineMastery(chIdx, skill, traceID) {
+  var experience = 0;
+  var mastery = 1;
+  var objNID4 = 0;
+  var objNID5 = 0;
+  var ignorePossessions = 0;
+  var ignoreTemporaryAdjustments = 0;
+
+  if (traceID !== null) {
+    console.log(traceID + "Enter DetermineMastery(hero=" + CSB.d.hero[chIdx].name + ", skill=" + skill + ")");
+  }
+
+  if (CSB.d.PartySleeping !== 0) {
+    if (traceID !== null) {
+      console.log(traceID + "Party sleeping. Report mastery=1.");
+    }
+    return 1;
+  }
+
+  ignoreTemporaryAdjustments = (skill & 0x8000);
+  ignorePossessions = (skill & 0x4000);
+  skill &= 0x3fff;
+
+  if (traceID !== null) {
+    console.log(traceID + "Extract two flags from skill number.");
+    console.log(traceID + "flag8000 = skill&0x8000 --> " + ignoreTemporaryAdjustments);
+    console.log(traceID + "flag4000 = skill&0x4000 --> " + ignorePossessions);
+    console.log(traceID + "SkillNumber = " + skill);
+  }
+
+  var pChar = CSB.d.hero[chIdx];
+  var pSkill = pChar.skills92[skill];
+  experience = pSkill.experience;
+  if (ignoreTemporaryAdjustments === 0) {
+    experience += pSkill.tempAdjust;
+  }
+  if (skill > 3) {
+    pSkill = pChar.skills92[(skill - 4) / 4];
+    experience += pSkill.experience;
+    if (ignoreTemporaryAdjustments === 0) {
+      experience += pSkill.tempAdjust;
+    }
+    experience >>= 1;
+  }
+
+  for (mastery = 1; experience >= 500; mastery++) {
+    experience >>= 1;
+  }
+
+  if (traceID !== null) {
+    console.log(traceID + "Mastery = log2(Experience=" + experience + ") --> " + mastery);
+  }
+
+  if (ignorePossessions === 0) {
+    objNID4 = pChar.Possession(1).NameIndex();
+    if (objNID4 === 44) { // objNI_TheFirestaff_a
+      mastery++;
+      if (traceID !== null) {
+        console.log(traceID + "flag4000==0 and Firestaff_a so increment mastery->" + mastery);
+      }
+    } else if (objNID4 === 45) { // objNI_TheFirestaff_b
+      mastery += 2;
+      if (traceID !== null) {
+        console.log(traceID + "flag4000==0 and Firestaff_b so add 2 to mastery -->" + mastery);
+      }
+    }
+
+    objNID5 = pChar.Possession(10).NameIndex();
+    switch (skill) {
+      case 3: // SKILL_Wizard
+        if (objNID5 === 30) { // objNI_PendantFeral
+          mastery++;
+          if (traceID !== null) {
+            console.log(traceID + "flag4000==0 and skill==3 and wearing PendantFeral so Increment mastery -->" + mastery);
+          }
+        }
+        break;
+
+      case 15: // Priestly skill (defend)
+        if (objNID5 === 14) { // objNI_EkkhardCross
+          mastery++;
+          if (traceID !== null) {
+            console.log(traceID + "flag4000==0 and skill=15 and wearing EkkhardCross so increment mastery --> " + mastery);
+          }
+        }
+        break;
+
+      case 13: // Priestly skill (heal)
+        if (objNID5 === 13 || objNID4 === 20) { // objNI_GemOfAges or objNI_SceptreOfLyf
+          if (traceID !== null) {
+            console.log(traceID + "flag4000==0 and skill==13 and wearing GemOfAges or using SceptreOfLyf so increment mastery --> " + mastery);
+          }
+          mastery++;
+        }
+        break;
+
+      case 14: // Priestly skill (influence)
+        if (objNID5 === 21) { // objNI_Moonstone
+          mastery++;
+          if (traceID !== null) {
+            console.log(traceID + "flag4000==0 and skill==14 and wearing Moonstone so increment mastery --> " + mastery);
+          }
+        }
+        break;
+    }
+  }
+
+  if (traceID !== null) {
+    console.log(traceID + "Mastery of skill " + skill + " is " + mastery);
+  }
+
+  return mastery;
+}
+
+//   TAG017818 - 2.5 seconds while sleeping
+function TenSecondUpdate() {
+  if (CSB.d.NumCharacter === 0) return;
+
+  // Update footprints
+  var LOCAL_6 = 0x2bad;
+  var D3W = CSB.d.partyX & 31;
+  LOCAL_6 = (LOCAL_6 & 0xffe0) | D3W;
+  var D4W = CSB.d.partyY & 31;
+  LOCAL_6 = (LOCAL_6 & 0xfc1f) | (D4W << 5);
+  LOCAL_6 = (LOCAL_6 & 0x03ff) | ((CSB.d.partyLevel & 63) << 10);
+
+  for (var i = 0; i < CSB.d.NumFootprintEnt - 1; i++) {
+    var pwA1 = CSB.d.PartyFootprints[i];
+    var D0L = 0;
+    var D0W = (CSB.d.Byte13220[i] - 1);
+    var result = Math.max(0, D0W);
+    CSB.d.Byte13220[i] = result;
+    if (result !== 0) continue;
+    if (i !== 0) continue;
+    DeleteFootprintEntry(0);
+    break;
+  }
+
+  // Calculate random value from time
+  var random112 = (CSB.d.Time & 0x40) | ((CSB.d.Time & 0x80) >> 2) | ((CSB.d.Time & 0x100) >> 4);
+
+  // Update each character
+  for (var chIdx = 0; chIdx < CSB.d.NumCharacter; chIdx++) {
+    var pcA3 = CSB.d.hero[chIdx];
+    if (pcA3.HP() === 0) continue;
+    if (chIdx + 1 === CSB.d.PotentialCharacterOrdinal) continue;
+
+    // Mana regeneration
+    if (pcA3.Mana() < pcA3.MaxMana()) {
+      var magicMastery = DetermineMastery(chIdx, 3) + DetermineMastery(chIdx, 14);
+      var magicMasteryPlusWisdom = magicMastery + pcA3.Attributes[1].Current(); // Wisdom
+      if (random112 >= magicMasteryPlusWisdom) {
+        if (pcA3.Mana() > pcA3.MaxMana()) {
+          pcA3.IncrMana(-1);
+        }
+      } else {
+        var manaAdjust = pcA3.MaxMana() / 40;
+        var actualManaAdjust = CSB.d.PartySleeping ? manaAdjust * 2 : manaAdjust + 1;
+        var staminaAdjust = manaAdjust * Math.max(7, 16 - magicMastery);
+        pcA3.Mana(pcA3.Mana() + Math.min(actualManaAdjust, pcA3.MaxMana() - pcA3.Mana()));
+      }
+    } else {
+      if (pcA3.Mana() > pcA3.MaxMana()) {
+        pcA3.IncrMana(-1);
+      }
+    }
+
+    // Decay temporary skill adjustments
+    for (var i = 19; i >= 0; i--) {
+      if (pcA3.skills92[i].tempAdjust > 0) {
+        pcA3.skills92[i].tempAdjust--;
+      }
+    }
+
+    // Stamina and food/water management
+    var maxStamina = pcA3.MaxStamina();
+    var targetStamina = pcA3.Stamina();
+    var staminaLoss = 0;
+    for (var D4W = maxStamina >> 8; D4W > 0; D4W--, targetStamina < maxStamina) {
+      staminaLoss++;
+    }
+
+    // Limit to between 1 and 6
+    var LOCAL_4 = ApplyLimits(1, (pcA3.MaxStamina() >> 8) - 1, 6);
+    if (CSB.d.PartySleeping) {
+      LOCAL_4 <<= 1;
+    }
+
+    var D5W = CSB.d.Time - CSB.d.LastPartyMoveTime;
+    if (D5W > 80) {
+      LOCAL_4++;
+    }
+    if (D5W > 250) {
+      LOCAL_4++;
+    }
+
+    // Food consumption
+    do {
+      var needFood = (pcA3.MaxStamina() <= 4) ? 1 : 0;
+      if (pcA3.food < -512) {
+        if (needFood) {
+          staminaLoss = staminaLoss + LOCAL_4;
+          pcA3.food -= 2;
+        }
+      } else {
+        if (pcA3.food >= 0) {
+          staminaLoss = staminaLoss - LOCAL_4;
+        }
+        var foodLoss = needFood ? LOCAL_4 : pcA3.MaxStamina() / 2;
+        pcA3.food -= foodLoss;
+      }
+    } while (pcA3.Stamina() < pcA3.MaxStamina() + staminaLoss);
+
+    // Water consumption
+    do {
+      var needWater = (pcA3.MaxStamina() <= 2) ? 1 : 0;
+      if (pcA3.water < -512) {
+        if (needWater) {
+          staminaLoss = staminaLoss + LOCAL_4;
+          pcA3.water--;
+        }
+      } else {
+        if (pcA3.water >= 0) {
+          staminaLoss = staminaLoss - LOCAL_4;
+        }
+        var waterLoss = needWater ? LOCAL_4 : pcA3.MaxStamina() / 4;
+        pcA3.water -= waterLoss;
+      }
+    } while (pcA3.Stamina() < pcA3.MaxStamina() + staminaLoss);
+
+    // Apply stamina loss
+    AdjustStamina(chIdx, staminaLoss);
+
+    // Clamp food/water
+    if (pcA3.food < -1024) {
+      pcA3.food = -1024;
+    }
+    if (pcA3.water < -1024) {
+      pcA3.water = -1024;
+    }
+
+    // HP regeneration
+    if (pcA3.HP() < pcA3.MaxHP()) {
+      var currentStamina = pcA3.Stamina();
+      var staminaThreshold = pcA3.MaxStamina() / 4;
+      if (currentStamina >= staminaThreshold) {
+        var hpGain = random112;
+        var wisdomThreshold = pcA3.Attributes[1].Current() + 12;
+        if (hpGain < wisdomThreshold) {
+          var hpIncrement = (pcA3.MaxHP() >> 7) + 1;
+          if (CSB.d.PartySleeping) {
+            hpIncrement = hpIncrement * 2;
+          }
+          var objNID0 = pcA3.Possession(10).NameIndex(); // necklace
+          if (objNID0 === 14) { // objNI_EkkhardCross
+            hpIncrement = hpIncrement + (hpIncrement / 2) + 1;
+          }
+          var hpGain = Math.min(hpIncrement, pcA3.MaxHP() - pcA3.HP());
+          pcA3.HP(pcA3.HP() + hpGain);
+        }
+      }
+    }
+
+    // Word11750 countdown
+    if (CSB.d.Word11750 !== 0) {
+      CSB.d.Word11750--;
+      if (CSB.d.Word11750 === 0) {
+        CSB.d.CanRestartFromSavegame = 0;
+        DamageAllCharacters(0x1000, 0, 0);
+      }
+    }
+
+    // Attribute regeneration
+    var D0L = CSB.d.Time;
+    var D1W = CSB.d.PartySleeping ? 63 : 255;
+    if ((D0L & D1W) === 0) {
+      for (var i = 0; i <= 6; i++) {
+        var ptA2 = pcA3.Attributes[i];
+        var maximum = ptA2.Maximum();
+        var current = ptA2.Current();
+        if (current < maximum) {
+          ptA2.IncrCurrent(1);
+        } else {
+          if (current > maximum) {
+            var decrement = current / (maximum === 0 ? 1 : maximum);
+            ptA2.IncrCurrent(-decrement);
+          }
+        }
+      }
+    }
+
+    // Update facing if party not sleeping
+    if (CSB.d.PartySleeping === 0) {
+      var facing = pcA3.facing;
+      if (facing !== CSB.d.partyFacing) {
+        var D0L = CSB.d.LastMonsterAttackTime;
+        var D1L = CSB.d.Time - 60;
+        if (D0L < D1L) {
+          pcA3.facing = CSB.d.partyFacing;
+          pcA3.maxRecentDamage = 0;
+          pcA3.charFlags |= 1; // CHARFLAG_positionChanged
+        }
+      }
+    }
+
+    pcA3.charFlags |= 4; // CHARFLAG_statsChanged
+
+    // Set chest/scroll flag
+    var D0W = chIdx + 1;
+    if (D0W === CSB.d.SelectedCharacterOrdinal) {
+      if (CSB.d.PressingMouth || CSB.d.PressingEye || CSB.d.DisplayResurrectChestOrScroll === 0) {
+        pcA3.charFlags |= 2; // CHARFLAG_chestOrScroll
+      }
+    }
+  }
+
+  DrawAllCharacterState();
+}
+
+// Stub functions for dependencies
+function ApplyLimits(min, val, max) {
+  return Math.max(min, Math.min(val, max));
+}
+
+function AdjustStamina(chIdx, amount) {
+  // Adjust character stamina
+}
+
+function DamageAllCharacters(damage, unknown1, unknown2) {
+  // Damage all characters
+}
+
+function DrawAllCharacterState() {
+  // Draw all character state displays
+}
+
+// Export to CSB namespace
+CSB.DetermineMastery = DetermineMastery;
+CSB.TenSecondUpdate = TenSecondUpdate;

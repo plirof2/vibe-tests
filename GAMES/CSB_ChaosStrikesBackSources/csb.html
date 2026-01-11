@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chaos Strikes Back - Web Version</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #1a1a1a;
+      color: #e0e0e0;
+      font-family: 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #gameContainer {
+      margin: 20px;
+      border: 2px solid #444;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    #gameCanvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background-color: #000;
+    }
+
+    #controlPanel {
+      margin: 10px 0;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    #controlPanel button {
+      padding: 10px 20px;
+      background: #3a3a3a;
+      color: #e0e0e0;
+      border: 1px solid #555;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      min-width: 100px;
+    }
+
+    #controlPanel button:hover {
+      background: #4a4a4a;
+    }
+
+    #controlPanel button:active {
+      background: #2a2a2a;
+    }
+
+    #controlPanel button:disabled {
+      background: #1a1a1a;
+      color: #666;
+      cursor: not-allowed;
+    }
+
+    #scalingInfo {
+      margin: 5px 0;
+      font-size: 12px;
+      color: #888;
+    }
+
+    #scalingInfo a {
+      color: #4a9eff;
+      text-decoration: none;
+    }
+
+    #scalingInfo a:hover {
+      text-decoration: underline;
+    }
+
+    #debugConsole {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      width: 400px;
+      max-height: 300px;
+      background: rgba(0, 0, 0, 0.9);
+      border: 1px solid #555;
+      padding: 10px;
+      font-size: 12px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+    }
+
+    #debugOutput {
+      color: #0f0;
+      max-height: 200px;
+      overflow-y: auto;
+      word-wrap: break-word;
+    }
+
+    #debugLog {
+      margin-top: 10px;
+      border-top: 1px solid #444;
+      padding-top: 5px;
+      color: #888;
+    }
+
+    #touchControls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 50px;
+      z-index: 100;
+      touch-action: none;
+    }
+
+    #touchControls.dragging {
+      opacity: 0.8;
+    }
+
+    #touchDpad {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      touch-action: none;
+    }
+
+    #touchActions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      touch-action: none;
+    }
+
+    .touch-row {
+      display: flex;
+      gap: 5px;
+    }
+
+    .touch-btn {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .touch-btn:active {
+      background: rgba(255, 255, 255, 0.4);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Hide touch controls on desktop */
+    @media (hover: hover) and (pointer: fine) {
+      #touchControls {
+        display: none !important;
+      }
+    }
+
+    /* Mobile detection - show touch controls */
+    @media (hover: none) and (pointer: coarse) {
+      #touchControls {
+        display: flex !important;
+      }
+      #gameContainer {
+        margin: 5px;
+      }
+      #controlPanel {
+        margin: 5px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Game Container -->
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <!-- Scaling Info -->
+  <div id="scalingInfo">
+    Canvas: <span id="canvasSizeDisplay">640x400</span> |
+    Press +/- to resize | <a href="javascript:resetScaling()">Reset</a>
+  </div>
+
+  <!-- Control Panel -->
+  <div id="controlPanel">
+    <button id="btnStart">Start Game</button>
+    <button id="btnFullscreen">Fullscreen</button>
+    <button id="btnSave" disabled>Save Game</button>
+    <button id="btnLoad" disabled>Load Game</button>
+    <button id="btnDebug">Toggle Debug</button>
+  </div>
+
+  <!-- Debug Console -->
+  <div id="debugConsole">
+    <div id="debugOutput"></div>
+    <div id="debugLog"></div>
+  </div>
+
+  <!-- Touch Controls for Mobile (Draggable) -->
+  <div id="touchControls">
+    <!-- D-Pad -->
+    <div id="touchDpad">
+      <div class="touch-btn" data-key="UP">↑</div>
+      <div class="touch-row">
+        <div class="touch-btn" data-key="LEFT">←</div>
+        <div class="touch-btn" data-key="DOWN">↓</div>
+        <div class="touch-btn" data-key="RIGHT">→</div>
+      </div>
+    </div>
+    <!-- Action Buttons -->
+    <div id="touchActions">
+      <div class="touch-btn" data-key="ENTER">✓</div>
+      <div class="touch-btn" data-key="ESC">✕</div>
+      <div class="touch-btn" data-key="SPACE">␣</div>
+    </div>
+  </div>
+
+  <!-- Phase 1: ES5 Helpers (MUST LOAD FIRST) -->
+  <script src="js/ES5_Helpers.js"></script>
+
+  <!-- Phase 2: Core Types -->
+  <script src="js/types.js"></script>
+  <script src="js/stdafx.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/objects.js"></script>
+
+  <!-- Phase 3: Core Utilities -->
+  <script src="js/utility.js"></script>
+  <script src="js/system.js"></script>
+
+  <!-- Phase 4: Decompression -->
+  <script src="js/decompression/ExpandData.js"></script>
+  <script src="js/decompression/LZW.js"></script>
+
+  <!-- Phase 5: Timer System -->
+  <script src="js/timer/Timer.js"></script>
+  <script src="js/timer/VBL.js"></script>
+
+  <!-- Phase 6: Graphics Engine -->
+  <script src="js/graphics/Graphics.js"></script>
+  <script src="js/graphics/Bitmaps.js"></script>
+  <script src="js/graphics/Viewport.js"></script>
+
+  <!-- Phase 7: Character & Combat -->
+  <script src="js/Character.js"></script>
+  <script src="js/Monster.js"></script>
+  <script src="js/Attack.js"></script>
+  <script src="js/Magic.js"></script>
+
+  <!-- Phase 8: Core Game Systems -->
+  <script src="js/CSBCode.js"></script>
+  <script src="js/MoveObject.js"></script>
+  <script src="js/Teleport.js"></script>
+  <script src="js/SaveGame.js"></script>
+  <script src="js/DSA.js"></script>
+
+  <!-- Phase 9: Code Functions - Batch 17 -->
+  <script src="js/Chaos.js"></script>
+  <script src="js/Code11f52.js"></script>
+  <script src="js/Code13ea4.js"></script>
+  <script src="js/Code17818.js"></script>
+
+  <!-- Phase 10: Code Functions - More -->
+  <script src="js/Code1f9e6.js"></script>
+  <script src="js/Code222ea.js"></script>
+  <script src="js/Code390e.js"></script>
+  <script src="js/Code51a4.js"></script>
+  <script src="js/Codea59a.js"></script>
+
+  <!-- Phase 11: Optional Features -->
+  <script src="js/RC4.js"></script>
+  <script src="js/Recording.js"></script>
+  <script src="js/Translation.js"></script>
+  <script src="js/Sound.js"></script>
+
+  <!-- Phase 12: UI, Mouse, Platform -->
+  <script src="js/Menu.js"></script>
+  <script src="js/Mouse.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/Main.js"></script>
+
+  <!-- Phase 13: Game Header (defines constants/stubs) -->
+  <script src="js/CSB.js"></script>
+
+  <!-- Phase 14: Game Initialization & Save/Load System -->
+  <script>
+    // Initialize CSB namespace
+    var CSB = window.CSB || {};
+
+    // ========================================
+    // Canvas Scaling
+    // ========================================
+
+    var canvasScale = 2.0;
+    var canvasBaseWidth = 320;
+    var canvasBaseHeight = 200;
+    var currentCanvasWidth = 640;
+    var currentCanvasHeight = 400;
+    var minScale = 1.0;
+    var maxScale = 4.0;
+
+    function parseScalingFromURL() {
+      var params = new URLSearchParams(window.location.search);
+      var scaleParam = params.get('scale');
+      if (scaleParam) {
+        var parsed = parseFloat(scaleParam);
+        if (!isNaN(parsed)) {
+          canvasScale = Math.max(minScale, Math.min(maxScale, parsed));
+        }
+      }
+    }
+
+    function resizeCanvas() {
+      currentCanvasWidth = Math.floor(canvasBaseWidth * canvasScale);
+      currentCanvasHeight = Math.floor(canvasBaseHeight * canvasScale);
+      var canvas = document.getElementById('gameCanvas');
+      canvas.width = currentCanvasWidth;
+      canvas.height = currentCanvasHeight;
+      document.getElementById('canvasSizeDisplay').textContent =
+        currentCanvasWidth + 'x' + currentCanvasHeight;
+    }
+
+    function changeScaling(delta) {
+      canvasScale = Math.max(minScale, Math.min(maxScale, canvasScale + delta));
+      resizeCanvas();
+      if (CSB.MarkViewportUpdated) {
+        CSB.MarkViewportUpdated(0);
+      }
+    }
+
+    function resetScaling() {
+      canvasScale = 2.0;
+      resizeCanvas();
+      if (CSB.MarkViewportUpdated) {
+        CSB.MarkViewportUpdated(0);
+      }
+    }
+
+    window.resetScaling = resetScaling;
+
+    function setupScalingControls() {
+      parseScalingFromURL();
+      resizeCanvas();
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === '=' || e.key === '+') {
+          changeScaling(0.1);
+          e.preventDefault();
+        } else if (e.key === '-' || e.key === '_') {
+          changeScaling(-0.1);
+          e.preventDefault();
+        }
+      });
+    }
+
+    // ========================================
+    // Debug Console
+    // ========================================
+
+    var debugEnabled = false;
+    var debugMessages = [];
+    var maxDebugMessages = 100;
+
+    function debugLog(msg) {
+      if (debugEnabled) {
+        var timestamp = new Date().toLocaleTimeString();
+        var fullMsg = '[' + timestamp + '] ' + msg;
+        debugMessages.push(fullMsg);
+        if (debugMessages.length > maxDebugMessages) {
+          debugMessages.shift();
+        }
+        updateDebugConsole();
+      }
+    }
+
+    function updateDebugConsole() {
+      var output = document.getElementById('debugOutput');
+      var log = document.getElementById('debugLog');
+      if (output && log) {
+        output.innerHTML = debugMessages.join('<br>');
+        log.innerHTML = 'Total messages: ' + debugMessages.length;
+        output.scrollTop = output.scrollHeight;
+      }
+    }
+
+    // Override CSB.log to capture debug output
+    if (typeof CSB.log === 'function') {
+      var originalLog = CSB.log;
+      CSB.log = function() {
+        var msg = Array.prototype.slice.call(arguments).join(' ');
+        debugLog(msg);
+        originalLog.apply(CSB, arguments);
+      };
+    }
+
+    // ========================================
+    // Save/Load System
+    // ========================================
+
+    var SAVE_SLOT = 'csb_savegame';
+    var SAVE_VERSION = '1.0';
+
+    function getGameState() {
+      var state = null;
+      try {
+        if (typeof CSB.d !== 'undefined' && CSB.d !== null) {
+          state = {
+            version: SAVE_VERSION,
+            timestamp: Date.now(),
+            partyX: CSB.d.partyX || 0,
+            partyY: CSB.d.partyY || 0,
+            partyFacing: CSB.d.partyFacing || 0,
+            level: CSB.d.LoadedLevel || 0,
+            characters: [],
+            objects: [],
+            timers: []
+          };
+
+          // Serialize party
+          if (CSB.d.Party) {
+            for (var i = 0; i < CSB.d.Party.length; i++) {
+              var ch = CSB.d.Party[i];
+              if (ch) {
+                state.characters.push({
+                  index: i,
+                  name: ch.name || '',
+                  title: ch.title || '',
+                  hp: ch.HP || 0,
+                  maxHp: ch.maxHP || 0,
+                  mana: ch.mana || 0,
+                  maxMana: ch.maxMana || 0,
+                  stamina: ch.stamina || 0,
+                  maxStamina: ch.maxStamina || 0,
+                  food: ch.food || 0,
+                  water: ch.water || 0,
+                  experience: ch.experience || []
+                });
+              }
+            }
+          }
+
+          // Serialize objects if available
+          if (CSB.d.objectList) {
+            for (var j = 0; j < Math.min(CSB.d.objectList.length, 100); j++) {
+              var obj = CSB.d.objectList[j];
+              if (obj) {
+                state.objects.push({
+                  type: obj.type || 0,
+                  position: obj.position || 0
+                });
+              }
+            }
+          }
+
+          // Serialize timers if available
+          if (CSB.d.timerList) {
+            for (var k = 0; k < Math.min(CSB.d.timerList.length, 50); k++) {
+              var timer = CSB.d.timerList[k];
+              if (timer) {
+                state.timers.push({
+                  time: timer.m_time || 0,
+                  type: timer.timerFunction || 0
+                });
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Error getting game state: ' + e.message);
+      }
+      return state;
+    }
+
+    function restoreGameState(state) {
+      try {
+        if (!state || state.version !== SAVE_VERSION) {
+          throw new Error('Invalid save version or corrupted save data');
+        }
+
+        // Restore party position
+        if (typeof CSB.d !== 'undefined' && CSB.d !== null) {
+          if (state.partyX !== undefined) CSB.d.partyX = state.partyX;
+          if (state.partyY !== undefined) CSB.d.partyY = state.partyY;
+          if (state.partyFacing !== undefined) CSB.d.partyFacing = state.partyFacing;
+          if (state.level !== undefined) CSB.d.LoadedLevel = state.level;
+
+          // Restore characters
+          if (state.characters && CSB.d.Party) {
+            for (var i = 0; i < state.characters.length; i++) {
+              var chData = state.characters[i];
+              var ch = CSB.d.Party[chData.index];
+              if (ch) {
+                if (chData.name) ch.name = chData.name;
+                if (chData.title) ch.title = chData.title;
+                if (chData.hp) ch.HP = chData.hp;
+                if (chData.maxHp) ch.maxHP = chData.maxHp;
+                if (chData.mana) ch.mana = chData.mana;
+                if (chData.maxMana) ch.maxMana = chData.maxMana;
+                if (chData.stamina) ch.stamina = chData.stamina;
+                if (chData.maxStamina) ch.maxStamina = chData.maxStamina;
+                if (chData.food) ch.food = chData.food;
+                if (chData.water) ch.water = chData.water;
+                if (chData.experience) ch.experience = chData.experience;
+              }
+            }
+          }
+
+          // Restore objects
+          if (state.objects && CSB.d.objectList) {
+            for (var j = 0; j < Math.min(state.objects.length, CSB.d.objectList.length); j++) {
+              var objData = state.objects[j];
+              var obj = CSB.d.objectList[j];
+              if (obj) {
+                if (objData.type !== undefined) obj.type = objData.type;
+                if (objData.position !== undefined) obj.position = objData.position;
+              }
+            }
+          }
+
+          // Restore timers
+          if (state.timers && CSB.d.timerList) {
+            for (var k = 0; k < Math.min(state.timers.length, CSB.d.timerList.length); k++) {
+              var timerData = state.timers[k];
+              var timer = CSB.d.timerList[k];
+              if (timer) {
+                if (timerData.time !== undefined) timer.m_time = timerData.time;
+                if (timerData.type !== undefined) timer.timerFunction = timerData.type;
+              }
+            }
+          }
+
+          // Mark viewport as updated
+          if (CSB.MarkViewportUpdated) {
+            CSB.MarkViewportUpdated(0);
+          }
+        }
+      } catch (e) {
+        console.error('Error restoring game state: ' + e.message);
+        throw e;
+      }
+    }
+
+    function saveGame() {
+      try {
+        if (typeof CSB.d !== 'undefined' && CSB.d !== null) {
+          var state = getGameState();
+          if (state) {
+            localStorage.setItem(SAVE_SLOT, JSON.stringify(state));
+            alert('Game saved successfully!\n\nTimestamp: ' + new Date(state.timestamp).toLocaleString());
+            debugLog('Game saved at ' + new Date(state.timestamp).toLocaleString());
+          } else {
+            alert('No game state to save.');
+          }
+        } else {
+          alert('Game not initialized. Please start the game first.');
+        }
+      } catch (e) {
+        alert('Save failed: ' + e.message + '\n\n' + e.stack);
+        debugLog('Save failed: ' + e.message);
+      }
+    }
+
+    function loadGame() {
+      try {
+        var saveData = localStorage.getItem(SAVE_SLOT);
+        if (saveData) {
+          var state = JSON.parse(saveData);
+          restoreGameState(state);
+          alert('Game loaded successfully!\n\nTimestamp: ' + new Date(state.timestamp).toLocaleString());
+          debugLog('Game loaded from ' + new Date(state.timestamp).toLocaleString());
+        } else {
+          alert('No saved game found.');
+          debugLog('No saved game found');
+        }
+      } catch (e) {
+        alert('Load failed: ' + e.message + '\n\nSave data may be corrupted.');
+        debugLog('Load failed: ' + e.message);
+      }
+    }
+
+    function hasSavedGame() {
+      try {
+        return localStorage.getItem(SAVE_SLOT) !== null;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ========================================
+    // Fullscreen Toggle
+    // ========================================
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function(err) {
+          alert('Fullscreen error: ' + err.message);
+          debugLog('Fullscreen error: ' + err.message);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // ========================================
+    // Touch Controls (Draggable)
+    // ========================================
+
+    var touchControls = null;
+    var touchDragState = {
+      isDragging: false,
+      startX: 0,
+      startY: 0,
+      elementX: 0,
+      elementY: 0
+    };
+
+    function setupTouchControls() {
+      touchControls = document.getElementById('touchControls');
+
+      // Mobile detection
+      var isMobile = ('ontouchstart' in window) ||
+                     (navigator.maxTouchPoints > 0) ||
+                     /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        touchControls.style.display = 'flex';
+        setupTouchButtons();
+        setupDraggableControls();
+        debugLog('Touch controls enabled for mobile device');
+      } else {
+        debugLog('Desktop detected - touch controls disabled');
+      }
+    }
+
+    function setupTouchButtons() {
+      var touchBtns = document.querySelectorAll('.touch-btn');
+      touchBtns.forEach(function(btn) {
+        btn.addEventListener('touchstart', function(e) {
+          e.preventDefault();
+          var keyName = this.getAttribute('data-key');
+          var keyCode = getTouchKeyCode(keyName);
+          if (keyCode !== null && CSB.UI_PushKey) {
+            CSB.UI_PushKey(keyCode);
+            debugLog('Touch: ' + keyName);
+            this.classList.add('touch-active');
+          }
+        });
+
+        btn.addEventListener('touchend', function(e) {
+          e.preventDefault();
+          this.classList.remove('touch-active');
+        });
+
+        btn.addEventListener('touchcancel', function(e) {
+          e.preventDefault();
+          this.classList.remove('touch-active');
+        });
+      });
+    }
+
+    function getTouchKeyCode(keyName) {
+      var keyMap = {};
+      keyMap['UP'] = CSB.KEY_UP;
+      keyMap['DOWN'] = CSB.KEY_DOWN;
+      keyMap['LEFT'] = CSB.KEY_LEFT;
+      keyMap['RIGHT'] = CSB.KEY_RIGHT;
+      keyMap['ENTER'] = CSB.KEY_ENTER;
+      keyMap['ESC'] = CSB.KEY_ESC;
+      keyMap['SPACE'] = CSB.KEY_SPACE;
+      return keyMap[keyName] || null;
+    }
+
+    function setupDraggableControls() {
+      if (!touchControls) return;
+
+      touchControls.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 1 && !e.target.classList.contains('touch-btn')) {
+          touchDragState.isDragging = true;
+          touchDragState.startX = e.touches[0].clientX;
+          touchDragState.startY = e.touches[0].clientY;
+          touchDragState.elementX = touchControls.offsetLeft;
+          touchDragState.elementY = touchControls.offsetTop;
+          touchControls.classList.add('dragging');
+        }
+      });
+
+      touchControls.addEventListener('touchmove', function(e) {
+        if (touchDragState.isDragging && e.touches.length === 1) {
+          e.preventDefault();
+          var deltaX = e.touches[0].clientX - touchDragState.startX;
+          var deltaY = e.touches[0].clientY - touchDragState.startY;
+          touchControls.style.left = (touchDragState.elementX + deltaX) + 'px';
+          touchControls.style.top = (touchDragState.elementY + deltaY) + 'px';
+          touchControls.style.bottom = 'auto';
+        }
+      });
+
+      touchControls.addEventListener('touchend', function(e) {
+        if (touchDragState.isDragging) {
+          touchDragState.isDragging = false;
+          touchControls.classList.remove('dragging');
+        }
+      });
+
+      touchControls.addEventListener('touchcancel', function(e) {
+        if (touchDragState.isDragging) {
+          touchDragState.isDragging = false;
+          touchControls.classList.remove('dragging');
+        }
+      });
+    }
+
+    // ========================================
+    // Game Initialization
+    // ========================================
+
+    var gameInitialized = false;
+    var gameRunning = false;
+
+    function initGame() {
+      debugLog('Initializing CSB...');
+
+      // Check if scripts loaded
+      if (typeof CSB.Main !== 'function') {
+        alert('Error: Game scripts not loaded properly.\nPlease refresh the page.');
+        debugLog('Error: CSB.Main not found - scripts may not have loaded');
+        return;
+      }
+
+      try {
+        // Update button states
+        document.getElementById('btnSave').disabled = false;
+        document.getElementById('btnLoad').disabled = !hasSavedGame();
+        document.getElementById('btnStart').textContent = 'Restart Game';
+
+        // Start the game
+        CSB.Main();
+        gameInitialized = true;
+        gameRunning = true;
+        debugLog('Game initialized successfully');
+      } catch (e) {
+        alert('Game initialization error: ' + e.message + '\n\n' + e.stack);
+        debugLog('Game initialization error: ' + e.message);
+        console.error(e);
+      }
+    }
+
+    // ========================================
+    // Setup Event Listeners
+    // ========================================
+
+    function setupEventListeners() {
+      // Start button
+      document.getElementById('btnStart').addEventListener('click', function() {
+        initGame();
+      });
+
+      // Fullscreen button
+      document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+
+      // Save button
+      document.getElementById('btnSave').addEventListener('click', function() {
+        if (gameInitialized && gameRunning) {
+          saveGame();
+        } else {
+          alert('Game not running. Please start the game first.');
+        }
+      });
+
+      // Load button
+      document.getElementById('btnLoad').addEventListener('click', function() {
+        loadGame();
+        // Enable Save button after loading
+        document.getElementById('btnSave').disabled = false;
+      });
+
+      // Debug toggle button
+      document.getElementById('btnDebug').addEventListener('click', function() {
+        debugEnabled = !debugEnabled;
+        var console = document.getElementById('debugConsole');
+        console.style.display = debugEnabled ? 'block' : 'none';
+        this.textContent = debugEnabled ? 'Hide Debug' : 'Toggle Debug';
+        debugLog('Debug console ' + (debugEnabled ? 'enabled' : 'disabled'));
+      });
+
+      // Setup scaling controls
+      setupScalingControls();
+
+      // Setup touch controls
+      setupTouchControls();
+
+      // Wait for all scripts to load
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          debugLog('All scripts loaded');
+          debugLog('Canvas size: ' + currentCanvasWidth + 'x' + currentCanvasHeight);
+          debugLog('Scale: ' + canvasScale + 'x');
+
+          // Check if saved game exists
+          if (hasSavedGame()) {
+            debugLog('Saved game found - Load button enabled');
+            document.getElementById('btnLoad').disabled = false;
+          } else {
+            debugLog('No saved game found');
+          }
+
+          debugLog('csb.html loaded, press Start Game to begin');
+        }, 1000);
+      });
+    }
+
+    // Initialize everything when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupEventListeners);
+    } else {
+      setupEventListeners();
+    }
+  </script>
+</body>
+</html>

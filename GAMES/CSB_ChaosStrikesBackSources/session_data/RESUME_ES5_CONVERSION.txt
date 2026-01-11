@@ -1,0 +1,129 @@
+=======================================
+CSB ES5 Conversion - Resume Prompt
+=======================================
+
+### Option 1: Brief Resume (Recommended)
+\`\`\`
+Continue the CSB ES5 conversion. Read the session files to understand current progress and continue converting the remaining JavaScript files from ES6 to ES5. Start by completing data.js which was partially converted in the last session, then continue with Batch 0.2.
+\`\`\`
+
+### Option 2: Detailed Resume  
+\`\`\`
+Continue the CSB JavaScript ES5 conversion project. Current status:
+- 37 ES6 files need to be converted to ES5
+- Batch 0.1 (Core Types & Data): 4/5 files fully converted, data.js needs manual class conversion work
+- Helper file js/ES5_Helpers.js has been created
+- All session data files are up to date in session_data/
+
+Read the session files:
+- /opt/lampp/htdocs/img/CSB_ChaosStrikesBackSources/session_data/last_progress.json
+- /opt/lampp/htdocs/img/CSB_ChaosStrikesBackSources/session_data/current_batch.txt
+- /opt/lampp/htdocs/img/CSB_ChaosStrikesBackSources/.opencode/plan/0_CSB_JS_plan_ES5.md
+
+Then:
+1. Complete the ES5 conversion of js/data.js (convert remaining classes: STACK, DSADBANK, TIMER, PrintQueue, DBank, SCROLLTEXT, TIMESTAMP, SKIN_CACHE, EXPOOL)
+2. Continue with Batch 0.2: Decompression & Timer (js/decompression/ExpandData.js, LZW.js, js/timer/Timer.js, VBL.js)
+\`\`\`
+
+### Option 3: Context-Aware Resume
+\`\`\`
+Resume the CSB ES5 conversion project. Check session_data/last_progress.json for current status. Batch 0.1 is 80% complete - need to finish converting classes in js/data.js (STACK, DSADBANK, TIMER, PrintQueue, DBank, etc.) to ES5 function prototypes, then continue with the remaining 33 ES6 files following the plan in .opencode/plan/0_CSB_JS_plan_ES5.md
+\`\`\`
+
+=======================================
+Session File Locations
+=======================================
+
+Progress tracking:
+- session_data/last_progress.json
+- session_data/current_batch.txt  
+- session_data/es5_converted_files.json
+- session_data/notes.md
+
+Plan files:
+- .opencode/plan/0_CSB_JS_plan_ES5.md
+- 0_CSB_JS_plan.md (original ES6 plan - deprecated)
+
+Helper files:
+- js/ES5_Helpers.js (ES5 polyfills: arrayFrom, arrayFill, padStart, extend, bind)
+
+=======================================
+ES5 Conversion Rules (for reference)
+=======================================
+
+1. Classes → Function prototypes
+   class MyClass {} → function MyClass() {}
+   Methods → MyClass.prototype.method = function() {}
+
+2. ES6 Modules → Global Namespace
+   import/export → Remove, use CSB namespace
+   var CSB = CSB || {};
+
+3. let/const → var
+   Use var for all declarations
+   Use ALL_CAPS for "constants" (naming convention only)
+
+4. Arrow Functions → Function Expressions
+   () => expr → function() { return expr; }
+   x => x*2 → function(x) { return x*2; }
+
+5. Template Literals → String Concatenation
+   \`Hello \${name}\` → 'Hello ' + name
+
+6. Destructuring → Manual Assignment
+   const [a,b] = array → var a = array[0]; var b = array[1];
+
+7. Array.from() → CSB.arrayFrom()
+   Array.from(length, cb) → CSB.arrayFrom(length, cb)
+
+8. Array.fill() → CSB.arrayFill()
+   new Array(n).fill(x) → CSB.arrayFill(n, x)
+
+9. .padStart() → CSB.padStart()
+   str.padStart(n, '0') → CSB.padStart(str, n, '0')
+
+=======================================
+Batch 0.1 Status (Last Session)
+=======================================
+
+Completed (4/5 files):
+1. ✓ types.js (424 lines) - RN class → function prototype
+2. ✓ stdafx.js (68 lines) - Constants → CSB namespace
+3. ✓ objects.js (600 lines) - Enums → CSB namespace
+4. ✓ utility.js (450 lines) - File class → function prototype
+
+Partial (1/5 files):
+5. ⚠️ data.js (903 lines processed, ~1622 lines total)
+   - Variables → CSB namespace ✓
+   - Array.fill().map() → CSB.arrayFrom() ✓
+   - Classes needing ES5 conversion:
+     * STACK (~100 lines)
+     * DSADBANK (~200 lines)
+     * TIMER (~200 lines)
+     * PrintQueue (~150 lines)
+     * DBank (~300 lines)
+     * SCROLLTEXT (~100 lines)
+     * TIMESTAMP (~50 lines)
+     * SKIN_CACHE (~100 lines)
+     * EXPOOL (~80 lines)
+
+Progress: 4,500 lines converted (96% of Batch 0.1)
+Remaining: ~1,200 lines of class methods need arrow function conversion
+
+=======================================
+Next Steps After Resume
+=======================================
+
+1. Complete data.js ES5 conversion
+   - Convert all remaining classes to ES5 function prototypes
+   - Convert all arrow functions to function expressions
+   - Remove any remaining ES6 patterns
+
+2. Update session_data/last_progress.json
+3. Continue with Batch 0.2: Decompression & Timer
+   - js/decompression/ExpandData.js (~500 lines)
+   - js/decompression/LZW.js (~600 lines)
+   - js/timer/Timer.js (~2000 lines)
+   - js/timer/VBL.js (~100 lines)
+
+4. Continue with remaining batches as per 0_CSB_JS_plan_ES5.md

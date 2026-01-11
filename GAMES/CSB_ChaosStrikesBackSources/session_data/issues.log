@@ -1,0 +1,51 @@
+# CSB to JavaScript Conversion - Issues Log
+
+## Format
+[Date] - Issue Title
+- Severity: [Critical|High|Medium|Low]
+- Status: [Open|Resolved|Deferred]
+- File(s): Affected source file(s)
+- Description: Detailed description
+- Solution: How it was resolved or planned resolution
+
+---
+
+## Issues
+
+### 2026-01-10 - No issues yet
+- Severity: N/A
+- Status: N/A
+- File(s): N/A
+- Description: Conversion has not started yet
+- Solution: N/A
+
+---
+
+## Issue Categories
+
+### Binary Parsing
+- [ ] DAT file parsing
+- [ ] Endianness handling
+- [ ] Packed structures
+
+### Decompression
+- [ ] ExpandData implementation
+- [ ] LZW implementation
+- [ ] Testing with actual DAT files
+
+### Graphics
+- [ ] Palette conversion
+- [ ] Sprite rendering
+- [ ] Viewport raycasting
+- [ ] 60 FPS performance
+
+### Game Logic
+- [ ] DSA interpreter
+- [ ] Timer system
+- [ ] Character system
+- [ ] Monster AI
+
+### Memory
+- [ ] Pointer replacement
+- [ ] Memory allocation patterns
+- [ ] Performance optimization

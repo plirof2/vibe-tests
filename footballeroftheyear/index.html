@@ -548,15 +548,20 @@
         }
 
         .penalty-result {
+            position: absolute;
+            top: 220px;
+            left: calc(50% - 160px);
+            width: 320px;
             text-align: center;
             font-size: 36px;
             font-weight: bold;
-            margin: 20px 0;
             padding: 20px;
             border-radius: 10px;
             text-transform: uppercase;
             letter-spacing: 3px;
             animation: pulse 0.5s ease-in-out;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.85);
         }
 
         @keyframes pulse {
@@ -1215,8 +1220,8 @@
                     <div class="shot-zone" data-zone="7">⬇️ BOTTOM CENTER</div>
                     <div class="shot-zone" data-zone="8">↘️ BOTTOM RIGHT</div>
                 </div>
+                <div class="penalty-result" id="penaltyResult" style="display: none;"></div>
             </div>
-            <div class="penalty-result" id="penaltyResult" style="display: none;"></div>
             <div style="text-align: center; margin-top: 20px;">
                 <button class="btn" id="backToMatchBtn" onclick="backToMatch()" style="display: none;">Back to Match</button>
             </div>
@@ -2384,6 +2389,7 @@
 
             const zones = document.querySelectorAll('.shot-zone');
             zones.forEach(z => z.classList.add('shot'));
+            zones.forEach(z => z.onclick = null);
 
             if (isBlocked) {
                 const defender1 = document.getElementById('defender1');

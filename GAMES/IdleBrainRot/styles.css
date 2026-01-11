@@ -1,0 +1,72 @@
+body {
+  background-color: #0d0d0d;
+  color: #cfcfcf;
+  font-family: "Comic Sans MS", sans-serif;
+  text-align: center;
+}
+
+button {
+  margin: 5px;
+  padding: 10px 20px;
+  background-color: #7a00cc;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #9a00ff;
+}
+
+.charItem {
+  background: #1b1b1b;
+  border: 1px solid #333;
+  margin: 10px;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+#rateDisplay {
+  margin-bottom: 20px;
+  color: #ffd700;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.7);
+}
+
+.modal-content {
+  background-color: #1b1b1b;
+  margin: 10% auto;
+  padding: 20px;
+  border: 2px solid #7a00cc;
+  width: 70%;
+  border-radius: 10px;
+  text-align: left;
+  color: white;
+}
+
+#closeInventory {
+  float: right;
+  cursor: pointer;
+  color: #ff66ff;
+  font-size: 22px;
+}
+
+.inventoryItem {
+  border-bottom: 1px solid #333;
+  padding: 6px 0;
+}
+
+#rateSummary {
+  margin-bottom: 15px;
+  color: #8eff9a;
+  font-weight: bold;
+}
