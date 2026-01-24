@@ -455,6 +455,235 @@ DATABASES.prototype.swap = function(dbNum) {
   }
 };
 
+// ========================================
+// Database Type-Specific Swap Functions
+// From data.cpp:1021-1166
+// ========================================
+
+DATABASES.prototype.swapDOOR = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapTELEPORTER = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapTEXT = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapACTUATOR = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapMONSTER = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapWEAPON = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapCLOTHING = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapSCROLL = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapPOTION = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapCHEST = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapMISC = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapEXPOOL = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapMISSILE = function(dbNum) {
+  this.swap(dbNum);
+};
+
+DATABASES.prototype.swapCLOUD = function(dbNum) {
+  this.swap(dbNum);
+};
+
+// ========================================
+// Database Core Functions (Missing)
+// From data.cpp:774-921
+// ========================================
+
+DATABASES.prototype.Allocate = function(dbNum, numEnt) {
+  this.DeAllocate(dbNum);
+  dbNum = dbNum & 15;
+  if (numEnt > Max(dbNum)) {
+    throw new Error('Database overflow: ' + numEnt + ' > ' + Max(dbNum));
+  }
+  this.m_numEnt[dbNum] = numEnt;
+  if (numEnt > 0) {
+    this.m_Address[dbNum] = new Uint8Array(dbEntrySize(dbNum) * numEnt);
+    var base = this.m_Address[dbNum];
+    for (var i = 0; i < this.m_numEnt[dbNum]; i++) {
+      var offset = i * dbEntrySize(dbNum);
+      for (var j = 0; j < dbEntrySize(dbNum); j++) {
+        base[offset + j] = 0;
+      }
+      // Mark entry as empty (RNeof = 0xfffe)
+      if (dbEntrySize(dbNum) >= 2) {
+        base[offset] = 0xfe;
+        base[offset + 1] = 0xff;
+      }
+    }
+  } else {
+    this.m_Address[dbNum] = null;
+  }
+};
+
+DATABASES.prototype.DeAllocate = function(dbNum) {
+  dbNum = dbNum & 15;
+  if (this.m_Address[dbNum] !== null) {
+    this.m_Address[dbNum] = null;
+  }
+  this.m_numEnt[dbNum] = 0;
+};
+
+DATABASES.prototype.Enlarge = function(dbNum) {
+  if (this.m_noEnlarge & (1 << dbNum)) {
+    return -1;
+  }
+
+  var max = Max(dbNum);
+  if (this.m_numEnt[dbNum] >= max) {
+    return -1;
+  }
+
+  var newSize = this.m_numEnt[dbNum] + 100;
+  var oldArray = this.m_Address[dbNum];
+  var newArray = new Uint8Array(newSize * dbEntrySize(dbNum));
+  if (oldArray) {
+    newArray.set(oldArray);
+  }
+  this.m_Address[dbNum] = newArray;
+
+  var iNew = this.m_numEnt[dbNum];
+  this.m_numEnt[dbNum] = newSize;
+
+  // Initialize new entries
+  for (var i = iNew; i < newSize; i++) {
+    var offset = i * dbEntrySize(dbNum);
+    for (var j = 0; j < dbEntrySize(dbNum); j++) {
+      newArray[offset + j] = 0;
+    }
+    // Mark entry as empty (RNeof = 0xfffe)
+    if (dbEntrySize(dbNum) >= 2) {
+      newArray[offset] = 0xfe;
+      newArray[offset + 1] = 0xff;
+    }
+  }
+
+  return iNew;
+};
+
+DATABASES.prototype.GetDBType = function(pDB) {
+  if (!pDB || !pDB.data || pDB.data.length < 2) {
+    return 0; // dbUNKNOWN
+  }
+  // The DB type is stored in the link field
+  var link = pDB.data[0] | (pDB.data[1] << 8);
+  return link & 0x0f;
+};
+
+DATABASES.prototype.IsDBType = function(pDB, type) {
+  return this.GetDBType(pDB) === type;
+};
+
+DATABASES.prototype.GetDBIndex = function(pDB, dbType) {
+  if (!pDB || !pDB.data || pDB.data.length < 2) {
+    return -1;
+  }
+  var link = pDB.data[0] | (pDB.data[1] << 8);
+  var actualType = link & 0x0f;
+  if (actualType !== dbType) {
+    return -1;
+  }
+  return (link >> 4) & 0x0fff;
+};
+
+DATABASES.prototype.FindEmptyDBEntry = function(dbType, important) {
+  var entrySize = dbEntrySize(dbType);
+  var emptyDBEntry = -1;
+  var emptyIndexEntry = -1;
+
+  // Search through indirect index map
+  for (var i = 1; i < dataMapLength; i++) {
+    if (dataIndexMap[i] === 0xffff) {
+      if (emptyIndexEntry < 0) {
+        emptyIndexEntry = i;
+      }
+      continue;
+    }
+    if ((dataTypeMap[i] & 15) !== dbType) continue;
+    
+    var pDBC = this.m_Address[dbType];
+    if (!pDBC) continue;
+    
+    var offset = dataIndexMap[i] * entrySize;
+    var linkValue = (pDBC[offset] | (pDBC[offset + 1] << 8));
+    if (linkValue === 0xfffe) { // RNeof
+      emptyDBEntry = dataIndexMap[i];
+      emptyIndexEntry = i;
+      break;
+    }
+  }
+
+  if (emptyDBEntry === -1) {
+    var index = this.Enlarge(dbType);
+    if (index !== -1) {
+      return CSB.RN(dbType, index);
+    }
+    return CSB.RN(0xfffe); // RNeof
+  }
+
+  if (emptyIndexEntry === -1) {
+    // Need to expand data map
+    var newDML = 32 * (dataMapLength / 32 | 0) + 33;
+    var newDataTypeMap = new Uint8Array(newDML);
+    var newDataIndexMap = new Uint16Array(newDML);
+    newDataTypeMap.set(dataTypeMap || new Uint8Array(newDML));
+    newDataIndexMap.set(dataIndexMap || new Uint16Array(newDML));
+    dataTypeMap = newDataTypeMap;
+    dataIndexMap = newDataIndexMap;
+    emptyIndexEntry = dataMapLength;
+    dataMapLength++;
+    dataIndexMap[emptyIndexEntry] = 0xffff;
+  }
+
+  dataIndexMap[emptyIndexEntry] = emptyDBEntry;
+  dataTypeMap[emptyIndexEntry] = dbType;
+  
+  // Clear the entry
+  var pDBC = this.m_Address[dbType];
+  var offset = emptyDBEntry * entrySize;
+  for (var j = 0; j < entrySize; j++) {
+    pDBC[offset + j] = 0;
+  }
+  // Set link to eof
+  pDBC[offset] = 0xfe;
+  pDBC[offset + 1] = 0xff;
+
+  var result = CSB.RN();
+  result.indirectIndex = emptyIndexEntry;
+  return result;
+};
+
 var db = new DATABASES();
 
 // ========================================
@@ -630,6 +859,151 @@ function DB15(data) {
 }
 DB15.prototype = Object.create(DBCOMMON.prototype);
 DB15.prototype.constructor = DB15;
+
+// ========================================
+// Database Swap Methods
+// From data.cpp:1021-1166
+// ========================================
+
+DB0.prototype.swap = function() {
+  if (!this.data || this.data.length < 20) return;
+  // DB0 (DOOR) has 20 bytes: link(2) + 9 words (18)
+  for (var i = 0; i < 20; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB1.prototype.swap = function() {
+  if (!this.data || this.data.length < 6) return;
+  // DB1 (TELEPORTER) has 6 bytes: link(2) + 2 words (4)
+  for (var i = 0; i < 6; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB2.prototype.swap = function() {
+  if (!this.data || this.data.length < 6) return;
+  // DB2 (TEXT/SCROLL) has 6 bytes: link(2) + 2 words (4)
+  for (var i = 0; i < 6; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB3.prototype.swap = function() {
+  if (!this.data || this.data.length < 8) return;
+  // DB3 (ACTUATOR) has 8 bytes: link(2) + 3 words (6)
+  for (var i = 0; i < 8; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB4.prototype.swap = function() {
+  if (!this.data || this.data.length < 18) return;
+  // DB4 (MONSTER) has 18 bytes: link(2) + 8 words (16)
+  for (var i = 0; i < 18; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB5.prototype.swap = function() {
+  if (!this.data || this.data.length < 4) return;
+  // DB5 (WEAPON) has 4 bytes: link(2) + 1 word (2)
+  for (var i = 0; i < 4; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB6.prototype.swap = function() {
+  if (!this.data || this.data.length < 4) return;
+  // DB6 (CLOTHING) has 4 bytes: link(2) + 1 word (2)
+  for (var i = 0; i < 4; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB7.prototype.swap = function() {
+  if (!this.data || this.data.length < 8) return;
+  // DB7 (SCROLL) has 8 bytes: link(2) + 3 words (6)
+  for (var i = 0; i < 8; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB8.prototype.swap = function() {
+  if (!this.data || this.data.length < 4) return;
+  // DB8 (POTION) has 4 bytes: link(2) + 1 word (2)
+  for (var i = 0; i < 4; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB9.prototype.swap = function() {
+  if (!this.data || this.data.length < 8) return;
+  // DB9 (CHEST) has 8 bytes: link(2) + 3 words (6)
+  for (var i = 0; i < 8; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB10.prototype.swap = function() {
+  if (!this.data || this.data.length < 4) return;
+  // DB10 (MISC) has 4 bytes: link(2) + 1 word (2)
+  for (var i = 0; i < 4; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB11.prototype.swap = function() {
+  if (!this.data || this.data.length < 256) return;
+  // DB11 (EXPOOL) has 256 bytes: link(2) + 127 words (254)
+  for (var i = 0; i < 256; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB14.prototype.swap = function() {
+  if (!this.data || this.data.length < 8) return;
+  // DB14 (MISSILE) has 8 bytes: link(2) + 3 words (6)
+  for (var i = 0; i < 8; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
+
+DB15.prototype.swap = function() {
+  if (!this.data || this.data.length < 4) return;
+  // DB15 (CLOUD) has 4 bytes: link(2) + 1 word (2)
+  for (var i = 0; i < 4; i += 2) {
+    var word = this.data[i] | (this.data[i + 1] << 8);
+    this.data[i] = word & 0xff;
+    this.data[i + 1] = (word >> 8) & 0xff;
+  }
+};
 
 // ========================================
 // EXPOOL Class (Extended Data Pool)
@@ -1165,11 +1539,210 @@ var d = {
   CurMouseX: 0,
   CurMouseY: 0,
   OnMouseSwitchActionLock: 0,
+  // Weapon data from graphics.dat graphic 0x4000
+  Word4040: new Uint8Array(0x4040),
+
+  // Item data from graphics.dat graphic 0x22e
+  Word7248: new Uint8Array(0x1272),
+
+  // Weapon data from graphics.dat graphic 0x7248
+  Word4040: new Uint8Array(0x4040),
+
+  // Item data from graphics.dat graphic 0x22e
+  Word7248: new Uint8Array(0x1272),
+
+  // UI rectangles from graphics.dat graphic 0x230
+  wRectPos20202: { w: { x1: 0, x2: 0, y1: 0, y2: 0 }, b: null },
+  wRectPos20210: { w: { x1: 0, x2: 0, y1: 0, y2: 0 }, b: null },
+  wRectPos20218: { w: { x1: 0, x2: 0, y1: 0, y2: 0 }, b: null },
+  wRectPos20226: { w: { x1: 0, x2: 0, y1: 0, y2: 0 }, b: null },
+  wRectPos20234: { w: { x1: 0, x2: 0, y1: 0, y2: 0 }, b: null },
+
   Word23134: 0,
   Word23130: 0,
   pViewportBMP: new Uint8Array(15232),
   LogicalScreenBase: new Uint8Array(32000),
+  viewportDirty: 1,
+  viewportPalette: new Array(16),
+  ViewportUpdated: 0,
   Byte640: new Uint8Array(640),
+  pwDerivedGraphicSizes: new Uint16Array(140),
+  DefaultGraphicList: new Int16Array(70),
+  
+  // Graphic size tables (from CSBGAME.DAT parsing)
+  GraphicCompressedSizes: new Uint16Array(576),
+  GraphicDecompressedSizes: new Uint16Array(576),
+  
+  // Number of graphics in graphics.dat
+  NumGraphic: 0,
+  
+  // Graphics file handle (not used for in-memory data)
+  GraphicHandle: -1,
+  
+  // Current graphics selections
+  CurrentFloorAndCeilingGraphic: -1,
+  CurrentWallGraphic: -1,
+  
+  // Word7254 - used to determine if graphics need reloading
+  Word7254: 1,
+  
+  // Stair graphics array (7 entries)
+  StairFacingUpGraphic: new Array(7),
+  
+  // s5604 - object graphics data (85 entries)
+  s5604: (function() {
+    var arr = [];
+    for (var i = 0; i < 85; i++) {
+      arr.push({
+        objectGraphicIndex: 0,
+        width: 0,
+        height: 0,
+        byte4: 0
+      });
+    }
+    return arr;
+  })(),
+  
+  // Floor and ceiling bitmaps
+  pFloorBitmap: new Uint8Array(1120),
+  pCeilingBitmap: new Uint8Array(1120),
+  
+  // Wall bitmaps (7 entries, different sizes)
+  pWallBitmaps: [
+    new Uint8Array(2176),  // [0]
+    new Uint8Array(2176),  // [1]
+    new Uint8Array(14208), // [2]
+    new Uint8Array(5112),  // [3]
+    new Uint8Array(3264),  // [4]
+    new Uint8Array(392),   // [5]
+    new Uint8Array(392)    // [6]
+  ],
+  
+  // Door bitmaps (8 entries, different sizes)
+  pDoorBitmaps: [
+    new Uint8Array(1504), // [0]
+    new Uint8Array(1968), // [1]
+    new Uint8Array(1504), // [2]
+    new Uint8Array(1560), // [3]
+    new Uint8Array(704),  // [4]
+    new Uint8Array(688),  // [5]
+    new Uint8Array(256),  // [6]
+    new Uint8Array(144)   // [7]
+  ],
+  
+  // Wall rectangles (14 entries)
+  wallRectangles: (function() {
+    var arr = [];
+    
+    var VP_WIDTH = 112;
+    var VP_HEIGHT = 224;
+    var VP_CENTER_X = 56;
+    
+    var WALL_WIDTHS = [32, 48, 64, 80, 96, 104, 112];
+    var WALL_OFFSETS_X = [40, 32, 24, 16, 8, 0];
+    
+    var WALL_HEIGHTS = [48, 64, 80, 96, 112, 128, 144];
+    var WALL_OFFSETS_Y = [0, 16, 32, 48, 64, 80, 96];
+    
+    function createWallRect(idx, x1, x2, y1, y2, width, height) {
+      return {
+        w: { x1: x1, x2: x2, y1: y1, y2: y2 },
+        b: { x1: x1, x2: x2, y1: y1, y2: y2, uByte4: width, uByte5: height }
+      };
+    }
+    
+    var rects = [
+      [VP_CENTER_X - 16, VP_CENTER_X + 16, 0, 48, 16, 48],
+      [VP_CENTER_X - 16, VP_CENTER_X + 16, 0, 48, 16, 48],
+      [VP_CENTER_X + 16, VP_CENTER_X + 48, 0, 48, 16, 48],
+      [VP_CENTER_X - 24, VP_CENTER_X + 24, 16, 64, 24, 48],
+      [VP_CENTER_X - 24, VP_CENTER_X + 24, 16, 64, 24, 48],
+      [VP_CENTER_X + 24, VP_CENTER_X + 48, 16, 64, 24, 48],
+      [VP_CENTER_X - 32, VP_CENTER_X + 32, 32, 80, 32, 48],
+      [VP_CENTER_X - 32, VP_CENTER_X + 32, 32, 80, 32, 48],
+      [VP_CENTER_X + 32, VP_CENTER_X + 64, 32, 80, 32, 48],
+      [VP_CENTER_X - 40, VP_CENTER_X + 40, 48, 96, 40, 48],
+      [VP_CENTER_X - 40, VP_CENTER_X + 40, 48, 96, 40, 48],
+      [VP_CENTER_X + 40, VP_CENTER_X + 80, 48, 96, 40, 48],
+      [VP_CENTER_X - 48, VP_CENTER_X + 48, 64, 112, 48, 48],
+      [VP_CENTER_X - 48, VP_CENTER_X + 48, 64, 112, 48, 48]
+    ];
+    
+    for (var i = 0; i < 14; i++) {
+      var r = rects[i];
+      arr.push(createWallRect(i, r[0], r[1], r[2], r[3], r[4], r[5]));
+    }
+    
+    return arr;
+  })(),
+  
+  // Door frame rectangles (8 entries)
+  DoorFrameRect: (function() {
+    var arr = [];
+    for (var i = 0; i < 8; i++) {
+      arr.push({
+        w: { x1: 0, x2: 0, y1: 0, y2: 0 },
+        b: { x1: 0, x2: 0, y1: 0, y2: 0, uByte4: 0, uByte5: 0 }
+      });
+    }
+    return arr;
+  })(),
+  
+  // Pointer arrays for wall processing (assigned from pWallBitmaps)
+  Pointer2214: null,  // pWallBitmaps[4]
+  Pointer2218: null,  // pWallBitmaps[3]
+  Pointer2222: null,  // pWallBitmaps[2]
+  Pointer2226: null,  // pWallBitmaps[1]
+  Pointer2230: null,  // pWallBitmaps[0]
+  
+  // Temp mirror bitmap buffers
+  Pointer2234: null,
+  Pointer2238: null,
+  Pointer2242: null,
+  Pointer2246: null,
+  Pointer2250: null,
+  
+  // Additional byte arrays referenced in graphics processing
+  Byte2958: { w: { x1: 0, x2: 0, y1: 0, y2: 0 }, b: { x1: 0, x2: 0, y1: 0, y2: 0, uByte4: 0, uByte5: 0 } },
+  Byte2962: { w: { x1: 0, x2: 0, y1: 0, y2: 0 }, b: { x1: 0, x2: 0, y1: 0, y2: 0, uByte4: 0, uByte5: 0 } },
+  
+  // Door track top rectangles
+  DoorTrackTopRect: (function() {
+    var arr = [];
+    for (var i = 0; i < 8; i++) {
+      arr.push({
+        w: { x1: 0, x2: 0, y1: 0, y2: 0 },
+        b: { x1: 0, x2: 0, y1: 0, y2: 0, uByte4: 0, uByte5: 0 }
+      });
+    }
+    return arr;
+  })(),
+  
+  // Teleporter rectangles (for teleporter rendering)
+  teleporterRectangles: (function() {
+    var arr = [];
+    for (var i = 0; i < 81; i++) {
+      arr.push({
+        w: { x1: 0, x2: 0, y1: 0, y2: 0 },
+        b: { x1: 0, x2: 0, y1: 0, y2: 0, uByte4: 0, uByte5: 0 }
+      });
+    }
+    return arr;
+  })(),
+  
+  // Temporary bitmap buffer (global temp buffer)
+  tempBitmap: null,
+  tempBitmapSize: 0,
+  
+  // Function to allocate/reallocate tempBitmap
+  AllocateTempBitmap: function(size) {
+    if (!this.tempBitmap || this.tempBitmapSize < size) {
+      this.tempBitmap = new Uint8Array(size);
+      this.tempBitmapSize = size;
+    }
+    return this.tempBitmap;
+  },
+  
   MouseQStart: 0,
   MouseQEnd: 0,
   MouseQueue: null,
@@ -1200,8 +1773,33 @@ for (var i = 0; i < CSB.MOUSEQLEN; i++) {
 }
 
 // Initialize MonsterDescriptor array with 27 entries
+// Use direct function call instead of CSB.MONSTERDESC to avoid hoisting issue
 for (var i = 0; i < 27; i++) {
-  d.MonsterDescriptor[i] = new CSB.MONSTERDESC();
+  d.MonsterDescriptor[i] = new MONSTERDESC_();
+}
+
+// Temporary wrapper for MONSTERDESC until properly exported
+function MONSTERDESC_() {
+  this.uByte0 = 0;
+  this.attackSound = 0;
+  this.word2 = 0;
+  this.word4 = { mdw4: 0 };
+  this.word4.Swap = function() {
+    this.mdw4 = LE16(this.mdw4);
+  };
+  this.movementTicks06 = 0;
+  this.attackTicks07 = 0;
+  this.defense08 = 0;
+  this.baseHealth09 = 0;
+  this.attack10 = 0;
+  this.poisonAttack11 = 0;
+  this.dexterity12 = 0;
+  this.unused13 = 0;
+  this.word14 = 0;
+  this.word16 = 0;
+  this.word18 = 0;
+  this.word20 = 0;
+  this.uByte22 = [0, 0, 0, 0];
 }
 
 for (var i = 0; i < 4; i++) {
@@ -1278,6 +1876,118 @@ function CauseFakeMouseClick() {
 }
 
 // ========================================
+// Database Accessor Functions - GetRecordAddressDB0 through DB15
+// ========================================
+
+// ========================================
+// Text Lookup Functions
+// ========================================
+
+// Direct text lookup (from d.compressedText)
+CSB.GetDirectText = function(index) {
+  if (!CSB.d || !CSB.d.compressedText) return "";
+  var offset = index * 13; // 26 bytes = 13 16-bit words
+  var result = "";
+  for (var i = 0; i < 13; i++) {
+    var word = LE16(CSB.d.compressedText[offset + i]);
+    if (word === 0) break;
+    result += String.fromCharCode(word & 0xFF) + String.fromCharCode((word >> 8) & 0xFF);
+  }
+  return result;
+}
+
+// Indirect text lookup (via d.indirectTextIndex)
+CSB.GetIndirectText = function(index) {
+  if (!CSB.d || !CSB.d.indirectTextIndex) return "";
+  var indirectIndex = CSB.d.indirectTextIndex[index];
+  if (indirectIndex === 0xFFFFFFFF) return "";
+  return CSB.GetDirectText(indirectIndex);
+}
+
+// Unified text function (checks d.IndirectText flag)
+CSB.GetText = function(index) {
+  if (indirectText) {
+    return CSB.GetIndirectText(index);
+  } else {
+    return CSB.GetDirectText(index);
+  }
+}
+
+// ========================================
+// Database Accessor Functions - GetRecordAddressDB0 through DB15
+// ========================================
+
+CSB.GetRecordAddressDB0 = function(index) {
+  return CSB.db.GetCommonAddressByType(0, index);
+}
+
+CSB.GetRecordAddressDB1 = function(index) {
+  return CSB.db.GetCommonAddressByType(1, index);
+}
+
+CSB.GetRecordAddressDB2 = function(index) {
+  return CSB.db.GetCommonAddressByType(2, index);
+}
+
+CSB.GetRecordAddressDB3 = function(index) {
+  return CSB.db.GetCommonAddressByType(3, index);
+}
+
+CSB.GetRecordAddressDB4 = function(index) {
+  return CSB.db.GetCommonAddressByType(4, index);
+}
+
+CSB.GetRecordAddressDB5 = function(index) {
+  return CSB.db.GetCommonAddressByType(5, index);
+}
+
+CSB.GetRecordAddressDB6 = function(index) {
+  return CSB.db.GetCommonAddressByType(6, index);
+}
+
+CSB.GetRecordAddressDB7 = function(index) {
+  return CSB.db.GetCommonAddressByType(7, index);
+}
+
+CSB.GetRecordAddressDB8 = function(index) {
+  return CSB.db.GetCommonAddressByType(8, index);
+}
+
+CSB.GetRecordAddressDB9 = function(index) {
+  return CSB.db.GetCommonAddressByType(9, index);
+}
+
+CSB.GetRecordAddressDB10 = function(index) {
+  return CSB.db.GetCommonAddressByType(10, index);
+}
+
+CSB.GetRecordAddressDB11 = function(index) {
+  return CSB.db.GetCommonAddressByType(11, index);
+}
+
+CSB.GetRecordAddressDB12 = function(index) {
+  return CSB.db.GetCommonAddressByType(12, index);
+}
+
+CSB.GetRecordAddressDB13 = function(index) {
+  return CSB.db.GetCommonAddressByType(13, index);
+}
+
+CSB.GetRecordAddressDB14 = function(index) {
+  return CSB.db.GetCommonAddressByType(14, index);
+}
+
+CSB.GetRecordAddressDB15 = function(index) {
+  return CSB.db.GetCommonAddressByType(15, index);
+}
+
+// ========================================
+function GetCommonAddress(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  return d.databases.GetCommonAddress(rn);
+}
+
 // Exports (using CSB namespace)
 // ========================================
 
@@ -1302,7 +2012,14 @@ CSB.skinCache = skinCache;
 CSB.dataTypeMap = dataTypeMap;
 CSB.dataIndexMap = dataIndexMap;
 CSB.dataMapLength = dataMapLength;
-CSB.d = d;
+// Fix: CSB.db should be set directly from DATABASES instance
+// db (DATABASES) is created at line 458
+if (!CSB.db) {
+  console.log('data.js: Initializing CSB.db from DATABASES instance');
+  CSB.db = db;
+} else {
+  console.log('data.js: CSB.db already exists, preserving existing instance');
+}
 CSB.graphicSignature1 = graphicSignature1;
 CSB.graphicSignature2 = graphicSignature2;
 CSB.CSBgraphicSignature1 = CSBgraphicSignature1;
@@ -1399,13 +2116,39 @@ function DetachItem16(index) {
   if (index < 0 || index >= CSB.d.MaxITEM16) return;
   
   if (CSB.d.Item16 && CSB.d.Item16[index]) {
-    // Mark as empty
-    CSB.d.Item16[index].word0 = 0xffff;
+    var pi16A3 = CSB.d.Item16[index];
     
-    // Update ITEM16 queue
-    if (CSB.d.ITEM16QueLen > 0) {
+    if (pi16A3.word0 < 0) return;
+    
+    var objD7 = { word0: pi16A3.word0 };
+    var pDB4A2 = CSB.GetRecordAddressDB4(objD7);
+    
+    if (pDB4A2) {
       CSB.d.ITEM16QueLen--;
+      
+      if (typeof pDB4A2.groupIndex === 'function') {
+        pDB4A2.groupIndex(pi16A3.positions);
+      } else {
+        pDB4A2.groupIndex = pi16A3.positions;
+      }
+      
+      if (typeof pDB4A2.facing === 'function') {
+        pDB4A2.facing(pi16A3.facings);
+      } else {
+        pDB4A2.facing = pi16A3.facings;
+      }
+      
+      var fear = typeof pDB4A2.fear === 'function' ? pDB4A2.fear() : pDB4A2.fear;
+      if (fear >= 4) {
+        if (typeof pDB4A2.fear === 'function') {
+          pDB4A2.fear(0);
+        } else {
+          pDB4A2.fear = 0;
+        }
+      }
     }
+    
+    pi16A3.word0 = -1;
   }
 }
 
@@ -1468,7 +2211,28 @@ DSAAction.prototype.Write = function() {
 };
 
 DSAAction.prototype.Read = function() {
-  console.log('DSAAction.Read: stub');
+  // From DSA.cpp:5791-5799
+  // Read DSA action data with running checksum
+  
+  // Read column number
+  if (typeof CSB.RCS === 'function') {
+    this.m_column = CSB.RCS(this.m_column);
+  }
+  
+  // Read number of program words
+  if (typeof CSB.RCS === 'function') {
+    this.m_numPgmWords = CSB.RCS(this.m_numPgmWords);
+  }
+  
+  // Allocate memory for program
+  this.m_program = new Uint16Array(this.m_numPgmWords);
+  
+  // Read program words
+  if (typeof CSB.RCS === 'function') {
+    for (var i = 0; i < this.m_numPgmWords; i++) {
+      this.m_program[i] = CSB.RCS(0);
+    }
+  }
 };
 
 DSAAction.prototype.Program = function() {
@@ -1746,6 +2510,586 @@ CSB.CursorFilter = CursorFilter;
 CSB.RotateActuatorList = RotateActuatorList;
 
 // ========================================
+// Missing Functions for Code11f52.js Dependencies
+// ========================================
+
+// From data.cpp - Random number functions
+function STRandom(max) {
+  if (max === 0) return 0;
+  return Math.floor(Math.random() * max);
+}
+
+function STRandom0_3() {
+  return Math.floor(Math.random() * 4);
+}
+
+function STRandomBool() {
+  return Math.random() >= 0.5 ? 1 : 0;
+}
+
+function ClearMemory(dest, length) {
+  for (var i = 0; i < length; i++) {
+    dest[i] = 0;
+  }
+}
+
+// From CSBCode.cpp:4965-5033
+function FindEmptyDB4Entry(important) {
+  var result;
+  result = CSB.db.FindEmptyDBEntry(CSB.DBTYPE.dbMONSTER, important);
+  if (result === CSB.RNnul || result === CSB.RNeof) {
+    result = MakeMoreRoomInDB(CSB.DBTYPE.dbMONSTER);
+    if (result === CSB.RNnul || result === CSB.RNeof) return CSB.RNnul;
+  }
+  var pDB4 = CSB.GetRecordAddressDB4(result);
+  if (pDB4 && pDB4.Clear) pDB4.Clear();
+  return result;
+}
+
+function FindEmptyDB5Entry(important) {
+  var result;
+  result = CSB.db.FindEmptyDBEntry(CSB.DBTYPE.dbWEAPON, important);
+  if (result === CSB.RNnul || result === CSB.RNeof) {
+    result = MakeMoreRoomInDB(CSB.DBTYPE.dbWEAPON);
+    if (result === CSB.RNnul || result === CSB.RNeof) return CSB.RNnul;
+  }
+  var pDB5 = CSB.GetRecordAddressDB5(result);
+  if (pDB5 && pDB5.Clear) pDB5.Clear();
+  return result;
+}
+
+function FindEmptyDB6Entry(important) {
+  var result;
+  result = CSB.db.FindEmptyDBEntry(CSB.DBTYPE.dbCLOTHING, important);
+  if (result === CSB.RNnul || result === CSB.RNeof) {
+    result = MakeMoreRoomInDB(CSB.DBTYPE.dbCLOTHING);
+    if (result === CSB.RNnul || result === CSB.RNeof) return CSB.RNnul;
+  }
+  var pDB6 = CSB.GetRecordAddressDB6(result);
+  if (pDB6 && pDB6.Clear) pDB6.Clear();
+  return result;
+}
+
+function FindEmptyDB10Entry(important) {
+  var result;
+  result = CSB.db.FindEmptyDBEntry(CSB.DBTYPE.dbMISC, important);
+  if (result === CSB.RNnul || result === CSB.RNeof) {
+    result = MakeMoreRoomInDB(CSB.DBTYPE.dbMISC);
+    if (result === CSB.RNnul || result === CSB.RNeof) return CSB.RNnul;
+  }
+  var pDB10 = CSB.GetRecordAddressDB10(result);
+  if (pDB10 && pDB10.Clear) pDB10.Clear();
+  return result;
+}
+
+function FindEmptyDB15Entry(important) {
+  var result;
+  result = CSB.db.FindEmptyDBEntry(CSB.DBTYPE.dbCLOUD, important);
+  if (result === CSB.RNnul || result === CSB.RNeof) {
+    result = MakeMoreRoomInDB(CSB.DBTYPE.dbCLOUD);
+    if (result === CSB.RNnul || result === CSB.RNeof) return CSB.RNnul;
+  }
+  var pDB15 = CSB.GetRecordAddressDB15(result);
+  if (pDB15 && pDB15.Clear) pDB15.Clear();
+  return result;
+}
+
+function MakeMoreRoomInDB(dbType) {
+  var index = CSB.db.Enlarge(dbType);
+  if (index !== -1) {
+    return CSB.RN(dbType, index);
+  }
+  return CSB.RNnul;
+}
+
+function DeleteDBEntry(pDB) {
+  // Mark entry as empty
+  if (pDB && pDB.indirectIndex !== undefined) {
+    CSB.dataIndexMap[pDB.indirectIndex] = 0xffff;
+  }
+}
+
+// From data.cpp - Character functions
+function CharacterAtPosition(position) {
+  if (position < 0 || position >= 4) return -1;
+  return CSB.d.ordinal[position] || -1;
+}
+
+function AdjustStamina(characterIndex, amount) {
+  if (characterIndex < 0 || characterIndex >= CSB.d.NumCharacter) return;
+  var char = CSB.d.hero[characterIndex];
+  if (char) {
+    var stamina = char.Stamina() + amount;
+    char.MaxStamina(Math.max(0, Math.min(stamina, char.MaxStamina())));
+  }
+}
+
+// From data.cpp - Level functions
+function LoadLevel(level) {
+  CSB.d.LoadedLevel = level;
+}
+
+function IncrementLevel(level, delta, x, y) {
+  return level + delta;
+}
+
+// From data.cpp - Monster functions
+
+// MonsterAllowedOnLevel - Check if monster type is allowed on level
+function MonsterAllowedOnLevel(obj, level, mt) {
+  if (!level && level !== 0) return false;
+  if (!d || !d.dungeonDatIndex) return false;
+  
+  var DB4A3 = null;
+  var mtD6 = mt;
+  
+  if (obj !== CSB.RNnul) {
+    DB4A3 = typeof CSB.GetRecordAddressDB4 === 'function' ? CSB.GetRecordAddressDB4(obj) : null;
+    if (DB4A3 == null) {
+      mtD6 = CSB.mon_undefined || 0;
+    } else {
+      mtD6 = typeof DB4A3.monsterType === 'function' ? DB4A3.monsterType() : DB4A3.m_wMonsterType;
+    }
+  }
+  
+  var ldA2 = d.pLevelDescriptors && d.pLevelDescriptors[level];
+  if (!ldA2) return false;
+  
+  var numMonsterType = typeof ldA2.numMonsterType === 'function' ? ldA2.numMonsterType() : (ldA2.m_wNumMonsterType || 0);
+  
+  if (typeof numMonsterType !== 'number' || numMonsterType <= 0) return false;
+  
+  var pppdPointer = d.pppdPointer && d.pppdPointer[level];
+  if (!pppdPointer) return false;
+  
+  var lastColumn = typeof ldA2.LastColumn === 'function' ? ldA2.LastColumn() : (ldA2.m_wLastColumn || 31);
+  var lastRow = typeof ldA2.LastRow === 'function' ? ldA2.LastRow() : (ldA2.m_wLastRow || 31);
+  
+  for (var D7W = numMonsterType; D7W > 0; D7W--) {
+    if (mtD6 === pppdPointer[lastColumn][lastRow + 1 + (numMonsterType - D7W)]) {
+      return true;
+    }
+  }
+  
+  return false;
+}
+
+// MonsterPositionByte - Get monster position byte
+function MonsterPositionByte(pDB4, level, noItem16) {
+  if (!pDB4) return 0;
+  
+  var D7W = typeof pDB4.groupIndex === 'function' ? pDB4.groupIndex() : pDB4.m_wGroupIndex;
+  if (noItem16) return D7W;
+  if (level === d.partyLevel) {
+    if (D7W >= d.MaxITEM16) {
+      return 0;
+    }
+    if (d.Item16 && d.Item16[D7W] && typeof d.Item16[D7W].positions === 'function') {
+      D7W = d.Item16[D7W].positions();
+    }
+  }
+  return D7W;
+}
+
+// MonsterFacingByte - Get monster facing byte
+function MonsterFacingByte(pDB4, level, noItem16) {
+  if (!pDB4) return 0;
+  
+  if (d.partyLevel === level && !noItem16) {
+    var groupIndex = typeof pDB4.groupIndex === 'function' ? pDB4.groupIndex() : pDB4.m_wGroupIndex;
+    if (groupIndex >= d.MaxITEM16) return 0;
+    if (d.Item16 && d.Item16[groupIndex] && typeof d.Item16[groupIndex].facings === 'function') {
+      return d.Item16[groupIndex].facings();
+    }
+  }
+  
+  var facing = typeof pDB4.facing === 'function' ? pDB4.facing() : pDB4.m_wFacing;
+  if (d && d.Byte10340) {
+    return d.Byte10340[facing];
+  }
+  return facing;
+}
+
+// OrdinalOfMonsterAtPosition - Get monster ordinal at given position
+function OrdinalOfMonsterAtPosition(pDB4, pos) {
+  if (!pDB4) return 0;
+  
+  var D7W = pos;
+  var D6W = MonsterPositionByte(pDB4, d.LoadedLevel, false);
+  
+  if ((D6W & 255) === 255) return 1;
+  
+  var D5W = typeof pDB4.numMonM1 === 'function' ? pDB4.numMonM1() : pDB4.m_wNumMonM1;
+  var horizontalSize = 0;
+  
+  if (d && d.MonsterDescriptor && typeof pDB4.monsterType === 'function') {
+    horizontalSize = typeof d.MonsterDescriptor[pDB4.monsterType()].horizontalSize === 'function' 
+      ? d.MonsterDescriptor[pDB4.monsterType()].horizontalSize() 
+      : (d.MonsterDescriptor[pDB4.monsterType()].word2 & 3);
+  }
+  
+  if (horizontalSize === 1) {
+    var D0W = MonsterFacingByte(pDB4, d.LoadedLevel, false);
+    if ((D0W & 1) === (D7W & 1)) {
+      D7W = ((D7W - 1) & 3);
+    }
+    do {
+      var D4W = TwoBitNibble(D6W, D5W);
+      if ((D4W === D7W) || (D4W === ((D7W + 1) & 3))) {
+        return D5W + 1;
+      }
+      D5W--;
+    } while (D5W >= 0);
+    return 0;
+  }
+  
+  do {
+    var D0W = TwoBitNibble(D6W, D5W);
+    if (D7W === D0W) {
+      return D5W + 1;
+    }
+    D5W--;
+  } while (D5W >= 0);
+  
+  return 0;
+}
+
+// From data.cpp - Graphics functions
+function GetBasicGraphicAddress(index) {
+  if (!d || !d.GraphicPtr || !d.GraphicPtr.address) return null;
+  if (index < 0 || index >= d.GraphicPtr.numEntries) return null;
+  return d.GraphicPtr.address[index];
+}
+
+// From data.cpp - Object functions
+function GetBasicObjectType(obj) {
+  if (!obj || obj === CSB.RNnul || obj === CSB.RNeof) return 0;
+  var nameIndex = obj.NameIndex ? obj.NameIndex() : 0;
+  return nameIndex;
+}
+
+function GetObjectWeight(obj) {
+  if (!obj || obj === CSB.RNnul || obj === CSB.RNeof) return 0;
+  
+  var dbType = obj.dbType ? obj.dbType() : obj.m_wDBType;
+  
+  switch (dbType) {
+    case CSB.dbWEAPON:
+    case CSB.dbCLOTHING:
+    case CSB.dbSCROLL:
+    case CSB.dbPOTION:
+    case CSB.dbMISC:
+      return 10;
+    case CSB.dbCHEST:
+      return 50;
+    case CSB.dbDOOR:
+      return 100;
+    case CSB.dbTELEPORTER:
+    case CSB.dbACTUATOR:
+      return 0;
+    case CSB.dbMONSTER:
+      return 0;
+    default:
+      return 10;
+  }
+}
+
+// From data.cpp - Sound functions (already in CSBCode.js)
+function QueueSound(soundType, x, y, delay) {
+  if (typeof CSB.QueueSound === 'function') {
+    CSB.QueueSound(soundType, x, y, delay);
+  }
+}
+
+// From data.cpp - ProcessDSAFilter (already in DSA.js)
+function ProcessDSAFilter(obj, timer, locr, p3, dsaVars) {
+  if (typeof CSB.ProcessDSAFilter === 'function') {
+    return CSB.ProcessDSAFilter(obj, timer, locr, p3, dsaVars);
+  }
+  return 0;
+}
+
+// From data.cpp - Other utilities
+function GetRecordAddressDB0(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== CSB.dbDOOR) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(CSB.dbDOOR, indirectIndex);
+}
+
+function GetRecordAddressDB1(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== CSB.dbTELEPORTER) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(CSB.dbTELEPORTER, indirectIndex);
+}
+
+function GetRecordAddressDB2(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== 2) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(2, indirectIndex);
+}
+
+function GetRecordAddressDB3(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== 3) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(3, indirectIndex);
+}
+
+function GetRecordAddressDB4(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== CSB.dbMONSTER) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(CSB.dbMONSTER, indirectIndex);
+}
+
+function GetRecordAddressDB9(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== CSB.dbCHEST) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(CSB.dbCHEST, indirectIndex);
+}
+
+function GetRecordAddressDB14(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== CSB.dbMISSILE) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(CSB.dbMISSILE, indirectIndex);
+}
+
+function GetRecordAddressDB15(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== CSB.dbCLOUD) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(CSB.dbCLOUD, indirectIndex);
+}
+
+function GetRecordAddressDB5(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== 5) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(5, indirectIndex);
+}
+
+function GetRecordAddressDB6(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== 6) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(6, indirectIndex);
+}
+
+function GetRecordAddressDB8(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== 8) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(8, indirectIndex);
+}
+
+function GetRecordAddressDB10(rn) {
+  if (!d || !d.databases) return null;
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return null;
+  var dbType = typeof rn.dbType === 'function' ? rn.dbType() : rn.m_wDBType;
+  if (dbType !== 10) return null;
+  
+  var indirectIndex = typeof rn.indirectIndex === 'function' ? rn.indirectIndex() : rn.m_wIndirectIndex;
+  return d.databases.GetCommonAddress(10, indirectIndex);
+}
+
+function GetRecordAddressDB0_byIndex(index) {
+  if (!d || !d.databases) return null;
+  if (typeof index !== 'number' || index < 0) return null;
+  return d.databases.GetCommonAddress(CSB.dbDOOR, index);
+}
+
+function SetPartyFacing(facing) {
+  if (d) {
+    d.partyFacing = facing;
+  }
+}
+
+function Levitating(obj) {
+  if (!obj || obj === CSB.RNnul || obj === CSB.RNeof) return false;
+  
+  var dbType = typeof obj.dbType === 'function' ? obj.dbType() : obj.m_wDBType;
+  if (dbType !== CSB.dbMONSTER) return false;
+  
+  var pDB4 = GetRecordAddressDB4(obj);
+  if (!pDB4) return false;
+  
+  var mtDesc = d && d.MonsterDescriptor && d.MonsterDescriptor[typeof pDB4.monsterType === 'function' ? pDB4.monsterType() : pDB4.m_wMonsterType];
+  if (!mtDesc) return false;
+  
+  return typeof mtDesc.levitating === 'function' ? mtDesc.levitating() : (mtDesc.word2 & 0x20) !== 0;
+}
+
+function DamageAllCharacters(damage, mask, type) {
+  if (typeof CSB.DamageAllCharacters === 'function') {
+    return CSB.DamageAllCharacters(damage, mask, type);
+  }
+  
+  if (!d || !d.hero || damage <= 0) return 0;
+  
+  var totalDamage = 0;
+  for (var i = 0; i < d.NumCharacter; i++) {
+    if (d.hero[i] && typeof d.hero[i].HP === 'function') {
+      if (d.hero[i].HP() > 0) {
+        if (typeof CSB.ApplyCharacterDamage === 'function') {
+          totalDamage += CSB.ApplyCharacterDamage(i, damage);
+        }
+      }
+    }
+  }
+  
+  return totalDamage;
+}
+
+function KillMonster(rn, index) {
+  if (!rn || rn === CSB.RNnul || rn === CSB.RNeof) return;
+  
+  var pDB4 = GetRecordAddressDB4(rn);
+  if (!pDB4) return;
+  
+  if (typeof pDB4.monsterType === 'function') {
+    var mt = pDB4.monsterType();
+    if (mt === CSB.mon_LordChaos) {
+      console.log('KillMonster: Lord Chaos cannot be killed');
+      return;
+    }
+  }
+  
+  var HP = typeof pDB4.hitPoints6 === 'function' ? pDB4.hitPoints6 : pDB4.m_wHitPoints6;
+  if (typeof HP === 'function') {
+    if (index >= 0 && index < 4) {
+      HP(index, 0);
+    } else {
+      var numMonM1 = typeof pDB4.numMonM1 === 'function' ? pDB4.numMonM1() : pDB4.m_wNumMonM1;
+      for (var i = 0; i <= numMonM1; i++) {
+        HP(i, 0);
+      }
+    }
+  }
+}
+
+function PlaceOrRemoveObjectInRoom(x, y, obj, unchangedRoom, place, pmmr) {
+  if (typeof CSB.MoveObject === 'function') {
+    return CSB.MoveObject(obj, unchangedRoom ? -1 : d.partyLevel, 0, x, y, null, pmmr);
+  }
+  return 0;
+}
+
+function RemoveObjectFromRoom(obj, x, y, pmmr) {
+  if (!obj || obj === CSB.RNnul || obj === CSB.RNeof) return;
+  
+  if (typeof CSB.DeleteDBEntry === 'function') {
+    CSB.DeleteDBEntry(obj);
+  }
+}
+
+function AttachItem16ToMonster(obj, x, y) {
+  if (typeof CSB.AttachItem16ToMonster === 'function') {
+    CSB.AttachItem16ToMonster(obj, x, y);
+  }
+}
+
+function StartMonsterMovementTimers(x, y) {
+  if (typeof CSB.StartMonsterMovementTimers === 'function') {
+    CSB.StartMonsterMovementTimers(x, y);
+  }
+}
+
+function DeleteMonsterMovementTimers(x, y) {
+  if (!d || !CSB.gameTimers) return;
+  
+  if (CSB.AITraceActive) {
+    console.log('      MAI Delete all Monster Timers at (' + x + ',' + y + ')');
+  }
+  
+  var timerSearch = CSB.gameTimers && CSB.gameTimers.Timers ? CSB.gameTimers.Timers() : null;
+  if (!timerSearch) return;
+  
+  while (timerSearch.FindNextTimer()) {
+    var pTimer = timerSearch.TimerAddr();
+    var D0L = pTimer.Time() >>> 24;
+    var D0 = D0L & 0xff;
+    
+    if (D0 !== d.LoadedLevel) continue;
+    
+    var tt = pTimer.Function();
+    if (tt < CSB.TT_MONSTER_Agroup || tt > CSB.TT_MONSTER_B3) continue;
+    
+    if (pTimer.timerUByte6() !== x) continue;
+    if (pTimer.timerUByte7() !== y) continue;
+    
+    timerSearch.DeleteTimer();
+  }
+}
+
+function StartMonsterMovementTimers(x, y) {
+  // Stub - start monster movement timers
+}
+
+function DeleteMonsterMovementTimers(x, y) {
+  // Stub - delete monster movement timers
+}
+
+// Two bit nibble extraction (from Code11f52.cpp)
+function TwoBitNibble(value, position) {
+  return (value >> (position * 2)) & 3;
+}
+
+// Export missing functions
+CSB.STRandom = STRandom;
+CSB.STRandom0_3 = STRandom0_3;
+CSB.STRandomBool = STRandomBool;
+CSB.ClearMemory = ClearMemory;
+CSB.FindEmptyDB5Entry = FindEmptyDB5Entry;
+CSB.FindEmptyDB6Entry = FindEmptyDB6Entry;
+CSB.FindEmptyDB10Entry = FindEmptyDB10Entry;
+CSB.FindEmptyDB15Entry = FindEmptyDB15Entry;
+
+// Initialize MonsterDamageResult if not already set
+if (!CSB.d) CSB.d = {};
+if (CSB.d.MonsterDamageResult === undefined) {
+  CSB.d.MonsterDamageResult = 0;
+}
+
+
+// ========================================
 // MONSTERDESC Class - Monster Descriptor
 // From CSB.h:2323-2426
 // ========================================
@@ -1888,6 +3232,300 @@ MONSTERDESC_WORD4.prototype.Nibble0 = function() {
   return this.mdw4 & 15;
 };
 
+// ========================================
+// Database Accessor Functions
+// Ported from CSBCode.cpp:4775-4810
+// ========================================
+
+function GetRecordAddressDB0(object) {
+  if (object.dbType && object.dbType() !== 0) {
+    console.warn('GetRecordAddressDB0: Expected dbDOOR (0), got ' + object.dbType());
+  }
+  return db.GetCommonAddress(object);
+}
+
+function GetRecordAddressDB0Index(i) {
+  return db.GetCommonAddressByType(0, i);
+}
+
+function GetRecordAddressDB1(object) {
+  if (object.dbType && object.dbType() !== 1) {
+    console.warn('GetRecordAddressDB1: Expected dbTELEPORTER (1), got ' + object.dbType());
+  }
+  return db.GetCommonAddress(object);
+}
+
+function GetRecordAddressDB1Index(i) {
+  return db.GetCommonAddressByType(1, i);
+}
+
+function GetRecordAddressDB7(object) {
+  if (object.dbType && object.dbType() !== 7) {
+    console.warn('GetRecordAddressDB7: Expected dbSCROLL (7), got ' + object.dbType());
+  }
+  return db.GetCommonAddress(object);
+}
+
+function GetRecordAddressDB7Index(i) {
+  return db.GetCommonAddressByType(7, i);
+}
+
+function GetRecordAddressDB9(object) {
+  if (object.dbType && object.dbType() !== 9) {
+    console.warn('GetRecordAddressDB9: Expected dbCHEST (9), got ' + object.dbType());
+  }
+  return db.GetCommonAddress(object);
+}
+
+function GetRecordAddressDB9Index(i) {
+  return db.GetCommonAddressByType(9, i);
+}
+
+function GetRecordAddressDB14(object) {
+  if (object.dbType && object.dbType() !== 14) {
+    console.warn('GetRecordAddressDB14: Expected dbMISSILE (14), got ' + object.dbType());
+  }
+  return db.GetCommonAddress(object);
+}
+
+function GetRecordAddressDB14Index(i) {
+  return db.GetCommonAddressByType(14, i);
+}
+
+function GetRecordAddressDB15(object) {
+  if (object.dbType && object.dbType() !== 15) {
+    console.warn('GetRecordAddressDB15: Expected dbCLOUD (15), got ' + object.dbType());
+  }
+  return db.GetCommonAddress(object);
+}
+
+function GetRecordAddressDB15Index(i) {
+  return db.GetCommonAddressByType(15, i);
+}
+
+// ========================================
+// FirstObjectRecordAddress - Find first object at location
+// Ported from CSB.h:3417-3420
+// ========================================
+
+function FirstObjectRecordAddress(mapX, mapY) {
+  var rn = CSB.FindFirstObject(CSB.d.partyLevel, mapX, mapY);
+  if (rn === CSB.RNeof) {
+    return null;
+  }
+  return CSB.GetCommonAddress(rn);
+}
+
+function FirstObjectRecordAddressDB0(level, x, y) {
+  var pCF = CSB.GetCellFlagsAddress(level, x, y);
+  if (!pCF) return null;
+  
+  var levIndex = CSB.d.objectLevelIndex[level];
+  var index = CSB.d.objectListIndex[levIndex + x];
+  
+  // Count objects in previous rows
+  for (var i = 0; i < y; i++) {
+    if ((pCF[i] & 16) !== 0) {
+      index++;
+    }
+  }
+  
+  if (index >= CSB.d.objectList.length) return null;
+  
+  var rn = CSB.d.objectList[index];
+  if (rn === CSB.RNeof) return null;
+  
+  return GetRecordAddressDB0(rn);
+}
+
+function FirstObjectRecordAddressDB0Locr(locr) {
+  return FirstObjectRecordAddressDB0(locr.l, locr.x, locr.y);
+}
+
 // Add to CSB namespace
 CSB.MONSTERDESC = MONSTERDESC;
 CSB.MONSTERDESC_WORD4 = MONSTERDESC_WORD4;
+CSB.FindEmptyDB4Entry = FindEmptyDB4Entry;
+CSB.FindEmptyDB5Entry = FindEmptyDB5Entry;
+CSB.FindEmptyDB6Entry = FindEmptyDB6Entry;
+CSB.FindEmptyDB10Entry = FindEmptyDB10Entry;
+CSB.FindEmptyDB15Entry = FindEmptyDB15Entry;
+CSB.MakeMoreRoomInDB = MakeMoreRoomInDB;
+CSB.GetRecordAddressDB0 = GetRecordAddressDB0;
+CSB.GetRecordAddressDB0Index = GetRecordAddressDB0Index;
+CSB.GetRecordAddressDB1 = GetRecordAddressDB1;
+CSB.GetRecordAddressDB1Index = GetRecordAddressDB1Index;
+CSB.GetRecordAddressDB2 = GetRecordAddressDB2;
+CSB.GetRecordAddressDB3 = GetRecordAddressDB3;
+CSB.GetRecordAddressDB4 = GetRecordAddressDB4;
+CSB.GetRecordAddressDB5 = GetRecordAddressDB5;
+CSB.GetRecordAddressDB6 = GetRecordAddressDB6;
+CSB.GetRecordAddressDB7 = GetRecordAddressDB7;
+CSB.GetRecordAddressDB7Index = GetRecordAddressDB7Index;
+CSB.GetRecordAddressDB8 = GetRecordAddressDB8;
+CSB.GetRecordAddressDB9 = GetRecordAddressDB9;
+CSB.GetRecordAddressDB9Index = GetRecordAddressDB9Index;
+CSB.GetRecordAddressDB10 = GetRecordAddressDB10;
+CSB.GetRecordAddressDB14 = GetRecordAddressDB14;
+CSB.GetRecordAddressDB14Index = GetRecordAddressDB14Index;
+CSB.GetRecordAddressDB15 = GetRecordAddressDB15;
+CSB.GetRecordAddressDB15Index = GetRecordAddressDB15Index;
+CSB.GetBasicGraphicAddress = GetBasicGraphicAddress;
+CSB.GetCommonAddress = GetCommonAddress;
+CSB.Word4040 = d.Word4040;
+CSB.Word7248 = d.Word7248;
+CSB.Word7222 = d.Word7222;
+CSB.Byte7248 = d.Byte7248;
+CSB.Byte1272 = d.Byte1272;
+CSB.FirstObjectRecordAddress = FirstObjectRecordAddress;
+CSB.FirstObjectRecordAddressDB0 = FirstObjectRecordAddressDB0;
+CSB.FirstObjectRecordAddressDB0Locr = FirstObjectRecordAddressDB0Locr;
+
+// ========================================
+// System and Cleanup Functions (Missing)
+// From data.cpp:13-31
+// ========================================
+
+function MD5Init() {
+  // Simplified MD5 initialization (not full implementation)
+  console.log('MD5Init: MD5 hash initialization (placeholder)');
+}
+
+function MD5Update(data, len) {
+  // Simplified MD5 update (not full implementation)
+  console.log('MD5Update: MD5 hash update (placeholder)');
+}
+
+function MD5Final(digest) {
+  // Simplified MD5 finalization (not full implementation)
+  console.log('MD5Final: MD5 hash finalization (placeholder)');
+  if (digest) {
+    for (var i = 0; i < 16; i++) {
+      digest[i] = 0;
+    }
+  }
+}
+
+function CleanupCustomPhrases() {
+  console.log('CleanupCustomPhrases: Custom phrases cleanup');
+  // Clear custom phrases if any
+  if (CSB.customPhrases) {
+    CSB.customPhrases = null;
+  }
+}
+
+function CleanupTranslations() {
+  console.log('CleanupTranslations: Translation cleanup');
+  // Clear translation data if any
+  if (CSB.translationData) {
+    CSB.translationData = null;
+  }
+}
+
+function DSAInstrumentation_Dump() {
+  console.log('DSAInstrumentation_Dump: DSA instrumentation dump');
+  // Dump DSA instrumentation data if any
+}
+
+function FILETABLECleanup() {
+  console.log('FILETABLECleanup: File table cleanup');
+  // Clear file table if any
+  if (CSB.fileTable) {
+    CSB.fileTable = null;
+  }
+}
+
+function IsRecordFileRecording() {
+  // Check if currently recording
+  return CSB.isRecording || false;
+}
+
+function AtariMemCleanup() {
+  console.log('AtariMemCleanup: Atari memory cleanup');
+  // Clear Atari-specific memory if any
+  if (CSB.atariMemory) {
+    CSB.atariMemory = null;
+  }
+}
+
+// ========================================
+// Trace File Management Functions (Missing)
+// From data.cpp:147-208
+// ========================================
+
+function CloseTraceFile() {
+  console.log('CloseTraceFile: Closing trace file');
+  if (CSB.traceFile) {
+    CSB.traceFile.close();
+    CSB.traceFile = null;
+  }
+}
+
+function CloseGraphicTraceFile() {
+  console.log('CloseGraphicTraceFile: Closing graphic trace file');
+  if (CSB.graphicTraceFile) {
+    CSB.graphicTraceFile.close();
+    CSB.graphicTraceFile = null;
+  }
+}
+
+function SmartDiscardTrace(f) {
+  console.log('SmartDiscardTrace: Smart discard trace');
+  // Smart discard logic for trace files
+}
+
+function OpenTraceFile() {
+  console.log('OpenTraceFile: Opening trace file');
+  // Open trace file for writing
+  return true;
+}
+
+function OpenGraphicTraceFile() {
+  console.log('OpenGraphicTraceFile: Opening graphic trace file');
+  // Open graphic trace file for writing
+  return true;
+}
+
+// ========================================
+// Extended Cell Flag Function (Missing)
+// From data.cpp:1682
+// ========================================
+
+function GetExtendedCellFlag(level, x, y, ftype) {
+  if (!CSB.d || !CSB.d.extendedCellFlags) {
+    return false;
+  }
+  
+  var levelData = CSB.d.extendedCellFlags[level];
+  if (!levelData) {
+    return false;
+  }
+  
+  var cellKey = x + '_' + y;
+  var cellFlags = levelData[cellKey];
+  if (!cellFlags) {
+    return false;
+  }
+  
+  return (cellFlags & (1 << ftype)) !== 0;
+}
+
+// ========================================
+// Add missing functions to CSB namespace
+// ========================================
+
+CSB.MD5Init = MD5Init;
+CSB.MD5Update = MD5Update;
+CSB.MD5Final = MD5Final;
+CSB.CleanupCustomPhrases = CleanupCustomPhrases;
+CSB.CleanupTranslations = CleanupTranslations;
+CSB.DSAInstrumentation_Dump = DSAInstrumentation_Dump;
+CSB.FILETABLECleanup = FILETABLECleanup;
+CSB.IsRecordFileRecording = IsRecordFileRecording;
+CSB.AtariMemCleanup = AtariMemCleanup;
+CSB.CloseTraceFile = CloseTraceFile;
+CSB.CloseGraphicTraceFile = CloseGraphicTraceFile;
+CSB.SmartDiscardTrace = SmartDiscardTrace;
+CSB.OpenTraceFile = OpenTraceFile;
+CSB.OpenGraphicTraceFile = OpenGraphicTraceFile;
+CSB.GetExtendedCellFlag = GetExtendedCellFlag;

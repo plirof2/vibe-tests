@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Player with Subtitle Editor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Media Player</h1>
+            <div class="file-controls">
+                <input type="file" id="videoInput" accept="video/*,.avi,.mp4" hidden>
+                <button id="loadVideoBtn">Load Video</button>
+                <input type="file" id="subtitleInput" accept=".srt" hidden>
+                <button id="loadSubtitleBtn">Load Subtitles</button>
+                <button id="exportSubtitleBtn">Export Subtitles</button>
+            </div>
+        </div>
+
+        <div class="player-container">
+            <div class="video-wrapper">
+                <video id="videoPlayer" controls>
+                    Your browser does not support the video tag.
+                </video>
+                <div id="subtitleOverlay" class="subtitle-overlay"></div>
+            </div>
+        </div>
+
+        <div class="subtitle-editor">
+            <h2>Subtitle Editor</h2>
+            <div class="add-subtitle-form">
+                <h3>Add New Subtitle</h3>
+                <div class="form-row">
+                    <label>Text:</label>
+                    <textarea id="subtitleText" rows="3" placeholder="Enter subtitle text..."></textarea>
+                </div>
+                <div class="time-row">
+                    <label>Start Time:</label>
+                    <input type="text" id="startTime" placeholder="00:00:00,000">
+                    <button id="setStartTimeBtn" class="time-btn">Set Start (S)</button>
+                </div>
+                <div class="time-row">
+                    <label>End Time:</label>
+                    <input type="text" id="endTime" placeholder="00:00:00,000">
+                    <button id="setEndTimeBtn" class="time-btn">Set End (E)</button>
+                </div>
+
+                <button id="addSubtitleBtn">Add Subtitle</button>
+                <div class="help-text">
+                    <strong>Keyboard Shortcuts:</strong> Press 'S' to set start time, 'E' to set end time
+                </div>
+            </div>
+
+
+            <div class="timeline">
+                <div class="timeline-track">
+                    <div id="timelineSubtitles"></div>
+                </div>
+            </div>
+
+            <div class="subtitle-list">
+                <div class="list-header">
+                    <span>ID</span>
+                    <span>Start Time</span>
+                    <span>End Time</span>
+                    <span>Text</span>
+                    <span>Actions</span>
+                </div>
+                <div id="subtitleListBody" class="list-body"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="player.js"></script>
+</body>
+</html>

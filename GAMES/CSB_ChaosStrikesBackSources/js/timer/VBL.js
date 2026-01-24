@@ -153,8 +153,132 @@ function vblFlashButton(x1, y1, width, height, duration) {
 }
 
 function vblUpdateScreen() {
-  console.log('vblUpdateScreen');
-  // Trigger screen update
+  console.log('╔══════════════════════════════════════════════════════════╗');
+  console.log('║  vblUpdateScreen ENTERED - CODE_VERSION_2024_01_13_V4    ║');
+  console.log('╚══════════════════════════════════════════════════════════╝');
+  console.log('vblUpdateScreen: Called at time ' + (CSB.d ? CSB.d.Time : 'N/A'));
+
+  if (!CSB.d) {
+    console.log('vblUpdateScreen: CSB.d is null, returning');
+    return;
+  }
+
+  // SAFETY NET: Recreate LogicalScreenBase if null - this should never happen but does!
+  if (CSB.d.LogicalScreenBase === null || CSB.d.LogicalScreenBase === undefined) {
+    console.log('!!! WARNING: LogicalScreenBase was NULL - RECREATING !!!');
+    CSB.d.LogicalScreenBase = new Uint8Array(32000);
+    console.log('Recreated LogicalScreenBase, length=' + CSB.d.LogicalScreenBase.length);
+  }
+  
+  var logicalScreenBase = CSB.d.LogicalScreenBase;
+  
+  // Double check after recreation
+  if (!logicalScreenBase) {
+    console.log('FATAL: LogicalScreenBase still null after recreation');
+    return;
+  }
+  
+  console.log('vblUpdateScreen: LogicalScreenBase length = ' + logicalScreenBase.length);
+  console.log('vblUpdateScreen: Rendering to canvas');
+
+  var canvas = document.getElementById('gameCanvas');
+  if (!canvas) {
+    console.log('vblUpdateScreen: canvas not found, returning');
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
+  if (!ctx) {
+    console.log('vblUpdateScreen: context invalid, returning');
+    return;
+  }
+
+  var logicalScreenBase = CSB.d.LogicalScreenBase;
+  if (!logicalScreenBase) {
+    console.log('vblUpdateScreen: LogicalScreenBase is null, recreating...');
+    CSB.d.LogicalScreenBase = new Uint8Array(32000);
+    console.log('vblUpdateScreen: Recreated LogicalScreenBase');
+    logicalScreenBase = CSB.d.LogicalScreenBase;
+  }
+  
+  console.log('vblUpdateScreen: LogicalScreenBase length = ' + logicalScreenBase.length);
+  console.log('vblUpdateScreen: Rendering to canvas');
+
+  // Try to render from pViewportBMP first, or fall back to simple pattern
+  if (CSB.d && CSB.d.pViewportBMP && CSB.d.pViewportBMP.length > 0) {
+    console.log('vblUpdateScreen: Rendering from pViewportBMP (length=' + CSB.d.pViewportBMP.length + ')');
+    // Copy viewport buffer to LogicalScreenBase (112x136 area at center)
+    var pvp = CSB.d.pViewportBMP;
+    var viewportOffset = (160 - 112) / 2 + (200 - 136) / 2;
+    console.log('vblUpdateScreen: viewportOffset=' + viewportOffset);
+    
+    for (var y = 0; y < 136; y++) {
+      var rowStart = (viewportOffset + y * 160) * 2;
+      for (var x = 24; x < 24 + 112; x++) {
+        logicalScreenBase[rowStart + x] = pvp[y * 112 + x];
+      }
+    }
+  } else {
+    // Draw simple test pattern if viewportBMP is empty
+    console.log('vblUpdateScreen: pViewportBMP empty, drawing test pattern');
+    var pattern = true;
+    for (var y = 0; y < 200; y++) {
+      for (var x = 0; x < 320; x++) {
+        var color = pattern ? ((x + y) % 2 === 0 ? 0xFF : 0x00) : 0x88;
+        logicalScreenBase[y * 320 + x] = color;
+        logicalScreenBase[(y + 1) * 320 + x] = color;
+      }
+    }
+  }
+  
+  var viewportPalette = CSB.d.viewportPalette;
+  if (!viewportPalette) {
+    viewportPalette = CSB.globalPalette;
+  }
+  
+  if (!viewportPalette || viewportPalette.length === 0) {
+    viewportPalette = [
+      0x777, 0x700, 0x070, 0x007, 0x000, 0x111, 0x222, 0x333, 0x444, 0x555, 0x666, 0x777, 0x000, 0x001, 0x010, 0x020, 0x200, 0x000
+    ];
+  }
+  
+  console.log('vblUpdateScreen: Converting screen buffer to ImageData');
+  console.log('vblUpdateScreen: viewportPalette type = ' + Object.prototype.toString.call(viewportPalette));
+  
+  var width = 320;
+  var height = 200;
+  var imageData = ctx.createImageData(width, height);
+  var data = imageData.data;
+
+  for (var y = 0; y < height; y++) {
+    var rowOffset = y * width;
+    for (var x = 0; x < width; x++) {
+      var byteIndex = Math.floor((y * width + x) / 2);
+      var byteValue = logicalScreenBase[byteIndex];
+      
+      var pixelIndex;
+      if (x % 2 === 0) {
+        pixelIndex = (byteValue >> 4) & 0x0F;
+      } else {
+        pixelIndex = byteValue & 0x0F;
+      }
+      
+      var paletteValue = viewportPalette[pixelIndex & 0x0F] || 0x777;
+      var r = ((paletteValue >> 8) & 0x07) * 36;
+      var g = ((paletteValue >> 4) & 0x07) * 36;
+      var b = (paletteValue & 0x07) * 36;
+      
+      var dataIdx = (y * width + x) * 4;
+      data[dataIdx] = r;
+      data[dataIdx + 1] = g;
+      data[dataIdx + 2] = b;
+      data[dataIdx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+  console.log('vblUpdateScreen: ImageData put on canvas');
+  console.log('vblUpdateScreen: Done - screen should be updated');
 }
 
 function vblDelay(milliseconds) {
@@ -216,6 +340,11 @@ function vblFlashRect(x1, y1, x2, y2, frames) {
 // Export additional VBL functions
 CSB.vblFlashButton = vblFlashButton;
 CSB.vblUpdateScreen = vblUpdateScreen;
+CSB.vblInterrupt = function() {
+  console.log('vblInterrupt: Vertical blank interrupt');
+  // Call vblUpdateScreen to render the screen
+  vblUpdateScreen();
+};
 CSB.vblDelay = vblDelay;
 CSB.wordRead = wordRead;
 CSB.wordWrite = wordWrite;
@@ -223,3 +352,7 @@ CSB.longGear = longGear;
 CSB.LE32 = LE32;
 CSB.vblSetPalette = vblSetPalette;
 CSB.vblFlashRect = vblFlashRect;
+CSB.ManualScreenUpdate = function() {
+  console.log('ManualScreenUpdate: Manually triggering screen update');
+  vblUpdateScreen();
+};

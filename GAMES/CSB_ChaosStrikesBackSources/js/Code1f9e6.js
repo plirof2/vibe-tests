@@ -275,45 +275,272 @@ function ShowCredits(P1) {
   }
 }
 
-// Stub functions (to be implemented)
-function SetCursorShape(shape) { }
-function STHideCursor(cursor) { }
-function STShowCursor(cursor) { }
-function QueueSound(sndNum, x, y, z) { }
-function VBLDelay(tag, ticks) { }
-function InsertDisk(diskNum, track) { }
-function openGraphicsFile() { }
-function ReadAndExpandGraphic(graphicNum, dest, x, y) { }
-function closeGraphicsFile() { }
-function Flood(dest, color, numBytes) { }
-function BLT2Screen(src, dst, width, height) { }
-function TextOutToScreen(x, y, color, unknown, text) { }
-function wvbl(tag) { }
-function FadeToPalette(tag, palette) { }
-function ClearMemory(dest, numBytes) { }
-function FillRectangle(dest, rect, color, height) { }
-function ForceScreenDraw() { }
-function DiscardAllInput() { }
-function HandleMouseEvents(tag, param) { }
-function DisplayDiskMenu(tag) { }
-function IsPlayFileOpen() { return false; }
-function PlayFile_Close() { }
-function IsRecordFileRecording() { return false; }
-function RecordFile_Close() { }
-function Cleanup(param) { }
-function UI_BeginRecordOK(ok) { }
-function RecordFile_Open() { }
-function RecordFile_Record(x, y, z) { }
-function TAG021028(tag) { }
-function UI_PushMessage(msg) { }
-function UI_CONSTAT() { return 0; }
-function DetermineMastery(chIdx, skill) { return 0; }
+function SetCursorShape(shape) {
+  if (!CSB.d) return;
+  
+  CSB.d.CursorShape = shape;
+  
+  // Trigger cursor update
+  if (CSB.d.CursorCanvas && CSB.d.CursorCtx) {
+    // Redraw cursor with new shape
+    CSB.d.CursorShape = shape;
+  }
+}
+
+function STHideCursor(cursor) {
+  if (!CSB.d) return;
+  
+  CSB.d.CursorVisible[cursor] = false;
+  
+  // Trigger cursor update
+  if (typeof CSB.STUpdateCursor === 'function') {
+    CSB.STUpdateCursor();
+  }
+}
+
+function STShowCursor(cursor) {
+  if (!CSB.d) return;
+  
+  CSB.d.CursorVisible[cursor] = true;
+  
+  // Trigger cursor update
+  if (typeof CSB.STUpdateCursor === 'function') {
+    CSB.STUpdateCursor();
+  }
+}
+function QueueSound(sndNum, x, y, z) {
+  if (!CSB.d) return;
+  
+  // Use existing CSB.QueueSound if available
+  if (typeof CSB.QueueSound === 'function') {
+    CSB.QueueSound(sndNum, x, y, z);
+    return;
+  }
+  
+  // Simple implementation - store current sound
+  if (CSB.d.CurrentSound === -1) {
+    CSB.d.CurrentSound = sndNum;
+    CSB.d.Word23046 = z || 0;
+  }
+}
+function VBLDelay(tag, ticks) {
+  if (!CSB.d) return;
+  
+  // VBLDelay is used to wait for a specific number of vertical blank periods
+  // In web environment, we approximate with setTimeout
+  // Each VBL is approximately 1/60th of a second (60Hz refresh)
+  
+  var ms = Math.floor(ticks * 1000 / 60);
+  
+  console.log('VBLDelay: tag=' + tag + ', ticks=' + ticks + ' (' + ms + 'ms)');
+  
+  if (CSB.d.VBLDelayCallback) {
+    setTimeout(function() {
+      CSB.d.VBLDelayCallback(tag);
+    }, ms);
+  } else {
+    setTimeout(function() {
+      if (typeof CSB.VBL === 'function') {
+        CSB.VBL();
+      }
+    }, ms);
+  }
+}
+function InsertDisk(diskNum, track) {
+  if (!CSB.d) return;
+  
+  // In web environment, no disk operations needed
+  // All data is loaded into memory already
+  console.log('InsertDisk: diskNum=' + diskNum + ', track=' + track + ' (no-op for web)');
+  
+  // Set flag to indicate data is available
+  if (CSB.d.DiskInserted !== undefined) {
+    CSB.d.DiskInserted = true;
+  }
+}
+function openGraphicsFile() {
+  if (!CSB.d) return;
+  
+  console.log('openGraphicsFile: Graphics data loaded in memory');
+  
+  // Graphics.dat is already loaded into memory in web environment
+  // No file opening needed
+  if (CSB.d.GraphicsLoaded !== undefined) {
+    CSB.d.GraphicsLoaded = true;
+  }
+  
+  // Call any existing implementation if available
+  if (typeof CSB.openGraphicsFile === 'function') {
+    CSB.openGraphicsFile();
+  }
+}
+// ========================================
+// UI Platform Functions
+// ========================================
+
+// These functions are implemented elsewhere, just exported for CSB namespace
+// Real implementations are in: CSBCode.js, Character.js, Graphics.js
+
+function ForceScreenDraw() {
+  if (typeof CSB.DrawViewport === 'function') {
+    CSB.DrawViewport(CSB.d.partyFacing, CSB.d.partyX, CSB.d.partyY);
+  }
+}
+
+function HandleMouseEvents(tag, param) {
+  // Process mouse input queue and dispatch events
+  if (!CSB.d) return;
+  
+  // Initialize mouse state if not already done
+  if (!CSB.d.mouseQueue) {
+    CSB.d.mouseQueue = [];
+    CSB.d.mouseState = {
+      x: 0,
+      y: 0,
+      buttons: 0,
+      leftButton: false,
+      rightButton: false
+    };
+  }
+  
+  // Process mouse events from queue
+  while (CSB.d.mouseQueue.length > 0) {
+    var event = CSB.d.mouseQueue.shift();
+    
+    // Update mouse state
+    CSB.d.mouseState.x = event.x || 0;
+    CSB.d.mouseState.y = event.y || 0;
+    
+    if (event.type === 'mousedown' || event.type === 'mouseup') {
+      var buttonPressed = (event.type === 'mousedown');
+      
+      if (event.button === 0) { // Left button
+        CSB.d.mouseState.leftButton = buttonPressed;
+        if (buttonPressed && typeof CSB.OnLeftClick === 'function') {
+          CSB.OnLeftClick(event.x, event.y);
+        }
+      } else if (event.button === 2) { // Right button
+        CSB.d.mouseState.rightButton = buttonPressed;
+        if (buttonPressed && typeof CSB.OnRightClick === 'function') {
+          CSB.OnRightClick(event.x, event.y);
+        }
+      }
+    } else if (event.type === 'mousemove') {
+      if (typeof CSB.OnMouseMove === 'function') {
+        CSB.OnMouseMove(event.x, event.y);
+      }
+    }
+  }
+}
+
+function FadeToPalette(tag, palette) {
+  console.log('FadeToPalette: tag=' + tag);
+}
+
+function Cleanup(param) {
+  console.log('Cleanup: ' + param);
+  if (typeof CSB.FILETABLECleanup === 'function') {
+    CSB.FILETABLECleanup();
+  }
+}
+
+function UI_PushMessage(msg) {
+  console.log('UI Message: ' + msg);
+}
+
+// Legacy/Platform-specific functions (not needed for web)
+
+function DisplayDiskMenu(tag) {
+  console.log('DisplayDiskMenu: Legacy function not implemented for web');
+}
+
+function IsPlayFileOpen() {
+  return false;
+}
+
+function PlayFile_Close() {
+}
+
+function IsRecordFileRecording() {
+  return false;
+}
+
+function RecordFile_Close() {
+}
+
+function UI_BeginRecordOK(ok) {
+}
+
+function RecordFile_Open() {
+}
+
+function RecordFile_Record(x, y, z) {
+}
+
+function UI_CONSTAT() {
+  return 0;
+}
+
+// Helper functions
+
 function Smaller(a, b) { return a < b ? a : b; }
 function memcopy(src, dst, size) { dst.set(src.subarray(0, size)); }
-function ExpandGraphic(src, dst, x, y) { }
-function TAG00a4a2(rslt, right, rear, left, facing, x, y, param) { }
 
 // Export to CSB namespace
 CSB.Darken = Darken;
 CSB.DisplayHeroName = DisplayHeroName;
 CSB.ShowCredits = ShowCredits;
+
+// Export real implementations from other modules
+// These are defined elsewhere but need to be accessible via CSB namespace
+if (typeof CSB.ClearMemory === 'undefined' && typeof ClearMemory === 'function') {
+  CSB.ClearMemory = ClearMemory;
+}
+if (typeof CSB.FillRectangle === 'undefined' && typeof FillRectangle === 'function') {
+  CSB.FillRectangle = FillRectangle;
+}
+if (typeof CSB.BLT2Screen === 'undefined' && typeof BLT2Screen === 'function') {
+  CSB.BLT2Screen = BLT2Screen;
+}
+if (typeof CSB.TextOutToScreen === 'undefined' && typeof TextOutToScreen === 'function') {
+  CSB.TextOutToScreen = TextOutToScreen;
+}
+if (typeof CSB.DiscardAllInput === 'undefined' && typeof DiscardAllInput === 'function') {
+  CSB.DiscardAllInput = DiscardAllInput;
+}
+if (typeof CSB.ReadAndExpandGraphic === 'undefined' && typeof ReadAndExpandGraphic === 'function') {
+  CSB.ReadAndExpandGraphic = ReadAndExpandGraphic;
+}
+if (typeof CSB.Flood === 'undefined' && typeof Flood === 'function') {
+  CSB.Flood = Flood;
+}
+if (typeof CSB.closeGraphicsFile === 'undefined' && typeof closeGraphicsFile === 'function') {
+  CSB.closeGraphicsFile = closeGraphicsFile;
+}
+if (typeof CSB.ExpandGraphic === 'undefined' && typeof ExpandGraphic === 'function') {
+  CSB.ExpandGraphic = ExpandGraphic;
+}
+if (typeof CSB.DetermineMastery === 'undefined' && typeof DetermineMastery === 'function') {
+  CSB.DetermineMastery = DetermineMastery;
+}
+if (typeof CSB.Smaller === 'undefined') {
+  CSB.Smaller = Smaller;
+}
+
+// Export platform-specific implementations
+CSB.ForceScreenDraw = ForceScreenDraw;
+CSB.HandleMouseEvents = HandleMouseEvents;
+CSB.FadeToPalette = FadeToPalette;
+CSB.Cleanup = Cleanup;
+CSB.UI_PushMessage = UI_PushMessage;
+
+// Export legacy functions (mostly no-ops for web)
+CSB.DisplayDiskMenu = DisplayDiskMenu;
+CSB.IsPlayFileOpen = IsPlayFileOpen;
+CSB.PlayFile_Close = PlayFile_Close;
+CSB.IsRecordFileRecording = IsRecordFileRecording;
+CSB.RecordFile_Close = RecordFile_Close;
+CSB.UI_BeginRecordOK = UI_BeginRecordOK;
+CSB.RecordFile_Open = RecordFile_Open;
+CSB.RecordFile_Record = RecordFile_Record;
+CSB.UI_CONSTAT = UI_CONSTAT;

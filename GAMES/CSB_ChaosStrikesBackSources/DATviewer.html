@@ -1,0 +1,3187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSB DAT File Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: #2d2d2d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+        }
+
+        .header h1 {
+            color: #00ff41;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .file-upload {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .file-upload h3 {
+            margin: 0 0 15px 0;
+            color: #00ff41;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload label {
+            display: inline-block;
+            background-color: #3a3a3a;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 8px 16px;
+            margin-right: 15px;
+            cursor: pointer;
+            color: #ccc;
+        }
+
+        .file-upload label:hover {
+            background-color: #4a4a4a;
+            border-color: #00ff41;
+        }
+
+        .file-upload .manual-load-btn {
+            display: inline-block;
+            background-color: #2d4d2d;
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            padding: 8px 16px;
+            margin-left: 20px;
+            cursor: pointer;
+            color: #00ff41;
+            font-size: 12px;
+        }
+
+        .file-upload .manual-load-btn:hover {
+            background-color: #3d6d3d;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        .status.success {
+            background-color: #1a2a1a;
+            border: 1px solid #2d4d2d;
+            color: #90ee90;
+        }
+
+        .status.error {
+            background-color: #2a1a1a;
+            border: 1px solid #4d2d2d;
+            color: #ff9090;
+        }
+
+        .status.warning {
+            background-color: #2a2a1a;
+            border: 1px solid #4d4d2d;
+            color: #ffeb3b;
+        }
+
+        .status.info {
+            background-color: #1a1a2a;
+            border: 1px solid #2d2d4d;
+            color: #88aaff;
+        }
+
+        .file-upload input[type="file"] {
+            margin: 10px 0;
+            padding: 8px;
+            background-color: #444;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background-color: #1a4d1a;
+            border: 1px solid #2d6a2d;
+            color: #90ee90;
+        }
+
+        .status.error {
+            background-color: #4d1a1a;
+            border: 1px solid #6a2d2d;
+            color: #ff9090;
+        }
+
+        .status.info {
+            background-color: #1a2d4d;
+            border: 1px solid #2d4d6a;
+            color: #90b0ff;
+        }
+
+        .tabs {
+            display: flex;
+            background-color: #2d2d2d;
+            border-radius: 8px 8px 0 0;
+            border: 1px solid #444;
+            border-bottom: none;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-right: 1px solid #444;
+            background-color: #333;
+            color: #aaa;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background-color: #3a3a3a;
+            color: #fff;
+        }
+
+        .tab.active {
+            background-color: #444;
+            color: #00ff41;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            background-color: #2d2d2d;
+            border: 1px solid #444;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .data-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        .data-grid th, .data-grid td {
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid #444;
+            vertical-align: top;
+        }
+
+        .data-grid th {
+            background-color: #3a3a3a;
+            color: #00ff41;
+            font-weight: bold;
+        }
+
+        .data-grid tr:nth-child(even) {
+            background-color: #2a2a2a;
+        }
+
+        .data-grid tr:hover {
+            background-color: #3a3a3a;
+        }
+
+        .hex-dump {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            white-space: pre;
+            overflow: auto;
+            background-color: #1a1a1a;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #444;
+        }
+
+        .map-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .level-map {
+            border: 2px solid #555;
+            border-radius: 6px;
+            padding: 10px;
+            background-color: #1a1a1a;
+        }
+
+        .level-map h3 {
+            color: #00ff41;
+            margin-bottom: 10px;
+        }
+
+        .map-grid {
+            display: grid;
+            gap: 1px;
+            background-color: #444;
+            padding: 1px;
+            border: 1px solid #555;
+        }
+
+        .map-cell {
+            width: 12px;
+            height: 12px;
+            background-color: #2a2a2a;
+            cursor: crosshair;
+            position: relative;
+        }
+
+        .map-cell:hover {
+            outline: 2px solid #00ff41;
+            outline-offset: -1px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-radius: 6px;
+            border: 1px solid #444;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #555;
+            border-radius: 2px;
+        }
+
+        .database-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .database-card {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .database-card:hover {
+            border-color: #00ff41;
+            background-color: #2a2a2a;
+        }
+
+        .database-card h4 {
+            color: #00ff41;
+            margin-bottom: 8px;
+        }
+
+        .database-details {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #1a1a1a;
+            border-radius: 4px;
+            border: 1px solid #444;
+        }
+
+        .object-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background-color: #1a1a1a;
+        }
+
+        .object-item {
+            padding: 8px 12px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+        }
+
+        .object-item:hover {
+            background-color: #3a3a3a;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .controls button, .controls select, .controls input {
+            padding: 8px 16px;
+            background-color: #444;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .controls button:hover {
+            background-color: #555;
+        }
+
+        .monster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .monster-card {
+            background-color: #1a1a1a;
+            border: 2px solid #444;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .monster-card:hover {
+            border-color: #00ff41;
+            background-color: #2a2a2a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 255, 65, 0.2);
+        }
+
+        .monster-card h4 {
+            color: #00ff41;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .monster-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .stat-label {
+            color: #888;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            color: #00ff41;
+            font-weight: bold;
+        }
+
+        .monster-preview {
+            width: 100px;
+            height: 100px;
+            background-color: #000;
+            border: 2px solid #555;
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .graphic-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            background-color: #1a1a1a;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #444;
+        }
+
+        .graphic-item {
+            text-align: center;
+            padding: 10px;
+            background-color: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            min-width: 100px;
+        }
+
+        .graphic-canvas {
+            border: 1px solid #555;
+            background-color: #000;
+            margin: 5px auto;
+        }
+
+        .graphic-info {
+            font-size: 10px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .graphics-browser {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+        }
+
+        .graphics-list {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background-color: #1a1a1a;
+        }
+
+        .graphics-list-item {
+            padding: 8px 12px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .graphics-list-item:hover {
+            background-color: #3a3a3a;
+        }
+
+        .graphics-list-item.selected {
+            background-color: #2d4d2d;
+            color: #00ff41;
+        }
+
+        .graphics-detail {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .graphics-controls {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-box {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .info-box h4 {
+            color: #00ff41;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            margin: 15px 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .item-card {
+            background-color: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            background-color: #3a3a3a;
+            border-color: #4a4a4a;
+        }
+
+        .item-card.selected {
+            border-color: #00ff41;
+            background-color: #2d3a2d;
+        }
+
+        .item-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 13px;
+            color: #00ff41;
+        }
+
+        .item-card .item-type {
+            font-size: 10px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .item-card .item-id {
+            font-size: 9px;
+            color: #666;
+        }
+
+        .text-entry {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin: 5px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .text-index {
+            color: #00ff41;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .text-content {
+            color: #ccc;
+            word-break: break-all;
+        }
+
+        .map-cell {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 1px solid #111;
+        }
+
+        .map-marker {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .objects-list {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+        }
+
+        .object-row {
+            display: flex;
+            padding: 8px 12px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+        }
+
+        .object-row:hover {
+            background-color: #2a2a2a;
+        }
+
+        .object-row .obj-level {
+            width: 60px;
+            color: #00ff41;
+            font-weight: bold;
+        }
+
+        .object-row .obj-type {
+            width: 100px;
+            color: #888;
+        }
+
+        .object-row .obj-pos {
+            width: 100px;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .object-row .obj-detail {
+            flex: 1;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CSB DAT File Viewer</h1>
+            <p>Chaos Strikes Back - Complete DAT File Explorer</p>
+        </div>
+
+        <div class="file-upload">
+            <h3>Load DAT Files</h3>
+            <input type="file" id="dungeonFileInput" accept=".dat">
+            <label for="dungeonFileInput">📁 Dungeon.dat</label>
+            <input type="file" id="graphicsFileInput" accept=".dat">
+            <label for="graphicsFileInput">📁 Graphics.dat</label>
+            <button class="manual-load-btn" onclick="loadDefaultFiles()">🔄 Retry Auto-Load</button>
+            <div id="fileStatus"></div>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="overview">Overview</div>
+            <div class="tab" data-tab="monsters">Monsters</div>
+            <div class="tab" data-tab="graphics">Graphics</div>
+            <div class="tab" data-tab="databases">Databases</div>
+            <div class="tab" data-tab="maps">Map Viewer</div>
+            <div class="tab" data-tab="objects">Objects</div>
+            <div class="tab" data-tab="text">Text Data</div>
+            <div class="tab" data-tab="hex">Hex Dump</div>
+        </div>
+
+        <div id="overview" class="tab-content active">
+            <h2>Dungeon Overview</h2>
+            <div id="overviewContent">
+                <p>Load dungeon.dat to view its actual contents.</p>
+                <p style="color: #ff9090;"><strong>Note:</strong> Monster data shown below is from the actual dungeon.dat file, not hardcoded values.</p>
+            </div>
+        </div>
+
+        <div id="monsters" class="tab-content">
+            <h2>Monster & Item Data</h2>
+            <div class="search-box">
+                <input type="text" id="monsterSearch" placeholder="Search monsters...">
+            </div>
+            <div class="graphics-controls" style="margin-top: 10px; margin-bottom: 15px;">
+                <input type="text" id="itemSearch" placeholder="Search items (e.g., sword, armor, potion)..." style="width: 350px;">
+                <button onclick="searchItem()">Find Item</button>
+                <button onclick="searchMonsterOffset()">Check Monster Offset</button>
+            </div>
+            <div id="monsterOffsetResult" style="margin-bottom: 15px;"></div>
+            <div id="itemSearchResult" style="margin-bottom: 15px;"></div>
+            <div id="monstersContent">
+                <div class="loading">Loading dungeon.dat...</div>
+            </div>
+        </div>
+            <div id="monstersContent">
+                <div class="loading">Load dungeon.dat to view actual monster data.</div>
+            </div>
+        </div>
+
+        <div id="graphics" class="tab-content">
+            <h2>Graphics Data</h2>
+            <div class="graphics-controls">
+                <label for="graphicsSearch">Search:</label>
+                <input type="text" id="graphicsSearch" placeholder="Search graphics..." style="width: 200px;">
+                <label for="graphicsFilter">Filter:</label>
+                <select id="graphicsFilter">
+                    <option value="all">All Graphics</option>
+                    <option value="compressed">Compressed Only</option>
+                    <option value="uncompressed">Uncompressed Only</option>
+                    <option value="small">Small (&lt;100 bytes)</option>
+                    <option value="large">Large (&gt;10000 bytes)</option>
+                </select>
+                <button onclick="renderAllGraphics()">Render All Thumbnails</button>
+                <button onclick="clearGraphicsCache()">Clear Cache</button>
+            </div>
+            <div class="graphics-browser">
+                <div class="graphics-list" id="graphicsList">
+                    <div class="loading">Load graphics.dat to view graphics list.</div>
+                </div>
+                <div class="graphics-detail" id="graphicsDetail">
+                    <div class="info-box">
+                        <h4>Graphics Browser</h4>
+                        <p>Select a graphic from the list to view it in detail.</p>
+                        <p style="color: #ff9090;"><strong>Note:</strong> Graphics are converted from planar format to chunky format for display.</p>
+                    </div>
+                    <canvas id="graphicCanvas" class="graphic-canvas" style="display: none;"></canvas>
+                    <div id="graphicInfo" class="graphic-info"></div>
+                </div>
+            </div>
+            <div id="graphicsThumbnails" style="margin-top: 20px;">
+                <h4>Thumbnail Preview</h4>
+                <div class="graphic-preview" id="thumbnailContainer">
+                    <p>Click "Render All Thumbnails" to generate preview.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="databases" class="tab-content">
+            <h2>Items Database</h2>
+            <div class="search-box">
+                <input type="text" id="itemsSearch" placeholder="Search items...">
+            </div>
+            <div class="graphics-controls" style="margin-top: 10px;">
+                <button onclick="renderAllItems()">Show All Items</button>
+                <button onclick="renderWeapons()">Weapons Only</button>
+                <button onclick="renderArmor()">Armor Only</button>
+                <button onclick="renderPotions()">Potions Only</button>
+                <button onclick="renderMisc()">Misc Items</button>
+            </div>
+            <div id="itemsGrid" class="items-grid" style="margin-top: 15px;">
+                <div class="loading">Loading items database...</div>
+            </div>
+            <div id="itemsDetail" style="margin-top: 15px;"></div>
+        </div>
+
+        <div id="maps" class="tab-content">
+            <h2>Map Viewer</h2>
+            <div class="graphics-controls" style="margin-bottom: 15px;">
+                <label for="mapLevel">Level:</label>
+                <select id="mapLevel" onchange="renderMap()">
+                    <option value="0">Level 0</option>
+                    <option value="1">Level 1</option>
+                    <option value="2">Level 2</option>
+                    <option value="3">Level 3</option>
+                    <option value="4">Level 4</option>
+                    <option value="5">Level 5</option>
+                    <option value="6">Level 6</option>
+                    <option value="7">Level 7</option>
+                    <option value="8">Level 8</option>
+                    <option value="9">Level 9</option>
+                    <option value="10">Level 10</option>
+                    <option value="11">Level 11</option>
+                    <option value="12">Level 12</option>
+                    <option value="13">Level 13</option>
+                    <option value="14">Level 14</option>
+                    <option value="15">Level 15</option>
+                </select>
+                <label for="mapZoom">Zoom:</label>
+                <select id="mapZoom" onchange="renderMap()">
+                    <option value="4">4x</option>
+                    <option value="6">6x</option>
+                    <option value="8" selected>8x</option>
+                    <option value="12">12x</option>
+                    <option value="16">16x</option>
+                </select>
+                <label><input type="checkbox" id="mapShowObjects" onchange="renderMap()" checked> Show Objects</label>
+                <label><input type="checkbox" id="mapShowDoors" onchange="renderMap()" checked> Show Doors</label>
+                <label><input type="checkbox" id="mapShowMonsters" onchange="renderMap()" checked> Show Monsters</label>
+            </div>
+            <div id="mapContainer" style="background-color: #000; border: 1px solid #444; overflow: auto; max-height: 500px;">
+                <canvas id="mapCanvas" style="display: block;"></canvas>
+            </div>
+            <div id="mapInfo" class="graphic-info" style="margin-top: 10px;"></div>
+            <div id="objectsTab" class="tab-content" style="display: none;">
+                <h2>Objects in Level</h2>
+                <div class="search-box">
+                    <input type="text" id="objectsSearch" placeholder="Search objects...">
+                </div>
+                <div id="objectsList" class="objects-list" style="margin-top: 15px; max-height: 400px; overflow-y: auto;">
+                    <div class="loading">Load dungeon.dat to view objects.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="objects" class="tab-content">
+            <h2>All Objects</h2>
+            <div class="graphics-controls" style="margin-bottom: 15px;">
+                <button onclick="renderAllObjects()">Show All Objects</button>
+                <button onclick="renderDoors()">Doors Only</button>
+                <button onclick="renderTeleporters()">Teleporters</button>
+                <button onclick="renderMonsters()">Monsters</button>
+                <button onclick="renderChests()">Chests</button>
+            </div>
+            <div id="allObjectsGrid" class="items-grid" style="margin-top: 15px;">
+                <div class="loading">Loading objects...</div>
+            </div>
+        </div>
+
+        <div id="text" class="tab-content">
+            <h2>Text Data</h2>
+            <div class="graphics-controls" style="margin-bottom: 15px;">
+                <label for="textOffset">Start Index:</label>
+                <input type="number" id="textOffset" value="0" min="0" style="width: 100px;">
+                <label for="textCount">Count:</label>
+                <input type="number" id="textCount" value="50" min="1" max="200" style="width: 80px;">
+                <button onclick="updateTextView()">Show Text</button>
+            </div>
+            <div class="graphics-controls" style="margin-bottom: 15px; background: #2a2a3a; padding: 10px; border-radius: 4px;">
+                <label for="textSearch" style="color: #88ccff;">Search Text:</label>
+                <input type="text" id="textSearch" placeholder="e.g., dragon, sword, welcome" style="width: 200px;">
+                <button onclick="searchText()">Search</button>
+                <span id="textSearchResults" style="margin-left: 10px; color: #aaa;"></span>
+            </div>
+            <div id="textContent" style="max-height: 500px; overflow-y: auto;">
+                <div class="loading">Loading text database...</div>
+            </div>
+        </div>
+
+        <div id="hex" class="tab-content">
+            <h2>Hex Dump</h2>
+            <div class="controls">
+                <label for="hexFileSelect">File:</label>
+                <select id="hexFileSelect">
+                    <option value="dungeon">Dungeon.dat</option>
+                    <option value="graphics">Graphics.dat</option>
+                </select>
+                <label for="hexOffset">Offset:</label>
+                <input type="number" id="hexOffset" value="0" min="0" style="width: 100px;">
+                <label for="hexLength">Length:</label>
+                <input type="number" id="hexLength" value="512" min="1" max="4096" style="width: 100px;">
+                <button onclick="updateHexDump()">Update</button>
+            </div>
+            <div id="hexContent">
+                <p>No file loaded.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        var dungeonData = null;
+        var graphicsData = null;
+        var CSB = {}; // CSB namespace
+
+        // Monster names from CSB (used when MonsterDescriptor doesn't have names)
+        var monsterNameTable = [
+            "Rockman", "Dragon", "Ghost", "Giggler", "Mummy", "Troll", "Wight",
+            "Slime", "Oitu", "Stone Golem", "Scorpion", "Creeper", "Screamer",
+            "Rat", "Croc", "Magic Man", "Death Knight", "Worm", "Dragon Fly",
+            "Ghost", "Chaos Knight", "Demon", "Wizard", "Spectre", "Flamer",
+            "Giant", "Ghost Lord", "Dragon", "Chaos Lord"
+        ];
+    </script>
+    <script src="js/data.js?t=2025012102"></script>
+    <!-- DATViewer data compatibility layer (must load after data.js) -->
+    <script src="js/DATViewer/DATViewer_data_compat.js?t=2025012102"></script>
+    <!-- Load DATViewer item stats parser -->
+    <script src="js/DATViewer/DATViewer_ItemStats.js?t=2025012102"></script>
+    <!-- Load DATViewer Graphics Parser for graphics.dat parsing -->
+    <script src="js/DATViewer/DATViewer_LZW.js?t=2025012102"></script>
+    <script src="js/DATViewer/DATViewer_ExpandData.js?t=2025012102"></script>
+    <script src="js/DATViewer/DATViewer_GraphicsParser.js?t=2025012102"></script>
+    <!-- Load DungeonDatParser.js -->
+    <script src="js/DungeonDatParser.js?t=2025012301"></script>
+    <script src="js/DATViewer/DungeonDatParser_DM.js?t=2025012301"></script>
+    <script src="js/DATViewer/GraphicsParser_DM.js?t=2025012301"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize tab switching
+            var tabs = document.querySelectorAll('.tab');
+            var tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    var targetTab = this.getAttribute('data-tab');
+
+                    tabs.forEach(function(t) { t.classList.remove('active'); });
+                    tabContents.forEach(function(tc) { tc.classList.remove('active'); });
+
+                    this.classList.add('active');
+                    document.getElementById(targetTab).classList.add('active');
+                });
+            });
+
+            // File input handlers
+            document.getElementById('dungeonFileInput').addEventListener('change', handleDungeonFileSelect);
+            document.getElementById('graphicsFileInput').addEventListener('change', handleGraphicsFileSelect);
+
+            // Monster search
+            document.getElementById('monsterSearch').addEventListener('input', filterMonsters);
+
+            // Graphics search and filter
+            var graphicsSearch = document.getElementById('graphicsSearch');
+            var graphicsFilter = document.getElementById('graphicsFilter');
+            if (graphicsSearch) {
+                graphicsSearch.addEventListener('input', searchGraphics);
+            }
+            if (graphicsFilter) {
+                graphicsFilter.addEventListener('change', filterGraphics);
+            }
+
+            // Item search
+            var itemSearch = document.getElementById('itemSearch');
+            if (itemSearch) {
+                itemSearch.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchItem();
+                    }
+                });
+            }
+
+            // Items search
+            var itemsSearch = document.getElementById('itemsSearch');
+            if (itemsSearch) {
+                itemsSearch.addEventListener('input', function() {
+                    renderItems('all');
+                });
+            }
+
+            // Text search
+            var textSearch = document.getElementById('textSearch');
+            if (textSearch) {
+                textSearch.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchText();
+                    }
+                });
+            }
+
+            // Load default DAT files
+            loadDefaultFiles();
+        });
+
+        // Load default dungeon.dat and graphics.dat files
+        function loadDefaultFiles() {
+            var statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = '<div class="status info">Loading default DAT files...</div>';
+
+            var dungeonLoaded = false;
+            var graphicsLoaded = false;
+
+            function checkAllLoaded() {
+                if (dungeonLoaded && graphicsLoaded) {
+                    console.log('Both files loaded, updating views...');
+                    updateAllViews();
+                }
+            }
+
+            // Try XMLHttpRequest with multiple paths
+            function loadFileWithXHR(paths, isDungeon, onSuccess, onFail) {
+                var pathIndex = 0;
+
+                function tryNext() {
+                    if (pathIndex >= paths.length) {
+                        onFail();
+                        return;
+                    }
+
+                    var path = paths[pathIndex];
+                    pathIndex++;
+
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('GET', path, true);
+                    xhr.responseType = 'arraybuffer';
+
+                    xhr.onload = function() {
+                        if (xhr.status === 200 || xhr.status === 0) {
+                            try {
+                                var buffer = xhr.response;
+                                if (buffer && buffer.byteLength > 0) {
+                                    onSuccess(new Uint8Array(buffer));
+                                    return;
+                                }
+                            } catch (e) {
+                                console.log('Error processing ' + path + ': ' + e.message);
+                            }
+                        }
+                        tryNext();
+                    };
+
+                    xhr.onerror = function() {
+                        console.log('XHR error for ' + path);
+                        tryNext();
+                    };
+
+                    xhr.send();
+                }
+
+                tryNext();
+            }
+
+            // DAT files are in DAT/ folder
+            var dungeonPaths = ['DAT/dungeon.dat'];
+            var graphicsPaths = ['DAT/graphics.dat'];
+
+            // Load dungeon.dat
+            loadFileWithXHR(dungeonPaths, true, function(data) {
+                dungeonData = data;
+                dungeonLoaded = true;
+                console.log('Auto-loading dungeon.dat (' + dungeonData.length.toLocaleString() + ' bytes)');
+                
+                // Detect format by checking sentinel value
+                var sentinelBE = (dungeonData[0] << 8) | dungeonData[1];
+                var isDMFormat = (sentinelBE === 99);
+                
+                console.log('Auto-load dungeon: Sentinel=0x' + sentinelBE.toString(16) + ' (' + sentinelBE + '), DM format=' + isDMFormat);
+                
+                // Parse the dungeon data with appropriate parser
+                if (isDMFormat && typeof CSB.ReadDatabases_DM === 'function') {
+                    console.log('Auto-load: Using DM (Dungeon Master) parser...');
+                    var success = CSB.ReadDatabases_DM(dungeonData);
+                    console.log('Auto-load: ReadDatabases_DM returned', success);
+                } else if (typeof CSB.ReadDatabases === 'function') {
+                    console.log('Auto-load: Using CSB parser...');
+                    var success = CSB.ReadDatabases(dungeonData);
+                    console.log('Auto-load: ReadDatabases returned', success);
+                } else {
+                    console.error('Auto-load: No dungeon parser available!');
+                }
+                
+                showStatus('Loaded dungeon.dat (' + dungeonData.length.toLocaleString() + ' bytes)' + (isDMFormat ? ' [DM Format]' : ''), 'success');
+                console.log('dungeon.dat loaded, size: ' + dungeonData.length);
+                checkAllLoaded();
+            }, function() {
+                console.log('Could not load dungeon.dat from any path - showing file dialog');
+                dungeonLoaded = true;
+                statusDiv.innerHTML = '<div class="status warning">Auto-load failed. Please select dungeon.dat manually:</div>';
+                document.getElementById('dungeonFileInput').click();
+                checkAllLoaded();
+            });
+
+            // Load graphics.dat
+            loadFileWithXHR(graphicsPaths, false, function(data) {
+                graphicsData = data;
+                graphicsLoaded = true;
+                console.log('Auto-loading graphics.dat (' + graphicsData.length.toLocaleString() + ' bytes)');
+                
+                // Detect format by checking number of graphics
+                var firstWordBE = (graphicsData[0] << 8) | graphicsData[1];
+                var isDMFormat = (firstWordBE === 563); // DM has 563 graphics
+                var isCSBFormat = (firstWordBE === 713 || firstWordBE === 575 || firstWordBE === 0x8001);
+                
+                console.log('Auto-load graphics: First word (BE)=0x' + firstWordBE.toString(16) + ' (' + firstWordBE + '), DM format=' + isDMFormat + ', CSB format=' + isCSBFormat);
+                
+                // Parse graphics header with appropriate parser
+                if (isDMFormat && typeof CSB.ParseGraphicsDat_DM === 'function') {
+                    console.log('Auto-load: Using DM graphics parser...');
+                    var success = CSB.ParseGraphicsDat_DM(graphicsData);
+                    console.log('Auto-load: ParseGraphicsDat_DM returned', success);
+                } else if (typeof CSB.ParseGraphicsDat === 'function') {
+                    console.log('Auto-load: Using CSB graphics parser...');
+                    var success = CSB.ParseGraphicsDat(graphicsData);
+                    console.log('Auto-load: ParseGraphicsDat returned', success);
+                } else {
+                    console.error('Auto-load: No graphics parser available!');
+                }
+                
+                // Load game tables from graphics data (uses global graphicsData)
+                if (typeof CSB.ReadTablesFromGraphicsFile === 'function' && CSB.d) {
+                    console.log('Auto-load: Calling ReadTablesFromGraphicsFile...');
+                    CSB.ReadTablesFromGraphicsFile();
+                    console.log('Auto-load: DoorCharacteristics loaded');
+                } else if (typeof CSB.ReadTablesFromGraphicsFile !== 'function') {
+                    console.warn('Auto-load: ReadTablesFromGraphicsFile not available yet');
+                }
+                
+                showStatus('Loaded graphics.dat (' + graphicsData.length.toLocaleString() + ' bytes)' + (isDMFormat ? ' [DM Format]' : ''), 'success');
+                console.log('graphics.dat loaded, size: ' + graphicsData.length);
+                checkAllLoaded();
+            }, function() {
+                console.log('Could not load graphics.dat from any path - showing file dialog');
+                graphicsLoaded = true;
+                statusDiv.innerHTML = statusDiv.innerHTML || '<div class="status warning">Auto-load failed. Please select graphics.dat manually:</div>';
+                document.getElementById('graphicsFileInput').click();
+                checkAllLoaded();
+            });
+        }
+
+        // Check if data is compressed using CSB custom compression
+        function isDataCompressed(data) {
+            if (!data || data.length < 6) return false;
+            // CSB compressed format starts with 0x1F 0x8B (gzip) or has specific header
+            // Custom CSB format: first 2 bytes indicate format
+            var firstWord = data[0] | (data[1] << 8);
+            // Check for compressed marker
+            if (firstWord === 0x1F8B) return true; // gzip
+            if (data.length > 2 && data[2] === 0x08) return true; // gzip compression method
+            // Check for CSB custom compressed format
+            // Format: 0x0002 followed by dstSize in bytes 2-5
+            if (firstWord === 0x0002 && data.length >= 6) {
+                var dstSize = (data[2] << 24) | (data[3] << 16) | (data[4] << 8) | data[5];
+                if (dstSize > data.length) return true;
+            }
+            return false;
+        }
+
+        // Decompress data if needed
+        function decompressData(data) {
+            if (!data || data.length < 2) return data;
+
+            var firstWord = data[0] | (data[1] << 8);
+
+            // Check for CSB custom compressed format (0x0002 + dstSize)
+            if (firstWord === 0x0002 && data.length >= 6) {
+                var dstSize = (data[2] << 24) | (data[3] << 16) | (data[4] << 8) | data[5];
+                console.log('Detected CSB compressed format, dstSize=' + dstSize);
+
+                if (typeof CSB.ExpandData === 'function') {
+                    var decompressed = new Uint8Array(dstSize + 1000);
+                    var actualDecoded = CSB.ExpandData(data, decompressed, decompressed.length);
+                    console.log('Decompressed ' + actualDecoded + ' bytes');
+                    return decompressed.subarray(0, actualDecoded);
+                } else {
+                    console.error('ExpandData function not available');
+                }
+            }
+
+            return data;
+        }
+
+        function showStatus(message, type) {
+            var statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = '<div class="status ' + type + '">' + message + '</div>';
+            setTimeout(function() {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function handleDungeonFileSelect(event) {
+            var file = event.target.files[0];
+            if (!file) return; 
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                dungeonData = new Uint8Array(e.target.result);
+                console.log('handleDungeonFileSelect: Loaded ' + file.name + ' (' + dungeonData.length.toLocaleString() + ' bytes)');
+                
+                // Detect format by checking sentinel value
+                var sentinelBE = (dungeonData[0] << 8) | dungeonData[1];
+                var isDMFormat = (sentinelBE === 99);
+                
+                console.log('handleDungeonFileSelect: Sentinel=0x' + sentinelBE.toString(16) + ' (' + sentinelBE + '), DM format=' + isDMFormat);
+                
+                // Parse the dungeon data with appropriate parser
+                if (isDMFormat && typeof CSB.ReadDatabases_DM === 'function') {
+                    console.log('handleDungeonFileSelect: Using DM (Dungeon Master) parser...');
+                    var success = CSB.ReadDatabases_DM(dungeonData);
+                    console.log('handleDungeonFileSelect: ReadDatabases_DM returned', success);
+                } else if (typeof CSB.ReadDatabases === 'function') {
+                    console.log('handleDungeonFileSelect: Using CSB parser...');
+                    var success = CSB.ReadDatabases(dungeonData);
+                    console.log('handleDungeonFileSelect: ReadDatabases returned', success);
+                } else {
+                    console.error('handleDungeonFileSelect: No parser available!');
+                    showStatus('No parser available for this dungeon format', 'error');
+                    return;
+                }
+                
+                showStatus('Loaded ' + file.name + ' (' + dungeonData.length.toLocaleString() + ' bytes)' + (isDMFormat ? ' [DM Format]' : ''), 'success');
+                updateAllViews();
+            };
+            reader.onerror = function() {
+                showStatus('Error reading file: ' + file.name, 'error');
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function handleGraphicsFileSelect(event) {
+            var file = event.target.files[0];
+            if (!file) return; 
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                graphicsData = new Uint8Array(e.target.result);
+                console.log('handleGraphicsFileSelect: Loaded ' + file.name + ' (' + graphicsData.length.toLocaleString() + ' bytes)');
+                
+                // Detect format by checking number of graphics
+                var firstWordBE = (graphicsData[0] << 8) | graphicsData[1];
+                var isDMFormat = (firstWordBE === 563); // DM has 563 graphics
+                var isCSBFormat = (firstWordBE === 713 || firstWordBE === 575 || firstWordBE === 0x8001);
+                
+                console.log('handleGraphicsFileSelect: First word (BE)=0x' + firstWordBE.toString(16) + ' (' + firstWordBE + '), DM format=' + isDMFormat + ', CSB format=' + isCSBFormat);
+                
+                // Parse graphics header with appropriate parser
+                if (isDMFormat && typeof CSB.ParseGraphicsDat_DM === 'function') {
+                    console.log('handleGraphicsFileSelect: Using DM graphics parser...');
+                    var success = CSB.ParseGraphicsDat_DM(graphicsData);
+                    console.log('handleGraphicsFileSelect: ParseGraphicsDat_DM returned', success);
+                } else if (typeof CSB.ParseGraphicsDat === 'function') {
+                    console.log('handleGraphicsFileSelect: Using CSB graphics parser...');
+                    var success = CSB.ParseGraphicsDat(graphicsData);
+                    console.log('handleGraphicsFileSelect: ParseGraphicsDat returned', success);
+                } else {
+                    console.error('handleGraphicsFileSelect: No graphics parser available!');
+                    showStatus('No parser available for this graphics format', 'error');
+                    return;
+                }
+                
+                // Load game tables from graphics data (uses global graphicsData)
+                if (typeof CSB.ReadTablesFromGraphicsFile === 'function' && CSB.d) {
+                    console.log('handleGraphicsFileSelect: Calling ReadTablesFromGraphicsFile...');
+                    CSB.ReadTablesFromGraphicsFile();
+                    console.log('handleGraphicsFileSelect: DoorCharacteristics loaded');
+                } else if (typeof CSB.ReadTablesFromGraphicsFile !== 'function') {
+                    console.warn('handleGraphicsFileSelect: ReadTablesFromGraphicsFile not available yet');
+                }
+                
+                showStatus('Loaded ' + file.name + ' (' + graphicsData.length.toLocaleString() + ' bytes)' + (isDMFormat ? ' [DM Format]' : ''), 'success');
+                updateAllViews();
+            };
+            reader.onerror = function() {
+                showStatus('Error reading file: ' + file.name, 'error');
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function updateAllViews() {
+            console.log('updateAllViews called');
+            console.log('  dungeonData:', dungeonData ? 'loaded (' + dungeonData.length + ' bytes)' : 'null');
+            console.log('  graphicsData:', graphicsData ? 'loaded (' + graphicsData.length + ' bytes)' : 'null');
+            console.log('  CSB.d:', CSB.d ? 'exists' : 'null');
+            if (CSB.d) {
+                console.log('  databases:', CSB.d.databases ? 'exists (' + Object.keys(CSB.d.databases).length + ' DBs)' : 'null');
+                console.log('  pLevelDescriptors:', CSB.d.pLevelDescriptors ? 'exists (' + CSB.d.pLevelDescriptors.length + ' levels)' : 'null');
+                console.log('  MonsterDescriptor:', CSB.d.MonsterDescriptor ? 'exists (' + CSB.d.MonsterDescriptor.length + ' monsters)' : 'null');
+            }
+            
+            updateOverview();
+            updateMonstersView();
+            updateGraphicsView();
+            updateTextView();
+            updateHexView();
+            
+            // Render items if database is loaded
+            if (CSB.d && CSB.d.databases) {
+                console.log('Rendering items and objects...');
+                renderItems('all');
+                renderAllObjects();
+            } else {
+                console.log('CSB.d.databases not available - item/object tabs will show loading message');
+            }
+            
+            // Update map level dropdown and render map
+            updateMapLevels();
+            if (CSB.d && CSB.d.pLevelDescriptors) {
+                renderMap();
+            }
+        }
+            //}
+        //}
+
+        function updateMapLevels() {
+            var levelSelect = document.getElementById('mapLevel');
+            if (!levelSelect) return;
+            
+            // Get number of levels from dungeon data
+            var numLevels = 8; // Default
+            if (CSB.d && CSB.d.dungeonDatIndex && typeof CSB.d.dungeonDatIndex.NumLevel === 'function') {
+                numLevels = CSB.d.dungeonDatIndex.NumLevel();
+            } else if (CSB.d && CSB.d.pLevelDescriptors) {
+                numLevels = CSB.d.pLevelDescriptors.length;
+            }
+            
+            // Update dropdown
+            var html = '';
+            for (var i = 0; i < Math.min(numLevels, 16); i++) {
+                html += '<option value="' + i + '">Level ' + i + '</option>';
+            }
+            levelSelect.innerHTML = html;
+        }
+
+        function updateOverview() {
+            var html = '<div class="two-column">';
+            html += '<div class="info-box">';
+            html += '<h4>Dungeon.dat File</h4>';
+            html += '<p><strong>Status:</strong> ' + (dungeonData ? 'Loaded (' + dungeonData.length.toLocaleString() + ' bytes)' : 'Not loaded') + '</p>';
+            if (dungeonData && CSB.d && CSB.d.dungeonDatIndex) {
+                var sentinel = CSB.d.dungeonDatIndex.Sentinel ? CSB.d.dungeonDatIndex.Sentinel() : 'Unknown';
+                var format = sentinel === 99 ? 'Dungeon Master' : (sentinel === 8 ? 'CSB Prison' : (sentinel === 13 ? 'CSB Main' : 'Unknown'));
+                html += '<p><strong>Format:</strong> ' + format + ' (Sentinel: ' + sentinel + ')</p>';
+            }
+            html += '</div>'; 
+            
+            html += '<div class="info-box">';
+            html += '<h4>Graphics.dat File</h4>';
+            html += '<p><strong>Status:</strong> ' + (graphicsData ? 'Loaded (' + graphicsData.length.toLocaleString() + ' bytes)' : 'Not loaded') + '</p>';
+            if (graphicsData && CSB.d && CSB.d.NumGraphic) {
+                var isDM = CSB.d.NumGraphic === 563;
+                var graphicsFormat = isDM ? 'Dungeon Master' : 'CSB';
+                html += '<p><strong>Format:</strong> ' + graphicsFormat + ' (' + CSB.d.NumGraphic + ' graphics)</p>';
+            }
+            html += '</div>';
+            html += '</div>'; 
+            
+            document.getElementById('overviewContent').innerHTML = html;
+        }
+
+        function updateMonstersView() {
+            var contentDiv = document.getElementById('monstersContent');
+            var searchInput = document.getElementById('monsterSearch');
+
+            // If no dungeon data, show placeholder but don't hide the section
+            if (!CSB.d || !CSB.d.MonsterDescriptor) {
+                contentDiv.innerHTML = '<div class="info-box"><h4>Monster Data</h4>' +
+                    '<p>Load dungeon.dat to view monster data from file.</p>' +
+                    '<p>Use the search box below to check monster offsets against DAT specs.</p>' +
+                    '<div class="graphics-controls" style="margin-top: 15px;">' +
+                    '<label for="monsterNameSearch">Search Monster:</label>' +
+                    '<input type="text" id="monsterNameSearch" placeholder="e.g., Slime, Dragon, Ghost" style="width: 200px;">' +
+                    '<button onclick="searchMonsterOffset()">Check Offset</button>' +
+                    '</div>' +
+                    '<div id="monsterOffsetResult" style="margin-top: 10px;"></div>' +
+                    '</div>';
+                return;
+            }
+
+            if (CSB.d.MonsterDescriptor.length === 0) {
+                contentDiv.innerHTML = '<p>No monsters found in dungeon.dat</p>';
+                return;
+            }
+
+            var html = '<div class="info-box"><h4>Monster Data</h4>' +
+                '<p><strong>Found ' + CSB.d.MonsterDescriptor.length + ' monsters from dungeon.dat</strong></p>' +
+                '<div class="graphics-controls" style="margin-top: 15px;">' +
+                '<label for="monsterNameSearch">Search Monster:</label>' +
+                '<input type="text" id="monsterNameSearch" placeholder="e.g., Slime, Dragon, Ghost" style="width: 200px;">' +
+                '<button onclick="searchMonsterOffset()">Check Offset</button>' +
+                '</div>' +
+                '<div id="monsterOffsetResult" style="margin-top: 10px;"></div>' +
+                '</div>';
+
+            html += '<div class="monster-grid">';
+
+            for (var i = 0; i < CSB.d.MonsterDescriptor.length; i++) {
+                var md = CSB.d.MonsterDescriptor[i];
+                if (!md) continue;
+
+                var monsterName = monsterNameTable[i] || ('Monster ' + i);
+
+                // Parse monster data from MONSTERDESC structure
+                var uByte0 = md.uByte0 || 0;
+                var attackSound = md.attackSound || 0;
+                var movement = md.movementTicks06 || 0;
+                var defense = md.defense08 || 0;
+                var baseHealth = md.baseHealth09 || 0;
+                var attack = md.attack10 || 0;
+                var poisonAttack = md.poisonAttack11 || 0;
+                var dexterity = md.dexterity12 || 0;
+
+                var speedDesc = 'Normal';
+                if (movement >= 100) speedDesc = 'Slow';
+                else if (movement >= 70) speedDesc = 'Normal';
+                else if (movement >= 30) speedDesc = 'Fast';
+
+                var material = 'Flesh';
+                if ((uByte0 & 0x01) !== 0) material = 'Ghost';
+
+                var invisibleDesc = 'No';
+                if (((uByte0 & 0x02) !== 0) || ((uByte0 & 0x04) !== 0)) invisibleDesc = 'Yes';
+                if ((uByte0 & 0x04) !== 0) invisibleDesc = 'Ghost (visible only)';
+                if ((uByte0 & 0x02) !== 0) invisibleDesc = 'Monster (see invisible)';
+
+                html += '<div class="monster-card">';
+                html += '<h4>#' + i + ': ' + monsterName + '</h4>';
+                html += '<div class="monster-stats">';
+                html += '<div class="stat-row"><span class="stat-label">Base Health:</span><span class="stat-value">' + baseHealth + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Attack:</span><span class="stat-value">' + attack + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Defense:</span><span class="stat-value">' + defense + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Poison Attack:</span><span class="stat-value">' + poisonAttack + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Dexterity:</span><span class="stat-value">' + dexterity + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Speed:</span><span class="stat-value">' + movement + ' (' + speedDesc + ')</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Material:</span><span class="stat-value">' + material + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Attack Sound:</span><span class="stat-value">' + attackSound + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Invisible:</span><span class="stat-value">' + invisibleDesc + '</span></div>';
+                html += '<div class="stat-row"><span class="stat-label">Flags:</span><span class="stat-value">0x' + uByte0.toString(16).toUpperCase() + '</span></div>';
+                html += '</div></div>';
+            }
+
+            html += '</div>';
+            contentDiv.innerHTML = html;
+
+            console.log('Monsters displayed: ' + CSB.d.MonsterDescriptor.length);
+        }
+
+        // Monster offset search - compares found offset with DAT spec expected offset
+        function searchMonsterOffset() {
+            var searchInput = document.getElementById('monsterNameSearch');
+            var resultDiv = document.getElementById('monsterOffsetResult');
+            
+            if (!searchInput || !resultDiv) {
+                console.error('Search elements not found');
+                return;
+            }
+            
+            var searchTerm = searchInput.value.trim().toLowerCase();
+            if (!searchTerm) {
+                resultDiv.innerHTML = '<p style="color: #ff9090;">Please enter a monster name to search.</p>';
+                return;
+            }
+            
+            if (!CSB.d || !CSB.d.MonsterDescriptor) {
+                resultDiv.innerHTML = '<p style="color: #ff9090;">No dungeon data loaded. Please load dungeon.dat first.</p>';
+                return;
+            }
+            
+            // Monster Descriptor DAT spec structure:
+            // Each MONSTERDESC is 24 bytes (based on data.js MONSTERDESC_)
+            // Offset = Base + (Index * 24)
+            // Base offset in dungeon.dat depends on file version and structure
+            
+            var foundIndex = -1;
+            var foundName = '';
+            
+            // Search by name (case-insensitive)
+            for (var i = 0; i < monsterNameTable.length; i++) {
+                if (monsterNameTable[i].toLowerCase().indexOf(searchTerm) !== -1) {
+                    foundIndex = i;
+                    foundName = monsterNameTable[i];
+                    break;
+                }
+            }
+            
+            if (foundIndex === -1) {
+                // Also search in case user typed "Monster N"
+                if (searchTerm.indexOf('monster') !== -1) {
+                    var numMatch = searchTerm.match(/monster\s*(\d+)/);
+                    if (numMatch) {
+                        var num = parseInt(numMatch[1]);
+                        if (num >= 0 && num < CSB.d.MonsterDescriptor.length) {
+                            foundIndex = num;
+                            foundName = 'Monster ' + num;
+                        }
+                    }
+                }
+            }
+            
+            if (foundIndex === -1) {
+                resultDiv.innerHTML = '<p style="color: #ff9090;">Monster "' + searchTerm + '" not found in name table.</p>';
+                return;
+            }
+            
+            // Calculate expected offset based on DAT spec
+            // MonsterDescriptor array starts after the database headers
+            // Standard offset calculation:
+            // Base offset varies by file version, but MonsterDescriptor[0] is typically around 0x2800-0x3000
+            // Each entry is 24 bytes (MONSTERDESC_ structure)
+            
+            var MONSTERDESC_SIZE = 24; // bytes per monster descriptor
+            
+            // Try to determine base offset from file structure
+            var baseOffset = 0;
+            
+            // If we have the index structure, use it
+            if (CSB.d.dungeonDatIndex) {
+                // Database 4 (monsters) typically starts at a known offset
+                baseOffset = CSB.d.dungeonDatIndex.DB4_Offset || 0x2800;
+            } else {
+                // Fallback: assume standard offset
+                baseOffset = 0x2800;
+            }
+            
+            var expectedOffset = baseOffset + (foundIndex * MONSTERDESC_SIZE);
+            
+            // Try to find actual offset from dungeon data
+            var actualOffset = -1;
+            if (dungeonData && foundIndex < CSB.d.MonsterDescriptor.length) {
+                var md = CSB.d.MonsterDescriptor[foundIndex];
+                
+                // Try to find the monster data in the raw dungeon.dat
+                // Search for matching byte patterns
+                if (md.uByte0 !== undefined) {
+                    var searchBytes = [
+                        md.uByte0 & 0xFF,
+                        md.movementTicks06 & 0xFF,
+                        md.defense08 & 0xFF,
+                        md.baseHealth09 & 0xFF
+                    ];
+                    
+                    // Search in dungeon data for this pattern
+                    for (var offset = 0; offset < Math.min(dungeonData.length - 4, 65536); offset++) {
+                        if (dungeonData[offset] === searchBytes[0] &&
+                            dungeonData[offset + 1] === searchBytes[1] &&
+                            dungeonData[offset + 2] === searchBytes[2] &&
+                            dungeonData[offset + 3] === searchBytes[3]) {
+                            actualOffset = offset;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // Display results
+            var html = '<div class="info-box" style="background-color: #1a2a1a; border-color: #2d4d2d;">';
+            html += '<h4>Monster Offset Analysis: ' + foundName + ' (Index ' + foundIndex + ')</h4>';
+            html += '<table class="data-grid" style="margin-top: 10px;">';
+            html += '<tr><th>Property</th><th>Value</th></tr>';
+            html += '<tr><td>DAT Spec Size</td><td>' + MONSTERDESC_SIZE + ' bytes each</td></tr>';
+            html += '<tr><td>Base Offset (DAT Spec)</td><td>0x' + baseOffset.toString(16).toUpperCase() + ' (' + baseOffset + ')</td></tr>';
+            html += '<tr><td>Expected Offset (Index ' + foundIndex + ' × ' + MONSTERDESC_SIZE + ')</td><td>0x' + expectedOffset.toString(16).toUpperCase() + ' (' + expectedOffset + ')</td></tr>';
+            
+            if (actualOffset >= 0) {
+                var offsetDiff = actualOffset - expectedOffset;
+                html += '<tr><td><strong>ACTUAL Offset Found</strong></td><td><strong>0x' + actualOffset.toString(16).toUpperCase() + ' (' + actualOffset + ')</strong></td></tr>';
+                html += '<tr><td>Difference</td><td>' + (offsetDiff >= 0 ? '+' : '') + offsetDiff + ' bytes (0x' + Math.abs(offsetDiff).toString(16).toUpperCase() + ')</td></tr>';
+                
+                if (offsetDiff === 0) {
+                    html += '<tr><td>Status</td><td style="color: #90ee90; font-weight: bold;">✓ PERFECT MATCH - Offset matches DAT spec exactly</td></tr>';
+                } else if (Math.abs(offsetDiff) < MONSTERDESC_SIZE) {
+                    html += '<tr><td>Status</td><td style="color: #ffeb3b;">⚠ Minor offset difference - data may be slightly moved</td></tr>';
+                } else {
+                    html += '<tr><td>Status</td><td style="color: #ff9090;">⚠ Significant offset difference - data structure may differ</td></tr>';
+                }
+                
+                // Show raw bytes at actual offset
+                html += '<tr><td>Raw Data at 0x' + actualOffset.toString(16).toUpperCase() + '</td><td style="font-family: monospace; font-size: 10px;">';
+                for (var b = 0; b < Math.min(24, dungeonData.length - actualOffset); b++) {
+                    html += '0x' + dungeonData[actualOffset + b].toString(16).toUpperCase().padStart(2, '0') + ' ';
+                }
+                html += '</td></tr>';
+            } else {
+                html += '<tr><td>ACTUAL Offset</td><td style="color: #ff9090;">Not found in dungeon.dat</td></tr>';
+            }
+            
+            html += '</table></div>';
+            resultDiv.innerHTML = html;
+        }
+
+        // Item search function - searches for items by name in the text database
+        function searchItem() {
+            var searchInput = document.getElementById('itemSearch');
+            var resultDiv = document.getElementById('itemSearchResult');
+            
+            if (!searchInput || !resultDiv) {
+                console.error('Item search elements not found');
+                return;
+            }
+            
+            var searchTerm = searchInput.value.trim().toLowerCase();
+            if (!searchTerm) {
+                resultDiv.innerHTML = '<p style="color: #ff9090;">Please enter an item name to search.</p>';
+                return;
+            }
+            
+            // Define common CSB item names based on the text database
+            // These are typical item names found in Chaos Strikes Back
+            var itemNames = [
+                { name: "Sword", id: 0, type: "Weapon" },
+                { name: "Broadsword", id: 1, type: "Weapon" },
+                { name: "Flame Tongue", id: 2, type: "Weapon" },
+                { name: "Mace", id: 3, type: "Weapon" },
+                { name: "War Hammer", id: 4, type: "Weapon" },
+                { name: "Dagger", id: 5, type: "Weapon" },
+                { name: "Short Sword", id: 6, type: "Weapon" },
+                { name: "Scimitar", id: 7, type: "Weapon" },
+                { name: "Long Sword", id: 8, type: "Weapon" },
+                { name: "Claymore", id: 9, type: "Weapon" },
+                { name: "Axe", id: 10, type: "Weapon" },
+                { name: "Double Handed Axe", id: 11, type: "Weapon" },
+                { name: "Halberd", id: 12, type: "Weapon" },
+                { name: "Spear", id: 13, type: "Weapon" },
+                { name: "Staff", id: 14, type: "Weapon" },
+                { name: "Leather Armor", id: 16, type: "Armor" },
+                { name: "Chain Mail", id: 17, type: "Armor" },
+                { name: "Ring Mail", id: 18, type: "Armor" },
+                { name: "Scale Mail", id: 19, type: "Armor" },
+                { name: "Plate Mail", id: 20, type: "Armor" },
+                { name: "Plate Armor", id: 21, type: "Armor" },
+                { name: "Mithril Armor", id: 22, type: "Armor" },
+                { name: "Leather Helm", id: 24, type: "Helm" },
+                { name: "Iron Helm", id: 25, type: "Helm" },
+                { name: "Steel Helm", id: 26, type: "Helm" },
+                { name: "Mithril Helm", id: 27, type: "Helm" },
+                { name: "Small Shield", id: 32, type: "Shield" },
+                { name: "Large Shield", id: 33, type: "Shield" },
+                { name: "Kite Shield", id: 34, type: "Shield" },
+                { name: "Potion", id: 48, type: "Consumable" },
+                { name: "Healing Potion", id: 49, type: "Consumable" },
+                { name: "Mana Potion", id: 50, type: "Consumable" },
+                { name: "Antidote", id: 51, type: "Consumable" },
+                { name: "Torch", id: 64, type: "Light" },
+                { name: "Lantern", id: 65, type: "Light" },
+                { name: "Spell Book", id: 80, type: "Magic" },
+                { name: "Scroll", id: 81, type: "Magic" },
+                { name: "Ring", id: 96, type: "Accessory" },
+                { name: "Amulet", id: 97, type: "Accessory" },
+                { name: "Gem", id: 98, type: "Accessory" },
+                { name: "Key", id: 112, type: "Key" },
+                { name: "Gold", id: 128, type: "Currency" },
+                { name: "Gemstone", id: 129, type: "Currency" }
+            ];
+            
+            // Search for matching items
+            var foundItems = [];
+            for (var i = 0; i < itemNames.length; i++) {
+                if (itemNames[i].name.toLowerCase().indexOf(searchTerm) !== -1) {
+                    foundItems.push(itemNames[i]);
+                }
+            }
+            
+            // Display results
+            var html = '<div class="info-box" style="background-color: #1a1a2a; border-color: #2d2d4d;">';
+            html += '<h4>Item Search Results: "' + searchTerm + '"</h4>';
+            
+            if (foundItems.length === 0) {
+                html += '<p style="color: #ff9090;">No items matching "' + searchTerm + '" found in database.</p>';
+                html += '<p style="color: #888; font-size: 11px;">Try: sword, armor, potion, helm, shield, staff, axe</p>';
+            } else {
+                html += '<p><strong>Found ' + foundItems.length + ' item(s):</strong></p>';
+                html += '<table class="data-grid" style="margin-top: 10px;">';
+                html += '<tr><th>ID</th><th>Name</th><th>Type</th><th>Expected Offset</th><th>Actual Offset</th><th>Difference</th><th>Status</th></tr>';
+                
+                for (var j = 0; j < foundItems.length; j++) {
+                    var item = foundItems[j];
+                    // Calculate expected offset based on DAT spec
+                    // OBJECTTYPE structure varies in size, typically 24-32 bytes
+                    // Object database typically starts at offset 0x4000 or similar
+                    var objBaseOffset = 0x4000; // Typical object database base
+                    var objSize = 28; // Typical OBJDESC size
+                    var expectedOffset = objBaseOffset + (item.id * objSize);
+                    
+                    // Try to find actual offset in dungeon data
+                    var actualOffset = -1;
+                    var status = '<span style="color: #ff9090;">Not in file</span>';
+                    var diff = 'N/A';
+                    
+                    if (dungeonData && item.id < 256) {
+                        // Search for item by ID pattern
+                        for (var offset = objBaseOffset; offset < Math.min(dungeonData.length - 2, 65536); offset++) {
+                            if (dungeonData[offset] === item.id) {
+                                actualOffset = offset;
+                                diff = actualOffset - expectedOffset;
+                                if (diff === 0) {
+                                    status = '<span style="color: #90ee90;">✓ MATCH</span>';
+                                } else if (Math.abs(diff) < objSize) {
+                                    status = '<span style="color: #ffeb3b;">⚠ Minor</span>';
+                                } else {
+                                    status = '<span style="color: #ff9090;">⚠ Moved</span>';
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    
+                    html += '<tr>';
+                    html += '<td>' + item.id + '</td>';
+                    html += '<td>' + item.name + '</td>';
+                    html += '<td>' + item.type + '</td>';
+                    html += '<td>0x' + expectedOffset.toString(16).toUpperCase() + ' (' + expectedOffset + ')</td>';
+                    html += '<td>' + (actualOffset >= 0 ? '0x' + actualOffset.toString(16).toUpperCase() + ' (' + actualOffset + ')' : 'Not found') + '</td>';
+                    html += '<td>' + (actualOffset >= 0 ? (diff >= 0 ? '+' : '') + diff + ' bytes' : 'N/A') + '</td>';
+                    html += '<td>' + status + '</td>';
+                    html += '</tr>';
+                }
+                
+                html += '</table>';
+                
+                // Show raw bytes for each found item
+                for (var j = 0; j < foundItems.length; j++) {
+                    var item = foundItems[j];
+                    var objBaseOffset = 0x4000;
+                    var objSize = 28;
+                    var expectedOffset = objBaseOffset + (item.id * objSize);
+                    
+                    var actualOffset = -1;
+                    if (dungeonData && item.id < 256) {
+                        for (var offset = objBaseOffset; offset < Math.min(dungeonData.length - 2, 65536); offset++) {
+                            if (dungeonData[offset] === item.id) {
+                                actualOffset = offset;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (actualOffset >= 0) {
+                        html += '<div style="margin-top: 15px; padding: 10px; background-color: #1a1a1a; border: 1px solid #333; border-radius: 4px;">';
+                        html += '<h5 style="margin: 0 0 10px 0; color: #00ff41;">Raw Data for ' + item.name + ' at 0x' + actualOffset.toString(16).toUpperCase() + '</h5>';
+                        html += '<p style="font-family: monospace; font-size: 10px; margin: 0;">';
+                        for (var b = 0; b < Math.min(28, dungeonData.length - actualOffset); b++) {
+                            html += '0x' + dungeonData[actualOffset + b].toString(16).toUpperCase().padStart(2, '0') + ' ';
+                            if ((b + 1) % 8 === 0 && b < 27) html += '<br>';
+                        }
+                        html += '</p></div>';
+                    }
+                }
+            }
+            
+            html += '</div>';
+            resultDiv.innerHTML = html;
+        }
+
+        function filterMonsters() {
+            var searchTerm = document.getElementById('monsterSearch').value.toLowerCase();
+            var cards = document.querySelectorAll('.monster-card');
+
+            for (var i = 0; i < cards.length; i++) {
+                var card = cards[i];
+                var monsterName = monsterNameTable[i] || ('Monster ' + i);
+                var monsterId = i.toString();
+
+                if (monsterName.toLowerCase().indexOf(searchTerm) !== -1 || monsterId.indexOf(searchTerm) !== -1 || searchTerm === '') {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            }
+        }
+
+        function updateGraphicsView() {
+            var graphicsList = document.getElementById('graphicsList');
+            var graphicsDetail = document.getElementById('graphicsDetail');
+            
+            if (!graphicsData) {
+                if (graphicsList) {
+                    graphicsList.innerHTML = '<div class="loading">Load graphics.dat to view graphics list.</div>';
+                }
+                if (graphicsDetail) {
+                    graphicsDetail.innerHTML = '<div class="info-box"><h4>Graphics Browser</h4><p>Load graphics.dat to view graphics.</p></div>';
+                }
+                return;
+            }
+
+            var fileSize = graphicsData.length.toLocaleString();
+            var parseResult = false;
+            var numGraphic = 0;
+            var compressedCount = 0;
+
+            // Parse graphics.dat using the parser
+            if (typeof CSB.ParseGraphicsDat === 'function') {
+                parseResult = CSB.ParseGraphicsDat(graphicsData);
+            }
+
+            if (parseResult && CSB.d && CSB.d.NumGraphic) {
+                numGraphic = CSB.d.NumGraphic;
+                // Count compressed graphics
+                for (var i = 0; i < numGraphic; i++) {
+                    if (CSB.d.GraphicCompressedSizes[i] !== CSB.d.GraphicDecompressedSizes[i]) {
+                        compressedCount++;
+                    }
+                }
+            }
+
+            // Update detail section
+            if (graphicsDetail) {
+                var html = '<div class="info-box">';
+                html += '<h4>Graphics.dat File Information</h4>';
+                html += '<p><strong>File Size:</strong> ' + fileSize + ' bytes</p>';
+                
+                if (parseResult && numGraphic > 0) {
+                    html += '<p><strong>Total Graphics:</strong> ' + numGraphic + '</p>';
+                    html += '<p><strong>Compressed Graphics:</strong> ' + compressedCount + '</p>';
+                    html += '<p style="color: #90ee90;"><strong>Graphics successfully parsed!</strong></p>';
+                    html += '<p><strong>Click a graphic</strong> from the list to view it rendered.</p>';
+                } else {
+                    html += '<p><strong>Status:</strong> Unable to parse graphics file</p>';
+                    html += '<p style="color: #ff9090;"><strong>Note:</strong> Graphics parsing requires valid graphics.dat format.</p>';
+                }
+                html += '</div>';
+                graphicsDetail.innerHTML = html;
+            }
+
+            // Update the graphics list
+            updateGraphicsList();
+        }
+
+        function updateGraphicsList() {
+            var listContainer = document.getElementById('graphicsList');
+            
+            if (!CSB.d || !CSB.d.NumGraphic) {
+                listContainer.innerHTML = '<div class="loading">No graphics data available.</div>';
+                return;
+            }
+
+            var searchTerm = document.getElementById('graphicsSearch') ? document.getElementById('graphicsSearch').value.toLowerCase() : '';
+            var filter = document.getElementById('graphicsFilter') ? document.getElementById('graphicsFilter').value : 'all';
+
+            var html = '';
+            for (var i = 0; i < CSB.d.NumGraphic; i++) {
+                var compSize = CSB.d.GraphicCompressedSizes[i] || 0;
+                var decompSize = CSB.d.GraphicDecompressedSizes[i] || 0;
+                var isCompressed = compSize !== decompSize;
+                
+                // Apply filter
+                var include = true;
+                if (filter === 'compressed' && !isCompressed) include = false;
+                if (filter === 'uncompressed' && isCompressed) include = false;
+                if (filter === 'small' && decompSize >= 100) include = false;
+                if (filter === 'large' && decompSize <= 10000) include = false;
+                
+                // Apply search
+                var label = 'Graphic ' + i + ' (0x' + i.toString(16).toUpperCase() + ')';
+                if (searchTerm && label.toLowerCase().indexOf(searchTerm) === -1) {
+                    include = false;
+                }
+
+                if (include) {
+                    var sizeDisplay = compSize !== decompSize ? 
+                        compSize + ' -> ' + decompSize + ' bytes' : 
+                        decompSize + ' bytes';
+                    html += '<div class="graphics-list-item" onclick="selectGraphic(' + i + ')" data-graphic="' + i + '">';
+                    html += label + '<br>';
+                    html += '<span style="color: #888; font-size: 10px;">' + sizeDisplay + (isCompressed ? ' [compressed]' : '') + '</span>';
+                    html += '</div>';
+                }
+            }
+
+            if (html === '') {
+                html = '<div class="loading">No graphics match the filter criteria.</div>';
+            }
+
+            listContainer.innerHTML = html;
+        }
+
+        function selectGraphic(graphicNum) {
+            // Highlight selected item
+            var items = document.querySelectorAll('.graphics-list-item');
+            for (var i = 0; i < items.length; i++) {
+                items[i].classList.remove('selected');
+                if (parseInt(items[i].getAttribute('data-graphic')) === graphicNum) {
+                    items[i].classList.add('selected');
+                }
+            }
+
+            // Render the selected graphic
+            renderGraphic(graphicNum);
+        }
+
+        function renderGraphic(graphicNum) {
+            console.log('renderGraphic: Called with graphicNum=' + graphicNum);
+            var canvas = document.getElementById('graphicCanvas');
+            var infoDiv = document.getElementById('graphicInfo');
+            
+            if (!canvas || !infoDiv) {
+                console.error('renderGraphic: Canvas or infoDiv not found');
+                return;
+            }
+            
+            // Ensure CSB.d exists
+            if (!CSB.d) {
+                console.error('renderGraphic: CSB.d not defined');
+                infoDiv.innerHTML = '<p style="color: #ff9090;">Graphics data not loaded. Please load graphics.dat first.</p>';
+                return;
+            }
+            
+            console.log('renderGraphic: CSB.d.NumGraphic=' + (CSB.d.NumGraphic || 'undefined'));
+            
+            var decompSize = CSB.d.GraphicDecompressedSizes ? CSB.d.GraphicDecompressedSizes[graphicNum] : 0;
+            var compSize = CSB.d.GraphicCompressedSizes ? CSB.d.GraphicCompressedSizes[graphicNum] : 0;
+            
+            console.log('renderGraphic: decompSize=' + decompSize + ', compSize=' + compSize);
+            
+            if (!decompSize || decompSize === 0) {
+                infoDiv.innerHTML = '<p style="color: #ff9090;">Graphic ' + graphicNum + ' has no data.</p>';
+                return;
+            }
+            
+            var isCompressed = compSize !== decompSize;
+            var ctx = canvas.getContext('2d');
+            
+            // Allocate buffer for decompressed data
+            var decompressed = new Uint8Array(decompSize);
+            
+            // Read and decompress the graphic
+            var bytesRead = 0;
+            if (typeof CSB.ReadAndExpandGraphic === 'function') {
+                console.log('renderGraphic: Using CSB.ReadAndExpandGraphic');
+                bytesRead = CSB.ReadAndExpandGraphic(graphicNum, decompressed, 0, 0);
+            } else if (typeof CSB.ReadGraphic === 'function') {
+                console.log('renderGraphic: Using CSB.ReadGraphic');
+                bytesRead = CSB.ReadGraphic(graphicNum, decompressed, decompSize);
+            } else {
+                console.log('renderGraphic: Using fallback direct copy');
+                // Fallback: direct copy from graphicsData
+                var fileOffset = 0;
+                if (typeof CSB.LocateNthGraphic === 'function') {
+                    fileOffset = CSB.LocateNthGraphic(graphicNum);
+                } else if (typeof graphicsFileOffset !== 'undefined') {
+                    fileOffset = graphicsFileOffset || 0;
+                }
+                
+                for (var i = 0; i < decompSize && fileOffset + i < graphicsData.length; i++) {
+                    decompressed[i] = graphicsData[fileOffset + i];
+                }
+                bytesRead = i;
+            }
+            
+            console.log('renderGraphic: bytesRead=' + bytesRead);
+
+            // Try to convert from planar to chunky format
+            var chunky = PlanarToChunky(decompressed, decompSize);
+            
+            // Estimate dimensions (common CSB graphic sizes)
+            var width = 0, height = 0;
+            if (chunky && chunky.length > 0) {
+                // Try common dimensions
+                if (chunky.length === 1120) { width = 80; height = 14; }
+                else if (chunky.length === 2240) { width = 80; height = 28; }
+                else if (chunky.length === 4480) { width = 80; height = 56; }
+                else if (chunky.length === 8960) { width = 80; height = 112; }
+                else if (chunky.length === 17920) { width = 80; height = 224; }
+                else if (chunky.length === 32000) { width = 320; height = 100; }
+                else if (chunky.length === 64000) { width = 320; height = 200; }
+                else {
+                    // Guess based on aspect ratio
+                    var aspect = 0.5; // typical CSB viewport aspect
+                    height = Math.floor(Math.sqrt(chunky.length / aspect));
+                    width = Math.floor(chunky.length / height);
+                    if (width * height > chunky.length) {
+                        width = Math.floor(Math.sqrt(chunky.length));
+                        height = Math.floor(chunky.length / width);
+                    }
+                }
+            }
+
+            // Display info
+            var info = '<strong>Graphic ' + graphicNum + '</strong> (0x' + graphicNum.toString(16).toUpperCase() + ')<br>';
+            info += 'Compressed: ' + compSize + ' bytes<br>';
+            info += 'Decompressed: ' + decompSize + ' bytes<br>';
+            info += 'Decompression: ' + (bytesRead > 0 ? 'Success' : 'Failed/Incomplete') + '<br>';
+            info += 'Format: ' + (chunky ? 'Converted to chunky' : 'Direct byte display') + '<br>';
+            info += 'Estimated size: ' + width + ' x ' + height + ' pixels<br>';
+            info += 'Data preview: ';
+            for (var i = 0; i < 8 && i < decompressed.length; i++) {
+                info += '0x' + decompressed[i].toString(16).toUpperCase().padStart(2, '0') + ' ';
+            }
+            infoDiv.innerHTML = info;
+
+            // Render to canvas
+            canvas.style.display = 'block';
+            
+            if (chunky && width > 0 && height > 0) {
+                canvas.width = width;
+                canvas.height = height;
+                var imageData = ctx.createImageData(width, height);
+                for (var y = 0; y < height; y++) {
+                    for (var x = 0; x < width; x++) {
+                        var srcIdx = y * width + x;
+                        var dstIdx = srcIdx * 4;
+                        var pixelVal = chunky[srcIdx] || 0;
+                        
+                        // Apply a simple palette (16 colors)
+                        var palette = getPalette(pixelVal);
+                        imageData.data[dstIdx] = palette.r;
+                        imageData.data[dstIdx + 1] = palette.g;
+                        imageData.data[dstIdx + 2] = palette.b;
+                        imageData.data[dstIdx + 3] = 255;
+                    }
+                }
+                ctx.putImageData(imageData, 0, 0);
+            } else {
+                // Show raw bytes as a visualization
+                var displayWidth = Math.min(64, decompSize);
+                var displayHeight = Math.ceil(decompSize / displayWidth);
+                canvas.width = displayWidth;
+                canvas.height = displayHeight;
+                var rawData = ctx.createImageData(displayWidth, displayHeight);
+                for (var i = 0; i < decompSize && i < displayWidth * displayHeight; i++) {
+                    var val = decompressed[i];
+                    var idx = i * 4;
+                    rawData.data[idx] = (val & 0xF0) | (val >> 4);
+                    rawData.data[idx + 1] = (val & 0x0F) << 4 | (val & 0x0F);
+                    rawData.data[idx + 2] = val ^ 0xFF;
+                    rawData.data[idx + 3] = 255;
+                }
+                ctx.putImageData(rawData, 0, 0);
+            }
+        }
+
+        function getPalette(colorIndex) {
+            // Standard EGA/VGA 16-color palette
+            var palette = [
+                {r: 0, g: 0, b: 0},       // 0: Black
+                {r: 0, g: 0, b: 170},     // 1: Dark Blue
+                {r: 0, g: 170, b: 0},     // 2: Dark Green
+                {r: 0, g: 170, b: 170},   // 3: Dark Cyan
+                {r: 170, g: 0, b: 0},     // 4: Dark Red
+                {r: 170, g: 0, b: 170},   // 5: Dark Magenta
+                {r: 170, g: 85, b: 0},    // 6: Brown
+                {r: 170, g: 170, b: 170}, // 7: Light Gray
+                {r: 85, g: 85, b: 85},    // 8: Dark Gray
+                {r: 85, g: 85, b: 255},   // 9: Light Blue
+                {r: 85, g: 255, b: 85},   // 10: Light Green
+                {r: 85, g: 255, b: 255},  // 11: Light Cyan
+                {r: 255, g: 85, b: 85},   // 12: Light Red
+                {r: 255, g: 85, b: 255},  // 13: Light Magenta
+                {r: 255, g: 255, b: 85},  // 14: Yellow
+                {r: 255, g: 255, b: 255}  // 15: White
+            ];
+            return palette[colorIndex % 16] || palette[0];
+        }
+
+        function PlanarToChunky(planarData, dataSize) {
+            if (!planarData || planarData.length === 0) {
+                return null;
+            }
+
+            // CSB planar format: 4 bitplanes, each row is word-aligned
+            // wordWidth = ((width + 15) / 16) * 2 bytes
+            // Each bitplane has wordWidth * height bytes
+            
+            // Try to detect common dimensions and convert
+            var wordWidth = 0;
+            var height = 0;
+            var numPlanes = 4;
+            
+            // Try to figure out the dimensions
+            // For 80-pixel wide graphics (common in CSB):
+            if (dataSize % 4 === 0) {
+                var possibleRowBytes = dataSize / 4;
+                
+                // Check for common word widths
+                for (var w = 1; w <= 20; w++) {
+                    var testWordWidth = w * 2;
+                    if (testWordWidth * testWordWidth * numPlanes === dataSize) {
+                        // Square special case
+                        wordWidth = testWordWidth;
+                        height = testWordWidth;
+                        break;
+                    }
+                    if (testWordWidth * 14 * numPlanes === dataSize) { // 14 rows
+                        wordWidth = testWordWidth;
+                        height = 14;
+                        break;
+                    }
+                    if (testWordWidth * 28 * numPlanes === dataSize) { // 28 rows
+                        wordWidth = testWordWidth;
+                        height = 28;
+                        break;
+                    }
+                    if (testWordWidth * 56 * numPlanes === dataSize) { // 56 rows
+                        wordWidth = testWordWidth;
+                        height = 56;
+                        break;
+                    }
+                }
+            }
+
+            if (wordWidth === 0 || height === 0) {
+                // Can't determine dimensions, return null for chunky conversion
+                // The caller will display raw bytes
+                return null;
+            }
+
+            // Calculate pixel width from word width
+            var pixelWidth = wordWidth * 8 / 2; // wordWidth = ((width + 15) / 16) * 2
+            
+            // For 80-pixel width: wordWidth = ((80 + 15) / 16) * 2 = 12
+            // But let's check actual sizes
+            if (dataSize === 1120) { // 80 x 14
+                pixelWidth = 80;
+                height = 14;
+                wordWidth = 10;
+            } else if (dataSize === 2240) { // 80 x 28
+                pixelWidth = 80;
+                height = 28;
+                wordWidth = 10;
+            } else if (dataSize === 4480) { // 80 x 56
+                pixelWidth = 80;
+                height = 56;
+                wordWidth = 10;
+            } else if (dataSize === 8960) { // 80 x 112
+                pixelWidth = 80;
+                height = 112;
+                wordWidth = 10;
+            }
+
+            var chunkySize = pixelWidth * height;
+            var chunky = new Uint8Array(chunkySize);
+
+            // Convert from planar to chunky
+            // Planar format: 4 consecutive bitplanes, each with wordWidth * height bytes
+            // Chunky format: interleaved pixel values (0-15 for 4-bit color)
+            for (var y = 0; y < height; y++) {
+                for (var x = 0; x < pixelWidth; x++) {
+                    var pixelValue = 0;
+                    
+                    for (var plane = 0; plane < 4; plane++) {
+                        var planeOffset = plane * wordWidth * height + y * wordWidth;
+                        var byteIndex = Math.floor(x / 8);
+                        var bitPosition = 7 - (x % 8);
+                        
+                        if (planeOffset + byteIndex < planarData.length) {
+                            var byteVal = planarData[planeOffset + byteIndex];
+                            var bit = (byteVal >> bitPosition) & 1;
+                            pixelValue |= (bit << plane);
+                        }
+                    }
+                    
+                    chunky[y * pixelWidth + x] = pixelValue;
+                }
+            }
+
+            return chunky;
+        }
+
+        function renderAllGraphics() {
+            var container = document.getElementById('thumbnailContainer');
+            if (!container || !CSB.d || !CSB.d.NumGraphic) {
+                container.innerHTML = '<p>No graphics data available.</p>';
+                return;
+            }
+
+            container.innerHTML = '<p>Rendering thumbnails...</p>';
+            var html = '';
+            var maxThumbnails = Math.min(CSB.d.NumGraphic, 100); // Limit to 100 for performance
+
+            for (var i = 0; i < maxThumbnails; i++) {
+                var decompSize = CSB.d.GraphicDecompressedSizes[i] || 0;
+                var compSize = CSB.d.GraphicCompressedSizes[i] || 0;
+                var isCompressed = compSize !== decompSize;
+                
+                html += '<div class="graphic-item">';
+                html += '<canvas id="thumb_' + i + '" width="40" height="40" style="border: 1px solid #555; background-color: #000;"></canvas>';
+                html += '<div class="graphic-info">' + i + '</div>';
+                html += '</div>';
+            }
+
+            if (CSB.d.NumGraphic > 100) {
+                html += '<div class="graphic-item"><div style="padding: 10px;">+' + (CSB.d.NumGraphic - 100) + ' more...</div></div>';
+            }
+
+            container.innerHTML = html;
+
+            // Render thumbnails asynchronously
+            setTimeout(function() {
+                for (var i = 0; i < maxThumbnails; i++) {
+                    renderThumbnail(i);
+                }
+            }, 100);
+        }
+
+        function renderThumbnail(graphicNum) {
+            var canvas = document.getElementById('thumb_' + graphicNum);
+            if (!canvas) return;
+            
+            var ctx = canvas.getContext('2d');
+            var decompSize = CSB.d.GraphicDecompressedSizes[graphicNum];
+            
+            if (!decompSize || decompSize === 0) return;
+
+            var decompressed = new Uint8Array(decompSize);
+            
+            if (typeof CSB.ReadAndExpandGraphic === 'function') {
+                CSB.ReadAndExpandGraphic(graphicNum, decompressed, 0, 0);
+            } else if (typeof CSB.ReadGraphic === 'function') {
+                CSB.ReadGraphic(graphicNum, decompressed, decompSize);
+            }
+
+            var chunky = PlanarToChunky(decompressed, decompSize);
+            
+            // Scale to thumbnail size
+            var thumbWidth = 40;
+            var thumbHeight = 40;
+            
+            if (chunky && chunky.length > 0) {
+                var srcWidth = 0, srcHeight = 0;
+                if (chunky.length === 1120) { srcWidth = 80; srcHeight = 14; }
+                else if (chunky.length === 2240) { srcWidth = 80; srcHeight = 28; }
+                else if (chunky.length === 4480) { srcWidth = 80; srcHeight = 56; }
+                else if (chunky.length === 8960) { srcWidth = 80; srcHeight = 112; }
+                else {
+                    srcWidth = Math.floor(Math.sqrt(chunky.length));
+                    srcHeight = Math.floor(chunky.length / srcWidth);
+                }
+                
+                // Create temporary canvas for full-size render
+                var tempCanvas = document.createElement('canvas');
+                tempCanvas.width = srcWidth;
+                tempCanvas.height = srcHeight;
+                var tempCtx = tempCanvas.getContext('2d');
+                
+                var imageData = tempCtx.createImageData(srcWidth, srcHeight);
+                for (var y = 0; y < srcHeight; y++) {
+                    for (var x = 0; x < srcWidth; x++) {
+                        var srcIdx = y * srcWidth + x;
+                        if (srcIdx < chunky.length) {
+                            var dstIdx = srcIdx * 4;
+                            var pixelVal = chunky[srcIdx];
+                            var palette = getPalette(pixelVal);
+                            imageData.data[dstIdx] = palette.r;
+                            imageData.data[dstIdx + 1] = palette.g;
+                            imageData.data[dstIdx + 2] = palette.b;
+                            imageData.data[dstIdx + 3] = 255;
+                        }
+                    }
+                }
+                tempCtx.putImageData(imageData, 0, 0);
+                
+                // Draw scaled to thumbnail
+                ctx.drawImage(tempCanvas, 0, 0, thumbWidth, thumbHeight);
+            } else {
+                // Draw placeholder pattern
+                ctx.fillStyle = '#333';
+                ctx.fillRect(0, 0, thumbWidth, thumbHeight);
+                ctx.fillStyle = '#555';
+                ctx.fillRect(5, 5, thumbWidth - 10, thumbHeight - 10);
+            }
+        }
+
+        function clearGraphicsCache() {
+            document.getElementById('thumbnailContainer').innerHTML = '<p>Click "Render All Thumbnails" to generate preview.</p>';
+        }
+
+        // Filter graphics list when controls change
+        function filterGraphics() {
+            updateGraphicsList();
+        }
+
+        function searchGraphics() {
+            updateGraphicsList();
+        }
+
+        function updateHexView() {
+            var fileSelect = document.getElementById('hexFileSelect').value;
+            var offset = parseInt(document.getElementById('hexOffset').value);
+            var length = parseInt(document.getElementById('hexLength').value);
+
+            var data = (fileSelect === 'graphics') ? graphicsData : dungeonData;
+
+            if (!data || offset < 0 || length < 1) {
+                document.getElementById('hexContent').innerHTML = '<p>No valid data to display.</p>';
+                return;
+            }
+
+            if (offset + length > data.length) {
+                length = data.length - offset;
+            }
+
+            var html = '<div class="hex-dump">';
+            html += '<h4>Hex Dump: ' + fileSelect + '</h4>';
+            html += '<p>Offset: 0x' + offset.toString(16).toUpperCase() + ', Length: ' + length + ' bytes</p>';
+
+            for (var row = 0; row < length; row += 16) {
+                var rowOffset = offset + row;
+
+                html += (rowOffset.toString(16).toUpperCase().padStart(6, '0') + '  ');
+
+                for (var col = 0; col < 16 && rowOffset + col < offset + length; col++) {
+                    var byteVal = data[rowOffset + col];
+                    var hexByte = byteVal.toString(16).toUpperCase().padStart(2, '0');
+                    var char = (byteVal >= 32 && byteVal < 127) ? String.fromCharCode(byteVal) : '.';
+                    html += hexByte + ' ';
+                }
+
+                html += ' ';
+
+                for (var col = 0; col < 16 && rowOffset + col < offset + length; col++) {
+                    var byteVal = data[rowOffset + col];
+                    var char = (byteVal >= 32 && byteVal < 127) ? String.fromCharCode(byteVal) : '.';
+                    html += char;
+                }
+
+                html += '\n';
+            }
+
+            html += '</div>';
+            document.getElementById('hexContent').innerHTML = html;
+        }
+
+        // ========================================
+        // Items Database Functions
+        // ========================================
+
+        function renderAllItems() {
+            renderItems('all');
+        }
+
+        function renderWeapons() {
+            renderItems('weapon');
+        }
+
+        function renderArmor() {
+            renderItems('armor');
+        }
+
+        function renderPotions() {
+            renderItems('potion');
+        }
+
+        function renderMisc() {
+            renderItems('misc');
+        }
+
+        function renderItems(filter) {
+            var itemsGrid = document.getElementById('itemsGrid');
+            var itemsDetail = document.getElementById('itemsDetail');
+            
+            if (!itemsGrid) return;
+            
+            console.log('renderItems: filter=' + filter);
+            console.log('  CSB.d=' + (typeof CSB.d));
+            console.log('  CSB.db=' + (typeof CSB.db));
+            
+            if (!CSB.db || !CSB.db.m_Address) {
+                itemsGrid.innerHTML = '<div class="loading">No dungeon data loaded. Please load dungeon.dat first.</div>';
+                return;
+            }
+            
+            var html = '';
+            var itemCount = 0;
+            
+            // Define item type names
+            var itemTypes = {
+                5: 'Weapon',
+                6: 'Armor/Clothing',
+                7: 'Scroll',
+                8: 'Potion',
+                10: 'Misc'
+            };
+            
+            // Process each item database (DB5-DB10, excluding some)
+            for (var db = 5; db <= 10; db++) {
+                // Skip DB7 (Scrolls are magic items) and DB9 (Chests)
+                if (db === 7 || db === 9) continue;
+                
+                var dbName = itemTypes[db] || 'Unknown';
+                
+                // Access database using CSB.db structure
+                var dbData = CSB.db.m_Address[db];
+                var dbSize = CSB.db.m_numEnt ? CSB.db.m_numEnt[db] : 0;
+                
+                console.log('renderItems: DB' + db + ' (' + dbName + '), m_Address=' + (dbData ? 'exists' : 'null') + ', size=' + dbSize);
+                
+                if (!dbData || dbSize === 0) continue;
+                
+                var entrySize = 4; // Items are 4 bytes each (link + textIndex)
+                
+                for (var i = 0; i < dbSize; i++) {
+                    var link = 0;
+                    var textIndex = 0;
+                    
+                    // Read item data directly from the database array
+                    try {
+                        var offset = i * entrySize;
+                        if (offset + 3 < dbData.length) {
+                            link = dbData[offset] | (dbData[offset + 1] << 8);
+                            textIndex = dbData[offset + 2] | (dbData[offset + 3] << 8);
+                        }
+                    } catch (e) {
+                        console.log('Error reading DB' + db + '[' + i + ']: ' + e.message);
+                    }
+                    
+                    // Skip empty entries (link = 0xFFFF or textIndex = 0)
+                    if (link === 0xFFFF || link === 0 || textIndex === 0 || textIndex === 0xFFFF) continue;
+                    
+                    // Get item name from text database
+                    var itemName = '';
+                    if (typeof CSB.GetText === 'function') {
+                        itemName = CSB.GetText(textIndex);
+                    }
+                    if (!itemName) {
+                        itemName = dbName + ' ' + i;
+                    }
+                    
+                    // Apply filter
+                    var showItem = true;
+                    if (filter === 'weapon' && db !== 5) showItem = false;
+                    if (filter === 'armor' && db !== 6) showItem = false;
+                    if (filter === 'potion' && db !== 8) showItem = false;
+                    if (filter === 'misc' && db !== 10) showItem = false;
+                    
+                    // Search filter
+                    var searchInput = document.getElementById('itemsSearch');
+                    if (searchInput && searchInput.value.trim()) {
+                        var searchTerm = searchInput.value.toLowerCase();
+                        if (itemName.toLowerCase().indexOf(searchTerm) === -1 && 
+                            dbName.toLowerCase().indexOf(searchTerm) === -1) {
+                            showItem = false;
+                        }
+                    }
+                    
+                    if (showItem) {
+                        itemCount++;
+                        html += '<div class="item-card" onclick="showItemDetail(' + db + ',' + i + ',\'' + itemName.replace(/'/g, "\\'") + '\')" data-db="' + db + '" data-idx="' + i + '">';
+                        html += '<h4>' + itemName + '</h4>';
+                        html += '<div class="item-type">' + dbName + '</div>';
+                        html += '<div class="item-id">DB' + db + '[' + i + '] | Text:' + textIndex + ' | Link:0x' + link.toString(16).toUpperCase() + '</div>';
+                        html += '</div>';
+                    }
+                }
+            }
+            
+            console.log('renderItems: Found ' + itemCount + ' items');
+            
+            if (itemCount === 0) {
+                html = '<div class="loading">No items found matching filter "' + filter + '".</div>';
+                html += '<p style="color: #888; margin-top: 10px;">CSB.db.m_Address keys: ' + Object.keys(CSB.db.m_Address).join(', ') + '</p>';
+            }
+            
+            itemsGrid.innerHTML = html;
+            
+            // Clear detail panel
+            if (itemsDetail) {
+                itemsDetail.innerHTML = '';
+            }
+        }
+
+        function showItemDetail(db, idx, itemName) {
+            var itemsDetail = document.getElementById('itemsDetail');
+            if (!itemsDetail) return;
+            
+            // Highlight selected item
+            var cards = document.querySelectorAll('.item-card');
+            cards.forEach(function(card) {
+                card.classList.remove('selected');
+                if (parseInt(card.getAttribute('data-db')) === db && 
+                    parseInt(card.getAttribute('data-idx')) === idx) {
+                    card.classList.add('selected');
+                }
+            });
+            
+            var html = '<div class="info-box" style="background-color: #1a2a1a; border-color: #2d4d2d;">';
+            html += '<h4>Item Detail: ' + itemName + '</h4>';
+            html += '<table class="data-grid" style="margin-top: 10px;">';
+            html += '<tr><th>Property</th><th>Value</th></tr>';
+            html += '<tr><td>Database</td><td>DB' + db + '</td></tr>';
+            html += '<tr><td>Index</td><td>' + idx + '</td></tr>';
+            
+            // Get raw data
+            if (CSB.db && CSB.db.m_Address && CSB.db.m_Address[db]) {
+                try {
+                    var dbData = CSB.db.m_Address[db];
+                    var entrySize = 4;
+                    var offset = idx * entrySize;
+                    
+                    if (offset + 3 < dbData.length) {
+                        var link = dbData[offset] | (dbData[offset + 1] << 8);
+                        var textIdx = dbData[offset + 2] | (dbData[offset + 3] << 8);
+                        
+                        html += '<tr><td>Link</td><td>0x' + link.toString(16).toUpperCase() + ' (' + link + ')</td></tr>';
+                        html += '<tr><td>Text Index</td><td>0x' + textIdx.toString(16).toUpperCase() + ' (' + textIdx + ')</td></tr>';
+                        
+                        // Get text content
+                        if (typeof CSB.GetText === 'function') {
+                            var textContent = CSB.GetText(textIdx);
+                            if (textContent) {
+                                html += '<tr><td>Text</td><td>"' + textContent + '"</td></tr>';
+                            }
+                        }
+                        
+                        // Raw bytes
+                        html += '<tr><td>Raw Bytes</td><td style="font-family: monospace; font-size: 10px;">';
+                        for (var b = 0; b < 4; b++) {
+                            if (offset + b < dbData.length) {
+                                html += '0x' + dbData[offset + b].toString(16).toUpperCase().padStart(2, '0') + ' ';
+                            }
+                        }
+                        html += '</td></tr>';
+                    } else {
+                        html += '<tr><td>Error</td><td>Index out of bounds</td></tr>';
+                    }
+                } catch (e) {
+                    html += '<tr><td>Error</td><td>' + e.message + '</td></tr>';
+                }
+            } else {
+                html += '<tr><td>Error</td><td>Database not loaded</td></tr>';
+            }
+            
+            html += '</table></div>';
+            itemsDetail.innerHTML = html;
+        }
+
+        // ========================================
+        // Text Database Functions
+        // ========================================
+
+        function updateTextView() {
+            var textContent = document.getElementById('textContent');
+            if (!textContent) return;
+            
+            if (!CSB.d || !CSB.d.compressedText) {
+                textContent.innerHTML = '<div class="loading">No text data loaded. Please load dungeon.dat first.</div>';
+                return;
+            }
+            
+            var startOffset = parseInt(document.getElementById('textOffset').value) || 0;
+            var count = parseInt(document.getElementById('textCount').value) || 50;
+            
+            var html = '<div class="info-box" style="margin-bottom: 15px;">';
+            html += '<h4>Text Database</h4>';
+            html += '<p>Total text entries: ' + (CSB.d.compressedText ? Math.floor(CSB.d.compressedText.length / 2) : 0) + '</p>';
+            html += '</div>';
+            
+            for (var i = 0; i < count; i++) {
+                var textIdx = startOffset + i;
+                var text = '';
+                
+                if (typeof CSB.GetText === 'function') {
+                    text = CSB.GetText(textIdx);
+                }
+                
+                if (text) {
+                    html += '<div class="text-entry">';
+                    html += '<span class="text-index">[' + textIdx + ']</span>';
+                    html += '<span class="text-content">' + escapeHtml(text) + '</span>';
+                    html += '</div>';
+                }
+            }
+            
+            textContent.innerHTML = html;
+        }
+
+        // ========================================
+        // Text Search and Offset Verification
+        // ========================================
+
+        function searchText() {
+            var searchInput = document.getElementById('textSearch');
+            var resultsSpan = document.getElementById('textSearchResults');
+            var textContent = document.getElementById('textContent');
+            
+            if (!searchInput || !resultsSpan || !textContent) return;
+            
+            var searchTerm = searchInput.value.toLowerCase().trim();
+            if (!searchTerm) {
+                resultsSpan.textContent = '';
+                updateTextView();
+                return;
+            }
+            
+            if (!CSB.d || !CSB.d.compressedText) {
+                resultsSpan.innerHTML = '<span style="color: #ff6666;">No text data loaded</span>';
+                return;
+            }
+            
+            var results = [];
+            var maxEntries = Math.floor(CSB.d.compressedText.length / 2);
+            var maxSearch = Math.min(maxEntries, 5000); // Limit search to first 5000 entries
+            
+            console.log('searchText: Searching ' + maxSearch + ' text entries for "' + searchTerm + '"');
+            
+            for (var i = 0; i < maxSearch; i++) {
+                var text = '';
+                if (typeof CSB.GetText === 'function') {
+                    text = CSB.GetText(i);
+                }
+                
+                if (text && text.toLowerCase().indexOf(searchTerm) !== -1) {
+                    // Calculate offset if possible
+                    var expectedOffset = -1;
+                    var actualOffset = -1;
+                    var offsetDiff = '';
+                    
+                    // Try to calculate text offset from compressed text array
+                    // Text entries are 2 bytes each (word index) in compressedText
+                    if (CSB.d.compressedText && i < CSB.d.compressedText.length / 2) {
+                        expectedOffset = i * 2; // Each text entry is 2 bytes
+                        actualOffset = expectedOffset; // For now, assume sequential
+                        offsetDiff = '0 bytes';
+                    }
+                    
+                    results.push({
+                        index: i,
+                        text: text,
+                        expectedOffset: expectedOffset,
+                        actualOffset: actualOffset,
+                        offsetDiff: offsetDiff
+                    });
+                }
+            }
+            
+            console.log('searchText: Found ' + results.length + ' matches');
+            
+            if (results.length === 0) {
+                resultsSpan.innerHTML = '<span style="color: #ffaa00;">No matches found</span>';
+                textContent.innerHTML = '<div class="loading">No matching text found. Try a different search term.</div>';
+                return;
+            }
+            
+            resultsSpan.innerHTML = '<span style="color: #66ff66;">Found ' + results.length + ' match' + (results.length !== 1 ? 'es' : '') + '</span>';
+            
+            // Display results
+            var html = '<div class="info-box" style="margin-bottom: 15px;">';
+            html += '<h4>Search Results for "' + escapeHtml(searchTerm) + '"</h4>';
+            html += '<p>Found ' + results.length + ' matching text entries (searching first ' + maxSearch + ' entries)</p>';
+            html += '</div>';
+            
+            // Limit display to first 100 results
+            var displayCount = Math.min(results.length, 100);
+            for (var j = 0; j < displayCount; j++) {
+                var result = results[j];
+                html += '<div class="text-entry" style="cursor: pointer;" onclick="showTextDetail(' + result.index + ')">';
+                html += '<span class="text-index">[' + result.index + ']</span>';
+                html += '<span class="text-content">' + escapeHtml(result.text) + '</span>';
+                if (result.expectedOffset >= 0) {
+                    html += '<span style="color: #888; font-size: 0.8em; margin-left: 10px;">';
+                    html += 'Offset: ' + result.expectedOffset;
+                    html += '</span>';
+                }
+                html += '</div>';
+            }
+            
+            if (results.length > 100) {
+                html += '<div class="info-box" style="margin-top: 15px;">';
+                html += '<p>... and ' + (results.length - 100) + ' more matches (refine search to see all)</p>';
+                html += '</div>';
+            }
+            
+            textContent.innerHTML = html;
+        }
+
+        function showTextDetail(textIdx) {
+            var textContent = document.getElementById('textContent');
+            if (!textContent) return;
+            
+            var text = '';
+            if (typeof CSB.GetText === 'function') {
+                text = CSB.GetText(textIdx);
+            }
+            
+            if (!text) {
+                alert('Text entry ' + textIdx + ' not found');
+                return;
+            }
+            
+            // Calculate offset information
+            var expectedOffset = textIdx * 2; // Each text entry is 2 bytes in compressedText
+            var actualOffset = expectedOffset;
+            var offsetDiff = '0 bytes';
+            var status = '✓ MATCH';
+            
+            // For packed text, offsets are more complex
+            // The text database uses variable-length packing
+            var compressedTextOffset = -1;
+            if (CSB.d && CSB.d.compressedText) {
+                // Try to find actual offset by iterating
+                var foundOffset = -1;
+                var charCount = 0;
+                for (var i = 0; i < textIdx && i < CSB.d.compressedText.length / 2; i++) {
+                    var word = CSB.d.compressedText[i * 2] | (CSB.d.compressedText[i * 2 + 1] << 8);
+                    if (word & 0x8000) {
+                        charCount += word & 0x7FFF;
+                    } else {
+                        charCount += 1;
+                    }
+                }
+                compressedTextOffset = charCount;
+                actualOffset = compressedTextOffset;
+                offsetDiff = (actualOffset - expectedOffset) + ' bytes';
+                status = Math.abs(actualOffset - expectedOffset) === 0 ? '✓ MATCH' : '⚠ DIFFERENT';
+            }
+            
+            var html = '<div class="info-box" style="margin-bottom: 15px;">';
+            html += '<h4>Text Entry Details</h4>';
+            html += '<button onclick="searchText()" style="margin-bottom: 10px;">← Back to Search</button>';
+            html += '</div>';
+            
+            html += '<div class="info-box">';
+            html += '<table style="width: 100%; border-collapse: collapse;">';
+            html += '<tr><td style="padding: 5px; font-weight: bold; width: 150px;">Text Index:</td><td style="padding: 5px;">' + textIdx + '</td></tr>';
+            html += '<tr><td style="padding: 5px; font-weight: bold;">Expected Offset:</td><td style="padding: 5px;">' + expectedOffset + ' (sequential)</td></tr>';
+            html += '<tr><td style="padding: 5px; font-weight: bold;">Actual Offset:</td><td style="padding: 5px;">' + actualOffset + ' (in compressed text)</td></tr>';
+            html += '<tr><td style="padding: 5px; font-weight: bold;">Difference:</td><td style="padding: 5px;">' + offsetDiff + '</td></tr>';
+            html += '<tr><td style="padding: 5px; font-weight: bold;">Status:</td><td style="padding: 5px;">' + status + '</td></tr>';
+            html += '</table>';
+            html += '</div>';
+            
+            html += '<div class="info-box" style="margin-top: 15px;">';
+            html += '<h4>Text Content</h4>';
+            html += '<pre style="background: #1a1a2a; padding: 10px; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word;">' + escapeHtml(text) + '</pre>';
+            html += '</div>';
+            
+            html += '<div class="info-box" style="margin-top: 15px;">';
+            html += '<h4>Raw Bytes (compressedText[' + (textIdx * 2) + '-' + (textIdx * 2 + 1) + '])</h4>';
+            if (CSB.d && CSB.d.compressedText && textIdx * 2 + 1 < CSB.d.compressedText.length) {
+                var byte0 = CSB.d.compressedText[textIdx * 2];
+                var byte1 = CSB.d.compressedText[textIdx * 2 + 1];
+                html += '<p>Bytes: ' + byte0.toString(16).toUpperCase().padStart(2, '0') + ' ' + byte1.toString(16).toUpperCase().padStart(2, '0') + '</p>';
+                html += '<p>Word Value: ' + (byte0 | (byte1 << 8)) + ' (0x' + (byte0 | (byte1 << 8)).toString(16).toUpperCase() + ')</p>';
+            } else {
+                html += '<p>Bytes not available</p>';
+            }
+            html += '</div>';
+            
+            textContent.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, '&amp;')
+                       .replace(/</g, '&lt;')
+                       .replace(/>/g, '&gt;')
+                       .replace(/"/g, '&quot;')
+                       .replace(/'/g, '&#039;');
+        }
+
+        // ========================================
+        // Map Viewer Functions
+        // ========================================
+
+        // Cell type colors
+        var cellTypeColors = {
+            0: '#111111',  // Void/None
+            1: '#444444',  // WALL
+            2: '#222222',  // FLOOR
+            3: '#333333',  // Combination
+            4: '#1a1a2a',  // CEILING
+            5: '#2a2a2a',  // Combination
+            6: '#3a3a3a',  // Combination
+            7: '#4a4a4a',  // Combination
+            8: '#555555',  // Raised floor
+            9: '#666666',  // Pit
+            10: '#774400', // Lava
+            11: '#004477', // Water
+            12: '#224422', // Grass
+            13: '#442222', // Rubble
+            14: '#444444', // Stairs down
+            15: '#444444'  // Stairs up
+        };
+
+        function renderMap() {
+            var canvas = document.getElementById('mapCanvas');
+            var mapInfo = document.getElementById('mapInfo');
+            var levelSelect = document.getElementById('mapLevel');
+            
+            if (!canvas || !mapInfo) return;
+            
+            var ctx = canvas.getContext('2d');
+            var level = parseInt(levelSelect.value) || 0;
+            var zoom = parseInt(document.getElementById('mapZoom').value) || 8;
+            var showObjects = document.getElementById('mapShowObjects').checked;
+            var showDoors = document.getElementById('mapShowDoors').checked;
+            var showMonsters = document.getElementById('mapShowMonsters').checked;
+            
+            // Check if data is loaded
+            if (!CSB.d || !CSB.d.pLevelDescriptors) {
+                mapInfo.innerHTML = 'No dungeon data loaded. Please load dungeon.dat first.';
+                return;
+            }
+            
+            var ld = CSB.d.pLevelDescriptors[level];
+            if (!ld) {
+                mapInfo.innerHTML = 'Level ' + level + ' not found.';
+                return;
+            }
+            
+            var numColumns = ld.LastColumn();
+            var numRows = ld.LastRow();
+            
+            mapInfo.innerHTML = 'Level ' + level + ': ' + numColumns + ' columns x ' + numRows + ' rows | Zoom: ' + zoom + 'x';
+            
+            // Set canvas size
+            var cellSize = zoom;
+            canvas.width = numColumns * cellSize;
+            canvas.height = numRows * cellSize;
+            
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Get cell flags pointer
+            var cellFlags = null;
+            if (CSB.d.pppdPointer10450 && CSB.d.pppdPointer10450[level]) {
+                // We have the 3D pointer array
+            } else if (CSB.d.LevelCellFlags) {
+                cellFlags = CSB.d.LevelCellFlags;
+            }
+            
+            // Draw cells
+            for (var x = 0; x < numColumns; x++) {
+                for (var y = 0; y < numRows; y++) {
+                    var cellFlagsValue = 0;
+                    
+                    if (cellFlags && cellFlags[x] && cellFlags[x][y] !== undefined) {
+                        cellFlagsValue = cellFlags[x][y];
+                    } else if (CSB.d.pppdPointer10450 && CSB.d.pppdPointer10450[level] && 
+                               CSB.d.pppdPointer10450[level][x]) {
+                        var colPtr = CSB.d.pppdPointer10450[level][x];
+                        if (colPtr && y < colPtr.length) {
+                            cellFlagsValue = colPtr[y];
+                        }
+                    }
+                    
+                    var cellType = cellFlagsValue & 0x1f;
+                    var color = cellTypeColors[cellType] || '#111111';
+                    
+                    ctx.fillStyle = color;
+                    ctx.fillRect(x * cellSize, y * cellSize, cellSize - 1, cellSize - 1);
+                }
+            }
+            
+            // Draw objects if enabled
+            if (showObjects) {
+                renderMapObjects(ctx, level, cellSize, showDoors, showMonsters);
+            }
+        }
+
+        function renderMapObjects(ctx, level, cellSize, showDoors, showMonsters) {
+            if (!CSB.d || !CSB.d.databases) return;
+            
+            var objectCount = 0;
+            
+            // Render doors (DB0)
+            if (showDoors) {
+                if (CSB.d.databases.DB0) {
+                    var db0 = CSB.d.databases.DB0;
+                    var db0Size = db0.length || 0;
+                    
+                    for (var i = 0; i < db0Size; i++) {
+                        try {
+                            var addr = CSB.GetRecordAddressDB0(i);
+                            if (addr && addr.length >= 4) {
+                                var link = addr[0] | (addr[1] << 8);
+                                var x = addr[2] | (addr[3] << 8);
+                                var y = addr[4] | (addr[5] << 8);
+                                
+                                // Only show doors on this level (simplified check)
+                                if (x < 256 && y < 256 && x > 0 && y > 0) {
+                                    ctx.fillStyle = '#ff6600';
+                                    ctx.beginPath();
+                                    ctx.arc(x * cellSize + cellSize/2, y * cellSize + cellSize/2, cellSize/2 - 1, 0, Math.PI * 2);
+                                    ctx.fill();
+                                    
+                                    ctx.fillStyle = '#000';
+                                    ctx.font = '8px monospace';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'middle';
+                                    ctx.fillText('D', x * cellSize + cellSize/2, y * cellSize + cellSize/2);
+                                    
+                                    objectCount++;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                }
+            }
+            
+            // Render monsters (DB4)
+            if (showMonsters && CSB.d.MonsterDescriptor) {
+                // Monsters are placed on the map using MonsterPosition data
+                // For now, we'll check if there's monster position data
+                if (CSB.d.pppdPointer10450 && CSB.d.pppdPointer10450[level]) {
+                    // Scan for monster signatures in cell flags
+                    var ld = CSB.d.pLevelDescriptors[level];
+                    var numColumns = ld.LastColumn();
+                    var numRows = ld.LastRow();
+                    
+                    for (var x = 1; x < numColumns; x++) {
+                        for (var y = 1; y < numRows; y++) {
+                            var colPtr = CSB.d.pppdPointer10450[level][x];
+                            if (colPtr && y < colPtr.length) {
+                                var cf = colPtr[y];
+                                // Monsters can be indicated by certain cell flag patterns
+                                // This is simplified - actual monster placement is more complex
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function renderAllObjects() {
+            renderObjects('all');
+        }
+
+        function renderDoors() {
+            renderObjects('door');
+        }
+
+        function renderTeleporters() {
+            renderObjects('teleporter');
+        }
+
+        function renderMonsters() {
+            renderObjects('monster');
+        }
+
+        function renderChests() {
+            renderObjects('chest');
+        }
+
+        function renderObjects(filter) {
+            var objectsGrid = document.getElementById('allObjectsGrid');
+            if (!objectsGrid) return;
+            
+            console.log('renderObjects: filter=' + filter + ', CSB.d=' + (CSB.d ? 'exists' : 'null'));
+            if (CSB.d) {
+                console.log('  databases=' + (CSB.d.databases ? 'exists' : 'null'));
+            }
+            
+            if (!CSB.d || !CSB.d.databases) {
+                objectsGrid.innerHTML = '<div class="loading">No dungeon data loaded. Please load dungeon.dat first.</div>';
+                return;
+            }
+            
+            var html = '';
+            var objectCount = 0;
+            
+            // Database type names
+            var dbNames = {
+                0: 'Door',
+                1: 'Teleporter',
+                2: 'Text/Scroll',
+                3: 'Actuator',
+                4: 'Monster',
+                5: 'Weapon',
+                6: 'Clothing',
+                7: 'Scroll',
+                8: 'Potion',
+                9: 'Chest',
+                10: 'Misc',
+                14: 'Missile',
+                15: 'Cloud'
+            };
+            
+            // GetRecordAddress functions for each database
+            var getRecordFuncs = [
+                CSB.GetRecordAddressDB0,   // DB0
+                CSB.GetRecordAddressDB1,   // DB1
+                CSB.GetRecordAddressDB2,   // DB2
+                CSB.GetRecordAddressDB3,   // DB3
+                CSB.GetRecordAddressDB4,   // DB4
+                CSB.GetRecordAddressDB5,   // DB5
+                CSB.GetRecordAddressDB6,   // DB6
+                CSB.GetRecordAddressDB7,   // DB7
+                CSB.GetRecordAddressDB8,   // DB8
+                CSB.GetRecordAddressDB9,   // DB9
+                CSB.GetRecordAddressDB10,  // DB10
+                null,  // DB11
+                null,  // DB12
+                null,  // DB13
+                CSB.GetRecordAddressDB14,  // DB14
+                CSB.GetRecordAddressDB15   // DB15
+            ];
+            
+            // Process each database
+            for (var db = 0; db <= 15; db++) {
+                // Skip item databases (already shown in Items tab)
+                if (db === 5 || db === 6 || db === 8 || db === 10) continue;
+                if (db === 11 || db === 12 || db === 13) continue; // Skip unused databases
+                
+                var dbName = dbNames[db] || 'DB' + db;
+                
+                // Apply filter
+                if (filter === 'door' && db !== 0) continue;
+                if (filter === 'teleporter' && db !== 1) continue;
+                if (filter === 'monster' && db !== 4) continue;
+                if (filter === 'chest' && db !== 9) continue;
+                
+                // Get database data
+                var dbKey = 'DB' + db;
+                var dbData = CSB.d.databases[dbKey];
+                var dbSize = 0;
+                
+                if (dbData) {
+                    dbSize = dbData.length || 0;
+                } else if (CSB.d.databases.DBSize) {
+                    dbSize = CSB.d.databases.DBSize(db);
+                }
+                
+                console.log('renderObjects: DB' + db + ' (' + dbName + '), size=' + dbSize);
+                
+                if (dbSize === 0) continue;
+                
+                // Get the appropriate GetRecordAddress function
+                var getRecordAddr = getRecordFuncs[db];
+                if (!getRecordAddr) {
+                    console.warn('renderObjects: No GetRecordAddress function for DB' + db);
+                    continue;
+                }
+                
+                for (var i = 0; i < dbSize; i++) {
+                    // Get object data
+                    var addr = null;
+                    var x = -1, y = -1, level = -1;
+                    
+                    try {
+                        addr = getRecordAddr(i);
+                        if (!addr) continue;
+                        
+                        var link = addr[0] | (addr[1] << 8);
+                        
+                        // Skip empty entries
+                        if (link === 0xFFFF) continue;
+                        
+                        // Extract position from different database formats
+                        if (addr.length >= 4) {
+                            if (db === 0 || db === 1 || db === 3 || db === 7 || db === 9) { // DOOR, TELEPORTER, ACTUATOR, SCROLL, CHEST
+                                x = addr[2] | (addr[3] << 8);
+                                if (addr.length >= 6) {
+                                    y = addr[4] | (addr[5] << 8);
+                                }
+                            } else if (db === 4) { // MONSTER
+                                x = addr[2];
+                                y = addr[3];
+                                if (CSB.d.objectLevelIndex && i < CSB.d.objectLevelIndex.length) {
+                                    level = CSB.d.objectLevelIndex[i];
+                                }
+                            } else {
+                                x = addr[2];
+                                y = addr[3];
+                            }
+                        }
+                        
+                        // Get object name from text if available
+                        var textIndex = 0;
+                        if (addr.length >= 4) {
+                            textIndex = addr[2] | (addr[3] << 8);
+                        }
+                        var objName = '';
+                        if (typeof CSB.GetText === 'function' && textIndex > 0) {
+                            objName = CSB.GetText(textIndex);
+                        }
+                        if (!objName) {
+                            objName = dbName + ' ' + i;
+                        }
+                        
+                        objectCount++;
+                        html += '<div class="item-card" onclick="showObjectDetail(' + db + ',' + i + ',\'' + objName.replace(/'/g, "\\'") + '\')">';
+                        html += '<h4>' + objName + '</h4>';
+                        html += '<div class="item-type">' + dbName + '</div>';
+                        html += '<div class="item-id">DB' + db + '[' + i + ']';
+                        if (x >= 0 || y >= 0) {
+                            html += ' | Pos: ' + x + ',' + y;
+                        }
+                        if (level >= 0) html += ' | Level: ' + level;
+                        html += '</div>';
+                        html += '</div>';
+                    } catch (e) {
+                        console.log('Error reading DB' + db + '[' + i + ']: ' + e.message);
+                    }
+                }
+            }
+            
+            console.log('renderObjects: Found ' + objectCount + ' objects');
+            
+            if (objectCount === 0) {
+                html = '<div class="loading">No objects found matching filter "' + filter + '".</div>';
+                html += '<p style="color: #888; margin-top: 10px;">CSB.d.databases contains: ' + Object.keys(CSB.d.databases).join(', ') + '</p>';
+            }
+            
+            objectsGrid.innerHTML = html;
+        }
+
+        function showObjectDetail(db, idx, objName) {
+            var objectsGrid = document.getElementById('allObjectsGrid');
+            if (!objectsGrid) return;
+            
+            // Highlight selected
+            var cards = objectsGrid.querySelectorAll('.item-card');
+            cards.forEach(function(card, i) {
+                card.classList.remove('selected');
+            });
+            
+            // Show detail
+            var html = '<div class="info-box" style="background-color: #1a2a1a; border-color: #2d4d2d; margin-top: 15px;">';
+            html += '<h4>Object Detail: ' + objName + '</h4>';
+            html += '<table class="data-grid" style="margin-top: 10px;">';
+            html += '<tr><th>Property</th><th>Value</th></tr>';
+            html += '<tr><td>Database</td><td>DB' + db + '</td></tr>';
+            html += '<tr><td>Index</td><td>' + idx + '</td></tr>';
+            
+            // Get the appropriate GetRecordAddress function
+            var getRecordFuncs = [
+                CSB.GetRecordAddressDB0,   // DB0
+                CSB.GetRecordAddressDB1,   // DB1
+                CSB.GetRecordAddressDB2,   // DB2
+                CSB.GetRecordAddressDB3,   // DB3
+                CSB.GetRecordAddressDB4,   // DB4
+                CSB.GetRecordAddressDB5,   // DB5
+                CSB.GetRecordAddressDB6,   // DB6
+                CSB.GetRecordAddressDB7,   // DB7
+                CSB.GetRecordAddressDB8,   // DB8
+                CSB.GetRecordAddressDB9,   // DB9
+                CSB.GetRecordAddressDB10,  // DB10
+                null,  // DB11
+                null,  // DB12
+                null,  // DB13
+                CSB.GetRecordAddressDB14,  // DB14
+                CSB.GetRecordAddressDB15   // DB15
+            ];
+            
+            if (CSB.d && db >= 0 && db <= 15) {
+                try {
+                    var getRecordAddr = getRecordFuncs[db];
+                    if (getRecordAddr) {
+                        var addr = getRecordAddr(idx);
+                        if (addr) {
+                            html += '<tr><td>Raw Bytes</td><td style="font-family: monospace; font-size: 10px;">';
+                            for (var b = 0; b < Math.min(addr.length, 24); b++) {
+                                html += '0x' + addr[b].toString(16).toUpperCase().padStart(2, '0') + ' ';
+                            }
+                            html += '</td></tr>';
+                            
+                            if (addr.length >= 4) {
+                                var textIdx = addr[2] | (addr[3] << 8);
+                                var link = addr[0] | (addr[1] << 8);
+                                html += '<tr><td>Link</td><td>' + link + ' (0x' + link.toString(16).toUpperCase() + ')</td></tr>';
+                                html += '<tr><td>Text Index</td><td>' + textIdx + '</td></tr>';
+                                
+                                if (addr.length >= 6) {
+                                    var x = addr[2] | (addr[3] << 8);
+                                    var y = addr[4] | (addr[5] << 8);
+                                    html += '<tr><td>Position</td><td>X=' + x + ', Y=' + y + '</td></tr>';
+                                }
+                            }
+                            
+                            html += '<tr><td>Data Length</td><td>' + addr.length + ' bytes</td></tr>';
+                        } else {
+                            html += '<tr><td>Error</td><td>No data at index ' + idx + '</td></tr>';
+                        }
+                    } else {
+                        html += '<tr><td>Error</td><td>No accessor function for DB' + db + '</td></tr>';
+                    }
+                } catch (e) {
+                    html += '<tr><td>Error</td><td>' + e.message + '</td></tr>';
+                }
+            }
+            
+            html += '</table></div>';
+            
+            // Remove old detail if exists
+            var oldDetail = document.getElementById('objectDetail');
+            if (oldDetail) oldDetail.remove();
+            
+            // Append to grid
+            var detailDiv = document.createElement('div');
+            detailDiv.id = 'objectDetail';
+            detailDiv.style.gridColumn = '1 / -1';
+            detailDiv.innerHTML = html;
+            objectsGrid.appendChild(detailDiv);
+        }
+
+        function updateHexDump() {
+            updateHexView();
+        }
+    </script>
+</body>
+</html>

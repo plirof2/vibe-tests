@@ -4,6 +4,9 @@
 
 var CSB = CSB || {};
 
+// Global tempBitmap variable (allocated by AllocateTempBitmap)
+var tempBitmap = null;
+
 // Read all graphics needed for current level
 function ReadGraphicsForLevel() {
   var pGraphicsList = new Int16Array(1126);
@@ -21,7 +24,11 @@ function ReadGraphicsForLevel() {
     openGraphicsFile();
   }
 
-  // Copy default graphics to list
+  // Copy default graphics to list (with safety check)
+  if (!CSB.d.DefaultGraphicList) {
+    console.error('ReadGraphicsForLevel: DefaultGraphicList is undefined, creating empty array');
+    CSB.d.DefaultGraphicList = new Int16Array(70);
+  }
   memcopy(CSB.d.DefaultGraphicList, pGraphicsList, 140);
   numGraphic += 70;
 
@@ -30,12 +37,25 @@ function ReadGraphicsForLevel() {
 
   AllocateTempBitmap(5112);
   CSB.d.UseByteCoordinates = 1;
-
+  
+  // Initialize Pointer2214 and Pointer2218 as subarrays of tempBitmap
+  CSB.d.Pointer2214 = tempBitmap.subarray(464, 464 + 400);
+  CSB.d.Pointer2218 = tempBitmap.subarray(928, 928 + 624);
+  
+  // Initialize Pointer2214 and Pointer2218 as subarrays of tempBitmap
+  CSB.d.Pointer2214 = tempBitmap.subarray(464, 464 + 400);
+  CSB.d.Pointer2218 = tempBitmap.subarray(928, 928 + 624);
+  
   var Pointer2234 = CSB.d.pWallBitmaps[4];
+  var rect0 = CSB.d.wallRectangles && CSB.d.wallRectangles[0];
+  if (!rect0 || !rect0.b) {
+    console.error('ReadGraphicsForLevel: wallRectangles[0] or wallRectangles[0].b is null/undefined');
+    return;
+  }
   MakeMirror(Pointer2234,
              tempBitmap,
-             CSB.d.wallRectangles[0].b.uByte4,
-             CSB.d.wallRectangles[0].b.uByte5);
+             rect0.b.uByte4,
+             rect0.b.uByte5);
 
   Flood(CSB.d.Pointer2214, 10, 0x198);
   TAG0088b2(tempBitmap,
@@ -44,10 +64,15 @@ function ReadGraphicsForLevel() {
              11, 0, 64, 64, -1);
 
   var Pointer2238 = CSB.d.pWallBitmaps[3];
+  var rect3 = CSB.d.wallRectangles && CSB.d.wallRectangles[3];
+  if (!rect3 || !rect3.b) {
+    console.error('ReadGraphicsForLevel: wallRectangles[3] or wallRectangles[3].b is null/undefined');
+    return;
+  }
   MakeMirror(Pointer2238,
              tempBitmap,
-             CSB.d.wallRectangles[3].b.uByte4,
-             CSB.d.wallRectangles[3].b.uByte5);
+             rect3.b.uByte4,
+             rect3.b.uByte5);
 
   Flood(CSB.d.Pointer2218, 10, 0x27f);
   TAG0088b2(tempBitmap,
@@ -56,22 +81,36 @@ function ReadGraphicsForLevel() {
              8, 0, 72, 72, -1);
 
   var Pointer2242 = CSB.d.pWallBitmaps[2];
+  var rect6 = CSB.d.wallRectangles && CSB.d.wallRectangles[6];
+  if (!rect6 || !rect6.b) {
+    console.error('ReadGraphicsForLevel: wallRectangles[6] or wallRectangles[6].b is null/undefined');
+    return;
+  }
   MakeMirror(Pointer2242,
              CSB.d.Pointer2222,
-             CSB.d.wallRectangles[6].b.uByte4,
-             CSB.d.wallRectangles[6].b.uByte5);
+             rect6.b.uByte4,
+             rect6.b.uByte5);
 
   var Pointer2246 = CSB.d.pWallBitmaps[1];
+  var rect10 = CSB.d.wallRectangles && CSB.d.wallRectangles[10];
+  if (!rect10 || !rect10.b) {
+    console.error('ReadGraphicsForLevel: wallRectangles[10] or wallRectangles[10].b is null/undefined');
+    return;
+  }
   MakeMirror(Pointer2246,
              CSB.d.Pointer2230,
-             CSB.d.wallRectangles[10].b.uByte4,
-             CSB.d.wallRectangles[10].b.uByte5);
+             rect10.b.uByte4,
+             rect10.b.uByte5);
 
   var Pointer2250 = CSB.d.pWallBitmaps[0];
+  if (!rect10 || !rect10.b) {
+    console.error('ReadGraphicsForLevel: wallRectangles[10] or wallRectangles[10].b is null/undefined (second access)');
+    return;
+  }
   MakeMirror(Pointer2250,
              CSB.d.Pointer2226,
-             CSB.d.wallRectangles[10].b.uByte4,
-             CSB.d.wallRectangles[10].b.uByte5);
+             rect10.b.uByte4,
+             rect10.b.uByte5);
 
   // Add wall graphics
   pGraphicsList[numGraphic++] = 40;
@@ -310,24 +349,175 @@ function ReadGraphicsForLevel() {
   CSB.d.Word7254 = 0;
 }
 
-// Stub functions (to be implemented)
-function InsertDisk(diskNum, track) { }
-function openGraphicsFile() { }
-function ReadFloorAndCeilingBitmaps(graphicSet) { }
-function ReadWallBitmaps(graphicSet) { }
-function AllocateTempBitmap(size) { }
-function MakeMirror(src, dst, width, height) { }
-function Flood(dest, color, numBytes) { }
-function TAG0088b2(src, dst, rectPos, srcX, srcY, srcWidth, dstWidth, param) { }
-function fillMemory(dest, count, value, size) { }
-function ModifyPalettes(colorNum, colorScheme) { }
-function DeleteGraphic(graphicNum) { }
-function SetDerivedGraphicSize(graphicNum, size) { }
-function closeGraphicsFile() { }
-function LoadNeededGraphics(list, count) { }
-function FreeTempMemory(size) { }
+// Insert disk (placeholder - no disks needed for in-memory data)
+function InsertDisk(diskNum, track) {
+}
+
+// Open graphics file (graphics.dat is loaded into memory)
+function openGraphicsFile() {
+}
+
+// Allocate temporary bitmap buffer
+function AllocateTempBitmap(size) {
+  console.log('AllocateTempBitmap: size=' + size);
+  
+  if (CSB.d && CSB.d.AllocateTempBitmap) {
+    tempBitmap = CSB.d.AllocateTempBitmap(size);
+    return;
+  }
+  
+  if (CSB.d && CSB.d.tempBitmap) {
+    tempBitmap = CSB.d.tempBitmap;
+  } else {
+    tempBitmap = new Uint8Array(size);
+  }
+}
+
+// Make mirror copy (copy from src to dst)
+function MakeMirror(src, dst, width, height) {
+  if (!src || !dst) {
+    return;
+  }
+  var size = Math.min(src.length, dst.length);
+  for (var i = 0; i < size; i++) {
+    dst[i] = src[i];
+  }
+}
+
+// Fill memory with byte value
+function Flood(dest, color, numBytes) {
+  if (!dest) {
+    return;
+  }
+  var size = Math.min(numBytes, dest.length);
+  for (var i = 0; i < size; i++) {
+    dest[i] = color;
+  }
+}
+
+// Fill memory array with value
+function fillMemory(dest, count, value, size) {
+  if (!dest) {
+    return;
+  }
+  var sizeToFill = Math.min(count, dest.length);
+  for (var i = 0; i < sizeToFill; i++) {
+    dest[i] = value;
+  }
+}
+
+// Modify palette entries (placeholder)
+function ModifyPalettes(colorNum, colorScheme) {
+}
+
+// Close graphics file (no-op for in-memory data)
+function closeGraphicsFile() {
+}
+
+// Load needed graphics list (placeholder)
+function LoadNeededGraphics(list, count) {
+}
+
+// Free temporary memory (no-op in JS)
+function FreeTempMemory(size) {
+}
+
+// Little-endian to host byte order conversion
+function LE16(val) {
+  return val & 0xffff;
+}
+
+// Memory copy
+function memcopy(src, dst, size) {
+  if (!src || !dst) {
+    return;
+  }
+  var copySize = Math.min(size, Math.min(src.length, dst.length));
+  for (var i = 0; i < copySize; i++) {
+    dst[i] = src[i];
+  }
+}
+function openGraphicsFile() { 
+  console.log('openGraphicsFile: Graphics file already loaded in memory');
+}
+function AllocateTempBitmap(size) { 
+  console.log('AllocateTempBitmap: size=' + size);
+  
+  // First try CSB.d.tempBitmap if available
+  if (CSB.d && CSB.d.AllocateTempBitmap) {
+    tempBitmap = CSB.d.AllocateTempBitmap(size);
+    return;
+  }
+  
+  // Fallback to pViewportBMP or allocate new buffer
+  if (CSB.d && CSB.d.pViewportBMP && size <= 32000) {
+    tempBitmap = CSB.d.pViewportBMP;
+    console.log('AllocateTempBitmap: using pViewportBMP as tempBitmap');
+  } else {
+    tempBitmap = new Uint8Array(size);
+    console.log('AllocateTempBitmap: allocated new buffer of size ' + size);
+  }
+}
+function MakeMirror(src, dst, width, height) { 
+  if (!src || !dst) {
+    console.log('MakeMirror: NULL src or dst');
+    return;
+  }
+  console.log('MakeMirror: width=' + width + ', height=' + height);
+  // Simple copy for now (would create horizontal mirror in full version)
+  var size = Math.min(src.length, dst.length);
+  for (var i = 0; i < size; i++) {
+    dst[i] = src[i];
+  }
+}
+function Flood(dest, color, numBytes) { 
+  if (!dest) {
+    console.log('Flood: NULL dest');
+    return;
+  }
+  console.log('Flood: color=' + color + ', numBytes=' + numBytes);
+  var size = Math.min(numBytes, dest.length);
+  for (var i = 0; i < size; i++) {
+    dest[i] = color;
+  }
+}
+function fillMemory(dest, count, value, size) { 
+  if (!dest) {
+    console.log('fillMemory: NULL dest');
+    return;
+  }
+  var sizeToFill = Math.min(count, dest.length);
+  for (var i = 0; i < sizeToFill; i++) {
+    dest[i] = value;
+  }
+}
+function ModifyPalettes(colorNum, colorScheme) { 
+  console.log('ModifyPalettes: colorNum=' + colorNum + ', colorScheme=' + colorScheme);
+  if (!CSB.d) return;
+  // Would modify palette entries here
+}
+function closeGraphicsFile() { 
+  console.log('closeGraphicsFile: Graphics file already in memory');
+}
+function LoadNeededGraphics(list, count) { 
+  console.log('LoadNeededGraphics: count=' + count);
+  // Would load required graphics list here
+}
+function FreeTempMemory(size) { 
+  console.log('FreeTempMemory: size=' + size);
+  // Temp memory auto-freed in JS
+}
 function LE16(val) { return val & 0xffff; }
-function memcopy(src, dst, size) { dst.set(src.subarray(0, size)); }
+function memcopy(src, dst, size) { 
+  if (!src || !dst) {
+    console.log('memcopy: NULL src or dst');
+    return;
+  }
+  var copySize = Math.min(size, Math.min(src.length, dst.length));
+  for (var i = 0; i < copySize; i++) {
+    dst[i] = src[i];
+  }
+}
 
 // Export to CSB namespace
 CSB.ReadGraphicsForLevel = ReadGraphicsForLevel;

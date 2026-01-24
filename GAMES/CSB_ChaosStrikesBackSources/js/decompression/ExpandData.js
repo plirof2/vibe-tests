@@ -1,67 +1,156 @@
 // ExpandData.js - Custom 20-byte Lookup Table Decompression
-// Converted from CSBCode.cpp:9935-10000
+// Converted from CSBCode.cpp:9917-10000
 // Custom decompression algorithm using 20-byte header
 // ES5 Conversion Complete
 
 var CSB = CSB || {};
 
+// Internal subroutine for ExpandData - TAG0206f8
+// Bits added to D1 and swapped to D1W
+// D0 keeps track of number of bits remaining in D1W
+function getBitsInternal(numbits, D0, D1, srcArray, srcOffset) {
+  var result = 0;
+  
+  // Get bits from MSB to LSB
+  while (numbits > 0) {
+    if (D0.bitIndex === 0) {
+      // Need to fetch new 16-bit word from source
+      if (srcOffset + 1 >= srcArray.length) {
+        D0.validBits = 0;
+        return result;
+      }
+      
+      // Read 16-bit word and swap bytes (LE16)
+      var lowByte = srcArray[srcOffset];
+      var highByte = srcArray[srcOffset + 1];
+      D1.bits = lowByte | (highByte << 8);
+      srcOffset += 2;
+      D0.bitIndex = 16;
+    }
+    
+    // Extract MSB and shift
+    var bit = (D1.bits & 0x8000) ? 1 : 0;
+    result = (result << 1) | bit;
+    
+    // Shift accumulator left
+    D1.bits = (D1.bits << 1) & 0xFFFF;
+    D0.bitIndex--;
+    numbits--;
+  }
+  
+  return result;
+}
+
+// ExpandData - Custom 20-byte lookup table decompression
+// Header structure:
+// - Table 1: 4 bytes (at offset 0) - decodes pattern 0xx
+// - Table 2: 16 bytes (at offset 4) - decodes pattern 10yyyy
+// Remaining data:
+// - 0xx -> index into Table 1 (3 bits after leading 0)
+// - 10yyyy -> index into Table 2 (4 bits)
+// - 11zzzzzzzz -> literal byte (complex case, usually followed by zeros)
+//
+// Algorithm processes 16-bit words and decodes bits MSB to LSB:
+// - For each bit, checks MSB of current 16-bit word
+// - If MSB is 0: pattern 0xx - read 3 bits, use table1
+// - If MSB is 1: pattern 10yyyy or 11zzzzzzzz
+//   - Read 2 more bits
+//   - If value is 00: pattern 11000000... (special case)
+//   - If value is non-zero: pattern 10yyyy - read 4 more bits, use table2
+//   - If value is non-zero: pattern 11zzzzzzzz - literal byte
+//
+// Based on CSBCode.cpp:9935-10000
 function ExpandData(src, dst, dstSize) {
-  var srcOffset = 0;
-  var dstOffset = 0;
-  var remainingSize = dstSize;
+  console.log('ExpandData: dstSize=' + dstSize);
   
-  var D1W = 0;
-  var D1H1 = 0;
+  var srcArray = new Uint8Array(src);
+  var dstArray = new Uint8Array(dst);
   
-  while (remainingSize > 0 && srcOffset < src.length - 20) {
-    // Read next 16-bit input word
-    D1W = CSB.LE16(CSB.wordGear(new Uint16Array(src.buffer, srcOffset + 20, 1)[0]));
-    srcOffset += 2;
-    
-    var D0L = 16; // Number of bits in D1W
-    
-    // Is next bit a '1'?
-    if ((D1W & 0x8000) === 0) {
-      // Pattern 0xx - 2 bits for index into small table (4 bytes)
-      D1W = CSB.sw(D1W - 2);
+  // Initialize registers
+  var A0 = 0;  // Source start (for table1 reference)
+  var A2 = 0;  // Destination pointer
+  var A3 = 0;  // Source pointer (after 20-byte header)
+  var D0 = {bitIndex: 0};  // Bit tracking for D1
+  var D1 = {bits: 0};  // Current 16-bit accumulator
+  var D7 = dstSize;  // Bytes remaining to decode
+  
+  // Save source start
+  A0 = 0;
+  
+  // Skip 20-byte header
+  A3 = 20;
+  
+  // Read lookup tables
+  var table1 = srcArray.subarray(0, 4);   // 4 bytes at offset 0
+  var table2 = srcArray.subarray(4, 20);  // 16 bytes at offset 4
+  
+  // Main decode loop
+  while (D7 > 0 && A3 + 1 < srcArray.length) {
+    // tag020714: Start new 16-bit input word
+    if (D0.bitIndex === 0) {
+      // Read 16-bit word from source and swap bytes (LE16)
+      if (A3 + 1 >= srcArray.length) break;
       
-      // Get byte from small table (at src + 0)
-      D0L = 16;
-      var tableIndex = D1W & 0x03;
-      var byteFromTable = src[D1W + 4];
-      dst[dstOffset++] = byteFromTable;
-      remainingSize--;
+      var lowByte = srcArray[A3];
+      var highByte = srcArray[A3 + 1];
+      D1.bits = lowByte | (highByte << 8);
+      A3 += 2;
+      D0.bitIndex = 16;
+    }
+    
+    // tag020718: Is MSB a '1'?
+    if ((D1.bits & 0x8000) === 0) {
+      // MSB is 0 - pattern 0xxx
+      // Need 3 more bits for table1 index
+      var table1Idx = getBitsInternal(3, D0, D1, srcArray, A3);
+      D1.bits = (D1.bits << 3) & 0xFFFF;
+      
+      // Write byte from table1
+      dstArray[A2++] = table1[table1Idx & 0x03];
+      D7--;
     } else {
-      // Pattern 10yyyy - 4 bits for index into large table (16 bytes)
-      D1W = CSB.sw(D1W - 2);
+      // MSB is 1 - pattern 10yyyy or 11zzzzzzzz
+      // Get 2 more bits
+      var twoBits = getBitsInternal(2, D0, D1, srcArray, A3);
+      D1.bits = (D1.bits << 2) & 0xFFFF;
       
-      if (D1W !== 0) {
-        // Pattern 10yyyy - get 4 bits
-        tableIndex = (D1W >> 12) & 0x0f;
-        byteFromTable = src[D1W + 4 + tableIndex];
-        dst[dstOffset++] = byteFromTable;
-        remainingSize--;
+      // Subtract 2 to check value
+      var checkValue = twoBits;
+      
+      if (checkValue !== 0) {
+        // Pattern 10yyyy - get 4 more bits
+        var table2Idx = getBitsInternal(4, D0, D1, srcArray, A3);
+        D1.bits = (D1.bits << 4) & 0xFFFF;
+        
+        // Write byte from table2
+        dstArray[A2++] = table2[table2Idx & 0x0F];
+        D7--;
+      } else {
+        // Pattern 11zzzzzzzz - check if literal
+        D1.bits = (D1.bits << 14) & 0xFFFF;
+        
+        if (D1.bits !== 0) {
+          // Not all zeros - literal byte pattern 11zzzzzzzz
+          // The lower 8 bits contain the literal
+          var literal = (D1.bits >> 8) & 0xFF;
+          dstArray[A2++] = literal;
+          D7--;
+        } else {
+          // Pattern 11000000... - special case
+          // Get 3 more bits for table1 index
+          var table1IdxSpecial = getBitsInternal(3, D0, D1, srcArray, A3);
+          D1.bits = (D1.bits << 3) & 0xFFFF;
+          
+          // Write byte from table1
+          dstArray[A2++] = table1[table1IdxSpecial & 0x03];
+          D7--;
+        }
       }
     }
   }
   
-  // Handle remaining literal bytes (pattern 11zzzzzzzz)
-  while (remainingSize > 0 && srcOffset < src.length - 20) {
-    D1W = CSB.LE16(CSB.wordGear(new Uint16Array(src.buffer, srcOffset + 20, 1)[0]));
-    srcOffset += 2;
-    
-    if ((D1W & 0x8000) !== 0) {
-      // Pattern 11zzzzzzzz - literal byte
-      // But wait, original code checks differently...
-      // If bit 15 is 1, but bits 14-8 are not all 0
-      // This means it's literal data
-      var byteValue = D1W & 0x00ff;
-      dst[dstOffset++] = byteValue;
-      remainingSize--;
-    }
-  }
-  
-  return dstOffset;
+  console.log('ExpandData: decoded ' + (dstSize - D7) + ' bytes');
+  return dstSize - D7;
 }
 
 // Export to CSB namespace

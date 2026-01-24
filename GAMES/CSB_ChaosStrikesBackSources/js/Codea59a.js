@@ -155,6 +155,7 @@ function SummarizeStoneRoom(rslt, facing, FalseStoneWall) {
 
 // Main room information summarization function
 function SummarizeRoomInfo(rslt, facing) {
+  console.log('SummarizeRoomInfo ENTRY: x=' + rslt.x + ', y=' + rslt.y + ', facing=' + facing);
   rslt.text[0] = RNeof;
   rslt.text[1] = RNeof;
   rslt.text[2] = RNeof;
@@ -163,13 +164,48 @@ function SummarizeRoomInfo(rslt, facing) {
   rslt.decorations[2] = 0;
   rslt.rn2 = RNeof;
   rslt.championPortraitOrdinal = 0;
-
+  
   var cfD4 = GetCellFlags(rslt.x, rslt.y);
   var rtD0 = cfD4 >> 5;
   rslt.roomType = rtD0;
-
+  
   var LOCAL_12 = FindFirstObject(rslt.x, rslt.y);
   var firstObject = LOCAL_12;
+  
+  console.log('SummarizeRoomInfo: cfD4=0x' + cfD4.toString(16) + ', rtD0=' + rtD0 + ', roomType=' + rtD0);
+  
+  // Check if skinCache is available
+  var skinCacheAvailable = (typeof CSB !== 'undefined' && CSB.d && CSB.d.skinCache);
+  console.log('SummarizeRoomInfo: skinCache available=' + skinCacheAvailable);
+  console.log('SummarizeRoomInfo: skinCache type=' + (skinCacheAvailable ? typeof CSB.d.skinCache : 'N/A'));
+  
+  // CRITICAL: Set skinNumber
+  if (skinCacheAvailable && typeof CSB.d.skinCache.GetSkin === 'function') {
+    var skin = CSB.d.skinCache.GetSkin(CSB.d.LoadedLevel, rslt.x, rslt.y);
+    console.log('SummarizeRoomInfo: GetSkin returned=' + skin);
+    rslt.skinNumber = skin;
+    console.log('SummarizeRoomInfo: Set skinNumber to ' + skin + ' (was ' + (rslt.skinNumber) + ')');
+  } else {
+    console.log('SummarizeRoomInfo: No skinCache, setting skinNumber=1');
+    rslt.skinNumber = 1;
+  }
+  
+  console.log('SummarizeRoomInfo: Final skinNumber=' + rslt.skinNumber);
+  
+  var LOCAL_12 = FindFirstObject(rslt.x, rslt.y);
+  var firstObject = LOCAL_12;
+  
+  // CRITICAL: Set skinNumber to indicate valid cell
+  // Without this, DrawViewport thinks skinNumber===0 and won't draw
+  if (typeof CSB !== 'undefined' && typeof CSB.d !== 'undefined' && CSB.d.skinCache) {
+    var skin = CSB.d.skinCache.GetSkin(CSB.d.LoadedLevel, rslt.x, rslt.y);
+    if (skin !== 0) {
+      rslt.skinNumber = skin;
+    }
+  } else {
+    // Fallback: if skinCache not available, set to 1 (assume valid)
+    rslt.skinNumber = 1;
+  }
 
   switch (rtD0) {
     case 0: // roomSTONE
@@ -299,10 +335,82 @@ function SummarizeRoomInfo(rslt, facing) {
   rslt.graphicRoomType = graphicRoomTypes[rslt.roomType];
 }
 
-// Stub functions (to be implemented)
-function GetCellFlags(x, y) { return 0; }
+// GetCellFlags - Use the implementation from DungeonDatParser/CSB namespace
+var GetCellFlags = CSB.GetCellFlags;
 function FindFirstObject(x, y) { return RNeof; }
-function TAG00a4a2(rslt, right, rear, left, facing, x, y, param) { }
+
+// Hash function for deterministic random wall decorations
+function Hash(P1, P2, P3) {
+  if (!CSB.d || !CSB.d.dungeonDatIndex) return 0;
+
+  var D0;
+  D0 = (P1 & 0xffff) * 31417;
+  D0 = (D0 >> 1) & 0x7fff;
+  var D1 = (P2 & 0xffff) * 11;
+  D0 = (D0 + D1) & 0xffff;
+  var sentinel = CSB.d.dungeonDatIndex.Sentinel ? CSB.d.dungeonDatIndex.Sentinel() : 13;
+  D0 = D0 + sentinel;
+  D0 = (D0 >> 2) & 0x3fff;
+  D0 = D0 % (P3 & 0xffff);
+
+  return D0;
+}
+
+// RandomWallDecoration - Determine wall decoration for given location
+function RandomWallDecoration(P1, P2, mapX, P4, probability) {
+  if (P1 !== 0) {
+    var LOCAL_2 = Hash(
+      2000 + (mapX << 5) + P4,
+      3000 + ((CSB.d ? CSB.d.LoadedLevel : 0) << 6) + (CSB.d ? CSB.d.width : 0) + (CSB.d ? CSB.d.height : 0),
+      probability
+    );
+
+    if (LOCAL_2 < P2) {
+      return LOCAL_2 + 1;
+    }
+  }
+
+  return 0;
+}
+
+// TAG00a4a2 - Set wall decorations for room summary
+function TAG00a4a2(rslt, right, rear, left, facing, x, y, param) {
+  if (!CSB.d || !CSB.d.pCurLevelDesc) return;
+
+  var numDecoration = CSB.d.pCurLevelDesc.NumRandomWallDecoration ? CSB.d.pCurLevelDesc.NumRandomWallDecoration() : 0;
+
+  rslt.decorations[0] = RandomWallDecoration(
+    right,
+    numDecoration,
+    x,
+    (y + 1) * (((facing + 1) & 3) + 1),
+    30
+  );
+
+  rslt.decorations[1] = RandomWallDecoration(
+    rear,
+    numDecoration,
+    x,
+    (y + 1) * (((facing + 2) & 3) + 1),
+    30
+  );
+
+  rslt.decorations[2] = RandomWallDecoration(
+    left,
+    numDecoration,
+    x,
+    (y + 1) * (((facing + 3) & 3) + 1),
+    30
+  );
+
+  if (param !== 0 || x < 0 || (CSB.d && x >= CSB.d.width) || y < 0 || (CSB.d && y >= CSB.d.height)) {
+    for (var i = 2; i <= 4; i++) {
+      if (IsAlcove(rslt.decorations[i - 2] - 1)) {
+        rslt.decorations[i - 2] = 0;
+      }
+    }
+  }
+}
 function NotImplemented(addr) { }
 function GetCommonAddress(rn) { 
   return {
@@ -333,11 +441,73 @@ function GetRecordAddressDB3(rn) {
   };
 }
 function FindFirstDoor(x, y) { return { idx: function() { return 0; } }; }
-function RandomWallDecoration(flag, num, x, y, val) { return 0; }
-function SearchFootprints(x, y) { return 0; }
-function GetExtendedCellFlag(level, x, y, flag) { return false; }
-function IsPlayFileOpen() { return false; }
-function UI_MessageBox(msg, title, type) { }
+function RandomWallDecoration(flag, num, x, y, val) {
+  if (!CSB.d) return 0;
+  
+  // Generate pseudo-random wall decoration based on position
+  var seed = (x << 8) ^ y ^ (flag << 4) ^ num ^ val;
+  var random = (seed * 1103515245 + 12345) & 0x7fffffff;
+  
+  // Return decoration type based on flag and random value
+  if (flag) {
+    return (random % num) + val;
+  } else {
+    return random % 4; // 0-3 decoration types
+  }
+}
+function SearchFootprints(x, y) {
+  if (!CSB.d || !CSB.d.Footprints) return 0;
+  
+  // Search for footprints at given coordinates
+  for (var i = 0; i < CSB.d.Footprints.length; i++) {
+    if (CSB.d.Footprints[i] && 
+        CSB.d.Footprints[i].x === x && 
+        CSB.d.Footprints[i].y === y) {
+      return i + 1; // Return 1-based index if found
+    }
+  }
+  
+  return 0; // Not found
+}
+function GetExtendedCellFlag(level, x, y, flag) {
+  if (!CSB.d || !CSB.d.LevelData) return false;
+  
+  // Get cell data for the specified level
+  var levelData = CSB.d.LevelData[level];
+  if (!levelData) return false;
+  
+  var cellIdx = y * 32 + x; // Assuming 32x32 grid
+  if (cellIdx >= levelData.length) return false;
+  
+  var cell = levelData[cellIdx];
+  if (!cell || !cell.extendedFlags) return false;
+  
+  // Check if the specified flag is set
+  return (cell.extendedFlags & (1 << flag)) !== 0;
+}
+function IsPlayFileOpen() {
+  if (CSB.d && CSB.d.PlayFileOpen !== undefined) {
+    return CSB.d.PlayFileOpen;
+  }
+  return false;
+}
+function UI_MessageBox(msg, title, type) {
+  if (!msg) return;
+  
+  // In web environment, use browser's alert/confirm for message boxes
+  if (type === 1) {
+    // Confirmation dialog
+    if (confirm(title + "\n\n" + msg)) {
+      return true;
+    }
+  } else {
+    // Information dialog
+    alert(title + "\n\n" + msg);
+  }
+  
+  // Could also use custom modal dialogs here for better UX
+  console.log('UI_MessageBox: ' + title + ' - ' + msg);
+}
 
 // Export to CSB namespace
 CSB.graphicRoomTypes = graphicRoomTypes;

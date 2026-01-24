@@ -410,3 +410,217 @@ CSB.RecordfileOpen = function(open) {
 CSB.RecordfilePreOpen = function() {
   CSB.RecordFile.PreOpen();
 };
+
+// ========================================
+// OpenTraceFile - Open trace file for debugging
+// C++ Reference: Recording.cpp:835
+// ========================================
+
+function OpenTraceFile() {
+  if (typeof CSB.TraceFile !== 'undefined' && CSB.TraceFile >= 0) {
+    return true;
+  }
+  
+  var folder = "logs/";
+  for (var i = 0; i < 10000; i++) {
+    var filename = folder + "Trace" + padStart(i.toString(), 5, '0') + ".log";
+    CSB.TraceFile = OPEN(filename, "w");
+    if (CSB.TraceFile >= 0) {
+      console.log('Opened trace file: ' + filename);
+      return true;
+    }
+  }
+  
+  return false;
+}
+
+// ========================================
+// CloseTraceFile - Close trace file
+// C++ Reference: Recording.cpp:14
+// ========================================
+
+function CloseTraceFile() {
+  if (typeof CSB.TraceFile !== 'undefined' && CSB.TraceFile >= 0) {
+    CLOSE(CSB.TraceFile);
+    CSB.TraceFile = -1;
+    console.log('Closed trace file');
+  }
+}
+
+// ========================================
+// SmartDiscardTrace - Smart discard trace with detection
+// C++ Reference: Recording.cpp:366
+// ========================================
+
+function SmartDiscardTrace(f) {
+  var header = "";
+  
+  if (typeof READ === 'function') {
+    var buf = new Uint8Array(1);
+    READ(f, 1, buf);
+    if (buf[0] === 0x23) {
+      header += "#";
+      
+      READ(f, 1, buf);
+      while (buf[0] === 0x20) {
+        header += " ";
+        READ(f, 1, buf);
+      }
+      
+      while (buf[0] >= 0x41 && buf[0] <= 0x5a) {
+        header += String.fromCharCode(buf[0]);
+        READ(f, 1, buf);
+      }
+      
+      READ(f, 1, buf);
+      while (buf[0] === 0x20) {
+        header += " ";
+        READ(f, 1, buf);
+      }
+      
+      while (buf[0] >= 0x30 && buf[0] <= 0x39) {
+        header += String.fromCharCode(buf[0]);
+        READ(f, 1, buf);
+      }
+    }
+  }
+  
+  return header;
+}
+
+// ========================================
+// DSAInstrumentation_Dump - Dump DSA instrumentation data
+// C++ Reference: Recording.cpp:15
+// ========================================
+
+function DSAInstrumentation_Dump() {
+  if (typeof CSB.TraceFile === 'undefined' || CSB.TraceFile < 0) {
+    return;
+  }
+  
+  if (typeof CSB.dsaInstrumentationData === 'undefined') {
+    CSB.dsaInstrumentationData = [];
+  }
+  
+  var fp = GETFILE(CSB.TraceFile);
+  if (fp) {
+    fprintf(fp, "# DSA Instrumentation Dump\n");
+    
+    for (var i = 0; i < CSB.dsaInstrumentationData.length; i++) {
+      var item = CSB.dsaInstrumentationData[i];
+      fprintf(fp, "%04x %08x\n", item.index, item.data);
+    }
+    
+    fflush(fp);
+  }
+}
+
+// ========================================
+// ReadAnnotationFile - Read annotation file for playback
+// C++ Reference: Recording.cpp:505
+// ========================================
+
+function ReadAnnotationFile() {
+  if (typeof PlayfileName === 'undefined' || !PlayfileName) {
+    return;
+  }
+  
+  var annotationFile = PlayfileName.replace(/\.log$/i, '') + ".ann";
+  
+  var handle = OPEN(annotationFile, "r");
+  if (handle < 0) {
+    console.log('Annotation file not found: ' + annotationFile);
+    return;
+  }
+  
+  CSB.annotations = [];
+  
+  var lineBuffer = "";
+  var ch = "";
+  
+  while (true) {
+    var buf = new Uint8Array(1);
+    var bytesRead = READ(handle, 1, buf);
+    
+    if (bytesRead === 0 || buf[0] === 0) {
+      break;
+    }
+    
+    ch = String.fromCharCode(buf[0]);
+    
+    if (ch === '\n' || ch === '\r') {
+      if (lineBuffer.length > 0) {
+        CSB.annotations.push(lineBuffer);
+      }
+      lineBuffer = "";
+    } else {
+      lineBuffer += ch;
+    }
+  }
+  
+  if (lineBuffer.length > 0) {
+    CSB.annotations.push(lineBuffer);
+  }
+  
+  CLOSE(handle);
+  console.log('Read ' + CSB.annotations.length + ' annotations from ' + annotationFile);
+}
+
+// ========================================
+// DisplayAnnotation - Display annotation to user
+// C++ Reference: Recording.cpp:607
+// ========================================
+
+function DisplayAnnotation(text) {
+  if (!text || text.length === 0) return;
+  
+  if (typeof CSB.QuePrintLines === 'function') {
+    var color = 14;
+    var lines = text.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      CSB.QuePrintLines(color, lines[i] + '\n', false);
+    }
+  } else {
+    console.log('Annotation: ' + text);
+  }
+}
+
+// ========================================
+// UnlinkFile - Delete file from filesystem
+// C++ Reference: Recording.cpp:17
+// ========================================
+
+function UnlinkFile(name) {
+  if (typeof name !== 'string' || !name) return;
+  
+  if (typeof DELETE === 'function') {
+    DELETE(name);
+    console.log('Deleted file: ' + name);
+  } else {
+    console.log('UnlinkFile: DELETE not available for ' + name);
+  }
+}
+
+// Export trace functions
+CSB.OpenTraceFile = OpenTraceFile;
+CSB.CloseTraceFile = CloseTraceFile;
+CSB.SmartDiscardTrace = SmartDiscardTrace;
+CSB.DSAInstrumentation_Dump = DSAInstrumentation_Dump;
+CSB.ReadAnnotationFile = ReadAnnotationFile;
+CSB.DisplayAnnotation = DisplayAnnotation;
+CSB.UnlinkFile = UnlinkFile;
+
+// Helper function for padding
+function padStart(str, targetLength, padString) {
+  str = String(str);
+  targetLength = targetLength >> 0;
+  padString = String(padString);
+  if (str.length >= targetLength) {
+    return str;
+  }
+  targetLength = targetLength - str.length;
+  if (targetLength > padString.length) {
+    padString += padString.repeat(targetLength / padString.length);
+  }
+  return padString.slice(0, targetLength) + str;
+}

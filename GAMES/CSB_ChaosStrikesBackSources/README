@@ -12,3 +12,19 @@ the binary version, containing dungeon.dat and graphics.dat for the original
 dungeon master).
 https://www.dungeon-master.com/forum/viewforum.php?f=46&sid=8a3fff47bdddd3b2888d5b4919bd22d5
 
+
+DAT files:
+CSBWin organizes files in module folders (e.g., Modules/DM, Modules/CSB). Here's the breakdown
+
+GameRequired .DAT FilesPurpose
+Dungeon Master (DM)- dungeon.dat
+- graphics.dat- dungeon.dat: Dungeon layout, monsters, items, puzzles.
+- graphics.dat: All graphics, sounds, fonts, text.
+Chaos Strikes Back (CSB)- dungeon.dat
+- graphics.dat
+- mini.dat
+- hcsb.dat
+- hcsb.hct (encrypted hcsb.dat)- dungeon.dat: Main 16+ levels.
+- graphics.dat: Core graphics/sounds (Atari ST CSB-compatible).
+- mini.dat: Town/party selection screen (first "mini-dungeon").
+- hcsb.dat/hcsb.hct: Hint Oracle (in-game tips).

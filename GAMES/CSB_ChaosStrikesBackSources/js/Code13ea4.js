@@ -5,22 +5,162 @@
 var CSB = CSB || {};
 
 // Stub functions for dependencies
-function STHideCursor(handle) {}
-function STShowCursor(handle) {}
-function MarkViewportUpdated(value) {}
-function SetCursorShape(shape) {}
-function BLT2Viewport(src, rect, x, y) {}
-function TextToViewport(x, y, color, text, unknown) {}
-function wvbl(_) {}
-function IsPlayFileOpen() { return false; }
-function PlayFile_Play(mq) { return 0; }
-function RecordFile_Record(mq) {}
-function WAITFORMESSAGE(_) {}
-function mouseQueueIsEmpty() { return true; }
-function FillRectangle(base, rect, color, width) {}
-function TextOut_OneLine(base, width, x, y, color, text, unknown1, unknown2) {}
-function UI_CONSTAT() { return 0; }
-function UI_DIRECT_CONIN() { return 0; }
+function STHideCursor(handle) {
+  if (!CSB.d) return;
+  CSB.d.CursorVisible[handle] = false;
+  if (typeof CSB.STUpdateCursor === 'function') {
+    CSB.STUpdateCursor();
+  }
+}
+
+function STShowCursor(handle) {
+  if (!CSB.d) return;
+  CSB.d.CursorVisible[handle] = true;
+  if (typeof CSB.STUpdateCursor === 'function') {
+    CSB.STUpdateCursor();
+  }
+}
+
+function MarkViewportUpdated(value) {
+  if (!CSB.d) return;
+  if (value === 2) {
+    CSB.d.Word11740 = CSB.d.DynamicPaletteSwitching;
+  } else {
+    CSB.d.Word11740 = value;
+  }
+  CSB.d.ViewportUpdated = 1;
+  if (typeof RenderViewportToScreen === 'function') {
+    RenderViewportToScreen();
+  }
+  if (typeof vblInterrupt === 'function') {
+    vblInterrupt();
+  }
+}
+
+function SetCursorShape(shape) {
+  if (!CSB.d) return;
+  if (typeof STHideCursor === 'function') {
+    STHideCursor();
+  }
+  CSB.d.Word23146 = 0;
+  var d0 = (shape === 1) ? 1 : 0;
+  CSB.d.CursorShape = d0;
+  CSB.d.NewCursorShape = 1;
+  if (typeof STShowCursor === 'function') {
+    STShowCursor();
+  }
+}
+
+function BLT2Viewport(src, rect, x, y) {
+  if (!CSB.d) return;
+  CSB.d.UseByteCoordinates = 0;
+  if (typeof CSB.TAG0088b2 === 'function') {
+    CSB.TAG0088b2(src, CSB.d.pViewportBMP, rect, 0, 0, x, 112, -1);
+  }
+}
+
+function TextToViewport(x, y, color, text, unknown) {
+  if (!CSB.d || !CSB.d.LogicalScreenBase) return;
+  var textStr = text;
+  if (typeof text !== 'string') {
+    textStr = String.fromCharCode(text);
+  }
+  if (typeof CSB.TextOut_OneLine === 'function') {
+    CSB.TextOut_OneLine(CSB.d.LogicalScreenBase, 160, x, y, color, 12, textStr, 999, unknown);
+  }
+}
+
+function wvbl(_) {
+  if (typeof vblInterrupt === 'function') {
+    vblInterrupt();
+  }
+}
+
+function IsPlayFileOpen() {
+  if (CSB.d && CSB.d.PlayFileOpen !== undefined) {
+    return CSB.d.PlayFileOpen;
+  }
+  return false;
+}
+
+function PlayFile_Play(mq) {
+  if (CSB.d && typeof CSB.PlayFile_Play === 'function') {
+    return CSB.PlayFile_Play(mq);
+  }
+  return 0;
+}
+
+function RecordFile_Record(mq) {
+  if (CSB.d && typeof CSB.RecordFile_Record === 'function') {
+    CSB.RecordFile_Record(mq);
+  }
+}
+
+function WAITFORMESSAGE(_) {
+  if (typeof waitForMessage === 'function') {
+    waitForMessage();
+  }
+}
+
+function mouseQueueIsEmpty() {
+  if (CSB.d && CSB.d.MouseQStart !== undefined && CSB.d.MouseQEnd !== undefined) {
+    return CSB.d.MouseQStart === CSB.d.MouseQEnd;
+  }
+  return true;
+}
+
+function FillRectangle(base, rect, color, width) {
+  if (!base || !rect) return;
+  
+  var x1, x2, y1, y2;
+  if (CSB.d && CSB.d.UseByteCoordinates !== 0) {
+    x1 = rect.b ? rect.b.x1 : rect.x1;
+    x2 = rect.b ? rect.b.x2 : rect.x2;
+    y1 = rect.b ? rect.b.y1 : rect.y1;
+    y2 = rect.b ? rect.b.y2 : rect.y2;
+  } else {
+    x1 = rect.w ? rect.w.x1 : rect.x1;
+    x2 = rect.w ? rect.w.x2 : rect.x2;
+    y1 = rect.w ? rect.w.y1 : rect.y1;
+    y2 = rect.w ? rect.w.y2 : rect.y2;
+  }
+  
+  var height = y2 - y1;
+  var destWidth = width || (x2 - x1);
+  
+  // Simple fill implementation
+  for (var y = y1; y < y2; y++) {
+    for (var x = x1; x < x2; x++) {
+      var offset = y * destWidth + x;
+      if (base instanceof Uint8Array) {
+        base[offset] = color;
+      } else if (base && typeof base[offset] !== 'undefined') {
+        base[offset] = color;
+      }
+    }
+  }
+}
+
+function TextOut_OneLine(base, width, x, y, color, text, unknown1, unknown2) {
+  if (typeof CSB.TextOut_OneLine === 'function') {
+    return CSB.TextOut_OneLine(base, width, x, y, color, text, unknown1, unknown2);
+  }
+  return 0;
+}
+
+function UI_CONSTAT() {
+  if (CSB.d && CSB.d.UI_CONSTAT !== undefined) {
+    return CSB.d.UI_CONSTAT;
+  }
+  return 0;
+}
+
+function UI_DIRECT_CONIN() {
+  if (CSB.d && CSB.d.UI_DIRECT_CONIN !== undefined) {
+    return CSB.d.UI_DIRECT_CONIN;
+  }
+  return 0;
+}
 
 // Global variables
 var keyboardMode = 0;

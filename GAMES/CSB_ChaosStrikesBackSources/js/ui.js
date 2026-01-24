@@ -348,6 +348,9 @@ Menu.prototype.getSelectedItem = function() {
 var keyDownHandlers = [];
 var keyUpHandlers = [];
 var mouseDownHandlers = [];
+var keyDownHandlers = [];
+var keyUpHandlers = [];
+var mouseDownHandlers = [];
 var mouseUpHandlers = [];
 var mouseMoveHandlers = [];
 
@@ -499,3 +502,1020 @@ CSB.ShowDialog = ShowDialog;
 CSB.ShowAlert = ShowAlert;
 CSB.ShowConfirm = ShowConfirm;
 CSB.ShowPrompt = ShowPrompt;
+
+// ========================================
+// Game-Specific UI Screens - MISSING
+// ========================================
+
+function MainMenu() {
+  // Main game menu (New/Load/Quit)
+  console.log('MainMenu: Showing main menu');
+  
+  // Clear screen and show main menu options
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(100, 50, UI_COLOR_WHITE, 0, "CHAOS STRIKES BACK", false);
+    CSB.TextOutToScreen(120, 80, UI_COLOR_WHITE, 0, "Main Menu", false);
+    CSB.TextOutToScreen(100, 120, UI_COLOR_WHITE, 0, "1. New Game", false);
+    CSB.TextOutToScreen(100, 140, UI_COLOR_WHITE, 0, "2. Load Game", false);
+    CSB.TextOutToScreen(100, 160, UI_COLOR_WHITE, 0, "3. Options", false);
+    CSB.TextOutToScreen(100, 180, UI_COLOR_WHITE, 0, "4. Quit", false);
+  }
+  
+  // Wait for user input
+  var choice = ShowPrompt("Main Menu", "Enter your choice (1-4):", "");
+  
+  switch (choice) {
+    case '1':
+      NewGameMenu();
+      break;
+    case '2':
+      LoadGameMenu();
+      break;
+    case '3':
+      OptionsMenu();
+      break;
+    case '4':
+      return false; // Quit game
+    default:
+      ShowAlert("Invalid Choice", "Please enter 1, 2, 3, or 4");
+      return MainMenu(); // Recursively show menu again
+  }
+  
+  return true;
+}
+
+function NewGameMenu() {
+  // New game selection
+  console.log('NewGameMenu: Showing new game menu');
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(80, 50, UI_COLOR_WHITE, 0, "NEW GAME", false);
+    CSB.TextOutToScreen(50, 100, UI_COLOR_WHITE, 0, "Choose your party setup:", false);
+    CSB.TextOutToScreen(50, 130, UI_COLOR_WHITE, 0, "1. Create New Characters", false);
+    CSB.TextOutToScreen(50, 150, UI_COLOR_WHITE, 0, "2. Use Preset Party", false);
+    CSB.TextOutToScreen(50, 170, UI_COLOR_WHITE, 0, "3. Back to Main Menu", false);
+  }
+  
+  var choice = ShowPrompt("New Game", "Enter your choice (1-3):", "");
+  
+  switch (choice) {
+    case '1':
+      CharacterCreationScreen();
+      break;
+    case '2':
+      // Initialize preset party
+      InitializePresetParty();
+      break;
+    case '3':
+      MainMenu();
+      break;
+    default:
+      ShowAlert("Invalid Choice", "Please enter 1, 2, or 3");
+      return NewGameMenu();
+  }
+}
+
+function LoadGameMenu() {
+  // Load saved game menu
+  console.log('LoadGameMenu: Showing load game menu');
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(100, 50, UI_COLOR_WHITE, 0, "LOAD GAME", false);
+    CSB.TextOutToScreen(50, 100, UI_COLOR_WHITE, 0, "Select save slot:", false);
+  }
+  
+  // Get save game list
+  var saveList = ListSaveFiles();
+  if (saveList.length === 0) {
+    ShowAlert("No Save Games", "No saved games found.");
+    return MainMenu();
+  }
+  
+  // Show save game options
+  for (var i = 0; i < saveList.length && i < 5; i++) {
+    if (CSB.TextOutToScreen) {
+      CSB.TextOutToScreen(50, 120 + i * 20, UI_COLOR_WHITE, 0, (i + 1) + ". " + saveList[i], false);
+    }
+  }
+  
+  var choice = ShowPrompt("Load Game", "Enter save slot number:", "");
+  var slotIndex = parseInt(choice) - 1;
+  
+  if (slotIndex >= 0 && slotIndex < saveList.length) {
+    // Load the save game
+    if (CSB.LoadGame && CSB.LoadGame(slotIndex)) {
+      ShowAlert("Success", "Game loaded successfully!");
+      return true;
+    } else {
+      ShowAlert("Error", "Failed to load game.");
+    }
+  } else {
+    ShowAlert("Invalid Choice", "Invalid save slot number.");
+  }
+  
+  return LoadGameMenu();
+}
+
+function SaveGameMenu() {
+  // Save game dialog
+  console.log('SaveGameMenu: Showing save game menu');
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(100, 50, UI_COLOR_WHITE, 0, "SAVE GAME", false);
+    CSB.TextOutToScreen(50, 100, UI_COLOR_WHITE, 0, "Select save slot:", false);
+  }
+  
+  // Show available save slots
+  var saveList = ListSaveFiles();
+  for (var i = 0; i < 5; i++) {
+    var slotName = (i < saveList.length) ? saveList[i] : "Empty";
+    if (CSB.TextOutToScreen) {
+      CSB.TextOutToScreen(50, 120 + i * 20, UI_COLOR_WHITE, 0, (i + 1) + ". " + slotName, false);
+    }
+  }
+  
+  var choice = ShowPrompt("Save Game", "Enter save slot number:", "");
+  var slotIndex = parseInt(choice) - 1;
+  
+  if (slotIndex >= 0 && slotIndex < 5) {
+    if (slotIndex < saveList.length) {
+      if (ShowConfirm("Overwrite Save", "Overwrite existing save game?")) {
+        // Save to existing slot
+        if (CSB.SaveGame && CSB.SaveGame(slotIndex)) {
+          ShowAlert("Success", "Game saved successfully!");
+          return true;
+        } else {
+          ShowAlert("Error", "Failed to save game.");
+        }
+      }
+    } else {
+      // Save to empty slot
+      if (CSB.SaveGame && CSB.SaveGame(slotIndex)) {
+        ShowAlert("Success", "Game saved successfully!");
+        return true;
+      } else {
+        ShowAlert("Error", "Failed to save game.");
+      }
+    }
+  } else {
+    ShowAlert("Invalid Choice", "Invalid save slot number.");
+  }
+  
+  return SaveGameMenu();
+}
+
+function OptionsMenu() {
+  // Game options
+  console.log('OptionsMenu: Showing options menu');
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(120, 50, UI_COLOR_WHITE, 0, "OPTIONS", false);
+    CSB.TextOutToScreen(50, 100, UI_COLOR_WHITE, 0, "1. Sound Volume", false);
+    CSB.TextOutToScreen(50, 120, UI_COLOR_WHITE, 0, "2. Graphics Quality", false);
+    CSB.TextOutToScreen(50, 140, UI_COLOR_WHITE, 0, "3. Controls", false);
+    CSB.TextOutToScreen(50, 160, UI_COLOR_WHITE, 0, "4. Back to Main Menu", false);
+  }
+  
+  var choice = ShowPrompt("Options", "Enter your choice (1-4):", "");
+  
+  switch (choice) {
+    case '1':
+      SoundOptions();
+      break;
+    case '2':
+      GraphicsOptions();
+      break;
+    case '3':
+      ControlOptions();
+      break;
+    case '4':
+      return MainMenu();
+    default:
+      ShowAlert("Invalid Choice", "Please enter 1, 2, 3, or 4");
+      return OptionsMenu();
+  }
+}
+
+// ========================================
+// Character Management Screens - MISSING
+// ========================================
+
+function CharacterSelectionScreen() {
+  // Character creation/selection
+  console.log('CharacterSelectionScreen: Showing character selection');
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(80, 30, UI_COLOR_WHITE, 0, "CHARACTER SELECTION", false);
+    CSB.TextOutToScreen(50, 70, UI_COLOR_WHITE, 0, "Select character slot:", false);
+  }
+  
+  // Show character slots
+  for (var i = 0; i < 4; i++) {
+    var charName = "Empty";
+    if (CSB.d && CSB.d.hero && CSB.d.hero[i] && CSB.d.hero[i].name) {
+      charName = CSB.d.hero[i].name;
+    }
+    if (CSB.TextOutToScreen) {
+      CSB.TextOutToScreen(50, 90 + i * 25, UI_COLOR_WHITE, 0, (i + 1) + ". " + charName, false);
+    }
+  }
+  
+  var choice = ShowPrompt("Character Selection", "Enter character slot (1-4):", "");
+  var slotIndex = parseInt(choice) - 1;
+  
+  if (slotIndex >= 0 && slotIndex < 4) {
+    if (CSB.d && CSB.d.hero && CSB.d.hero[slotIndex] && CSB.d.hero[slotIndex].name) {
+      // Show existing character
+      CharacterStatsDisplay(slotIndex);
+    } else {
+      // Create new character
+      CharacterCreationScreen(slotIndex);
+    }
+  } else {
+    ShowAlert("Invalid Choice", "Please enter a number between 1 and 4.");
+    return CharacterSelectionScreen();
+  }
+}
+
+function CharacterStatsDisplay(charIndex) {
+  // Show character stats/inventory
+  console.log('CharacterStatsDisplay: Displaying stats for character ' + charIndex);
+  
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(20, 20, UI_COLOR_WHITE, 0, "CHARACTER STATISTICS", false);
+    CSB.TextOutToScreen(20, 50, UI_COLOR_WHITE, 0, "Name: " + character.name, false);
+    CSB.TextOutToScreen(20, 70, UI_COLOR_WHITE, 0, "Race: " + (character.race || "Unknown"), false);
+    CSB.TextOutToScreen(20, 90, UI_COLOR_WHITE, 0, "Class: " + (character.class || "Unknown"), false);
+    CSB.TextOutToScreen(20, 110, UI_COLOR_WHITE, 0, "Level: " + (character.level || 1), false);
+    CSB.TextOutToScreen(20, 130, UI_COLOR_WHITE, 0, "HP: " + (character.health || 0) + "/" + (character.maxHealth || 0), false);
+    CSB.TextOutToScreen(20, 150, UI_COLOR_WHITE, 0, "Stamina: " + (character.stamina || 0) + "/" + (character.maxStamina || 0), false);
+    CSB.TextOutToScreen(20, 170, UI_COLOR_WHITE, 0, "Mana: " + (character.mana || 0) + "/" + (character.maxMana || 0), false);
+  }
+  
+  if (ShowConfirm("Character Actions", "View Inventory?")) {
+    InventoryScreen(charIndex);
+  }
+}
+
+function CharacterCreationScreen(slotIndex) {
+  // New character creation
+  console.log('CharacterCreationScreen: Creating character in slot ' + slotIndex);
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(80, 20, UI_COLOR_WHITE, 0, "CREATE CHARACTER", false);
+    CSB.TextOutToScreen(20, 60, UI_COLOR_WHITE, 0, "Enter character name:", false);
+  }
+  
+  var charName = ShowPrompt("Character Creation", "Enter name for character " + (slotIndex + 1) + ":", "");
+  
+  if (charName && charName.length > 0) {
+    // Initialize character structure
+    if (!CSB.d) CSB.d = {};
+    if (!CSB.d.hero) CSB.d.hero = [];
+    if (!CSB.d.hero[slotIndex]) CSB.d.hero[slotIndex] = {};
+    
+    var character = CSB.d.hero[slotIndex];
+    character.name = charName;
+    character.level = 1;
+    character.health = 100;
+    character.maxHealth = 100;
+    character.stamina = 100;
+    character.maxStamina = 100;
+    character.mana = 50;
+    character.maxMana = 50;
+    character.strength = 10;
+    character.dexterity = 10;
+    character.intelligence = 10;
+    character.wisdom = 10;
+    character.vitality = 10;
+    character.luck = 10;
+    
+    ShowAlert("Character Created", charName + " has been created successfully!");
+    CharacterStatsDisplay(slotIndex);
+  } else {
+    ShowAlert("Invalid Name", "Character name cannot be empty.");
+    return CharacterCreationScreen(slotIndex);
+  }
+}
+
+// ========================================
+// Inventory UI Screens - MISSING
+// ========================================
+
+function InventoryScreen() {
+  // Inventory management
+  console.log('InventoryScreen: Showing inventory management');
+  
+  if (!CSB.d || !CSB.d.hero || CSB.d.currentCharacterIndex === undefined) {
+    ShowAlert("Error", "No character selected.");
+    return;
+  }
+  
+  var charIndex = CSB.d.currentCharacterIndex;
+  var character = CSB.d.hero[charIndex];
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(120, 20, UI_COLOR_WHITE, 0, "INVENTORY", false);
+    CSB.TextOutToScreen(20, 50, UI_COLOR_WHITE, 0, character.name + "'s Items:", false);
+  }
+  
+  // Display inventory items
+  var inventory = character.inventory || [];
+  for (var i = 0; i < Math.min(inventory.length, 10); i++) {
+    var item = inventory[i];
+    var itemName = item ? item.name : "Empty Slot";
+    if (CSB.TextOutToScreen) {
+      CSB.TextOutToScreen(40, 70 + i * 12, UI_COLOR_WHITE, 0, (i + 1) + ". " + itemName, false);
+    }
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(20, 180, UI_COLOR_WHITE, 0, "1. Use Item  2. Equip  3. Drop  4. Back", false);
+  }
+  
+  var choice = ShowPrompt("Inventory", "Enter choice (1-4):", "");
+  
+  switch (choice) {
+    case '1':
+      UseItemScreen(charIndex);
+      break;
+    case '2':
+      EquipItemScreen(charIndex);
+      break;
+    case '3':
+      DropItemScreen(charIndex);
+      break;
+    case '4':
+      return;
+    default:
+      ShowAlert("Invalid Choice", "Please enter 1, 2, 3, or 4.");
+      return InventoryScreen();
+  }
+}
+
+function DisplayInventory(charIndex) {
+  // Show character inventory
+  console.log('DisplayInventory: Showing inventory for character ' + charIndex);
+  
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var inventory = character.inventory || [];
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(100, 20, UI_COLOR_WHITE, 0, "INVENTORY", false);
+    CSB.TextOutToScreen(20, 50, UI_COLOR_WHITE, 0, character.name + "'s Items:", false);
+  }
+  
+  for (var i = 0; i < inventory.length; i++) {
+    var item = inventory[i];
+    var itemName = item ? item.name : "Empty";
+    if (CSB.TextOutToScreen) {
+      CSB.TextOutToScreen(40, 70 + i * 12, UI_COLOR_WHITE, 0, (i + 1) + ". " + itemName, false);
+    }
+  }
+  
+  ShowAlert("Inventory", "Press OK to return.");
+}
+
+function UseItemScreen(charIndex) {
+  // Use item from inventory
+  var itemSlot = ShowPrompt("Use Item", "Enter item number to use:", "");
+  var itemIndex = parseInt(itemSlot) - 1;
+  
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var inventory = character.inventory || [];
+  
+  if (itemIndex >= 0 && itemIndex < inventory.length && inventory[itemIndex]) {
+    var item = inventory[itemIndex];
+    if (item && item.type === "consumable") {
+      // Apply item effects
+      if (item.effect === "heal") {
+        character.health = Math.min(character.health + item.value, character.maxHealth);
+        ShowAlert("Item Used", character.name + " used " + item.name + " and restored " + item.value + " HP.");
+        // Remove consumable item
+        inventory.splice(itemIndex, 1);
+      } else {
+        ShowAlert("Item Used", character.name + " used " + item.name + ".");
+        inventory.splice(itemIndex, 1);
+      }
+    } else {
+      ShowAlert("Cannot Use", "This item cannot be used directly.");
+    }
+  } else {
+    ShowAlert("Invalid Item", "Item not found in inventory.");
+  }
+}
+
+function EquipItem(charIndex, itemIndex, slot) {
+  // Equip item to slot
+  console.log('EquipItem: Equipping item ' + itemIndex + ' to slot ' + slot + ' for character ' + charIndex);
+  
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var inventory = character.inventory || [];
+  
+  if (itemIndex >= 0 && itemIndex < inventory.length && inventory[itemIndex]) {
+    var item = inventory[itemIndex];
+    if (item && item.type === "equipment") {
+      // Equip item to specified slot
+      if (!character.equipment) character.equipment = {};
+      character.equipment[slot] = item;
+      
+      // Remove from inventory
+      inventory.splice(itemIndex, 1);
+      
+      ShowAlert("Item Equipped", character.name + " equipped " + item.name + " to " + slot + ".");
+    } else {
+      ShowAlert("Cannot Equip", "This item cannot be equipped.");
+    }
+  } else {
+    ShowAlert("Invalid Item", "Item not found in inventory.");
+  }
+}
+
+function EquipItemScreen(charIndex) {
+  // Equip item interface
+  var itemSlot = ShowPrompt("Equip Item", "Enter item number to equip:", "");
+  var itemIndex = parseInt(itemSlot) - 1;
+  
+  var slotType = ShowPrompt("Equipment Slot", "Enter slot (head/chest/weapon/shield):", "");
+  
+  EquipItem(charIndex, itemIndex, slotType);
+}
+
+function DropItemScreen(charIndex) {
+  // Drop item from inventory
+  var itemSlot = ShowPrompt("Drop Item", "Enter item number to drop:", "");
+  var itemIndex = parseInt(itemSlot) - 1;
+  
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var inventory = character.inventory || [];
+  
+  if (itemIndex >= 0 && itemIndex < inventory.length && inventory[itemIndex]) {
+    var item = inventory[itemIndex];
+    if (ShowConfirm("Drop Item", "Really drop " + item.name + "?")) {
+      inventory.splice(itemIndex, 1);
+      ShowAlert("Item Dropped", item.name + " has been dropped.");
+    }
+  } else {
+    ShowAlert("Invalid Item", "Item not found in inventory.");
+  }
+}
+
+// ========================================
+// Spell System UI Screens - MISSING
+// ========================================
+
+function SpellScreen() {
+  // Spell management interface
+  console.log('SpellScreen: Showing spell management');
+  
+  if (!CSB.d || !CSB.d.hero || CSB.d.currentCharacterIndex === undefined) {
+    ShowAlert("Error", "No character selected.");
+    return;
+  }
+  
+  var charIndex = CSB.d.currentCharacterIndex;
+  var character = CSB.d.hero[charIndex];
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(120, 20, UI_COLOR_WHITE, 0, "SPELL BOOK", false);
+    CSB.TextOutToScreen(20, 50, UI_COLOR_WHITE, 0, character.name + "'s Spells:", false);
+  }
+  
+  // Display spell list
+  DisplaySpellList(charIndex);
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(20, 180, UI_COLOR_WHITE, 0, "1. Cast Spell  2. Learn Spell  3. Back", false);
+  }
+  
+  var choice = ShowPrompt("Spell Book", "Enter choice (1-3):", "");
+  
+  switch (choice) {
+    case '1':
+      CastSpellScreen(charIndex);
+      break;
+    case '2':
+      LearnSpellScreen(charIndex);
+      break;
+    case '3':
+      return;
+    default:
+      ShowAlert("Invalid Choice", "Please enter 1, 2, or 3.");
+      return SpellScreen();
+  }
+}
+
+function DisplaySpellList(charIndex) {
+  // Show character spells
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var spells = character.spells || [];
+  
+  for (var i = 0; i < Math.min(spells.length, 8); i++) {
+    var spell = spells[i];
+    var spellName = spell ? spell.name : "Empty Slot";
+    var manaCost = spell ? spell.manaCost : 0;
+    if (CSB.TextOutToScreen) {
+      CSB.TextOutToScreen(40, 70 + i * 12, UI_COLOR_WHITE, 0, (i + 1) + ". " + spellName + " (MP: " + manaCost + ")", false);
+    }
+  }
+}
+
+function GetSpellSlots(charIndex) {
+  // Get available spell slots
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    return 0;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var level = character.level || 1;
+  var intelligence = character.intelligence || 10;
+  
+  // Spell slots based on level and intelligence
+  return Math.floor((level + intelligence) / 5);
+}
+
+function GetKnownSpells(charIndex) {
+  // Get list of known spells
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    return [];
+  }
+  
+  return CSB.d.hero[charIndex].spells || [];
+}
+
+function AddKnownSpell(charIndex, spell) {
+  // Add spell to known list
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    return false;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  if (!character.spells) character.spells = [];
+  
+  // Check if spell already known
+  for (var i = 0; i < character.spells.length; i++) {
+    if (character.spells[i] && character.spells[i].name === spell.name) {
+      return false; // Already known
+    }
+  }
+  
+  // Add to spell list
+  character.spells.push({
+    name: spell.name,
+    manaCost: spell.manaCost || 10,
+    level: spell.level || 1,
+    effect: spell.effect || "unknown",
+    cooldown: 0
+  });
+  
+  return true;
+}
+
+function GetSpellManaCost(spell) {
+  // Get mana cost for spell
+  if (spell && spell.manaCost !== undefined) {
+    return spell.manaCost;
+  }
+  return 10; // Default cost
+}
+
+function IsSpellInCooldown(charIndex, spell) {
+  // Check spell cooldown
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    return false;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var spells = character.spells || [];
+  
+  for (var i = 0; i < spells.length; i++) {
+    if (spells[i] && spells[i].name === spell.name && spells[i].cooldown > 0) {
+      return true;
+    }
+  }
+  
+  return false;
+}
+
+function CastSpellScreen(charIndex) {
+  // Spell casting interface
+  var spellSlot = ShowPrompt("Cast Spell", "Enter spell number:", "");
+  var spellIndex = parseInt(spellSlot) - 1;
+  
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  var spells = character.spells || [];
+  
+  if (spellIndex >= 0 && spellIndex < spells.length && spells[spellIndex]) {
+    var spell = spells[spellIndex];
+    var manaCost = GetSpellManaCost(spell);
+    
+    if (character.mana < manaCost) {
+      ShowAlert("Not Enough Mana", "You need " + manaCost + " MP to cast " + spell.name + ".");
+      return;
+    }
+    
+    if (IsSpellInCooldown(charIndex, spell)) {
+      ShowAlert("Spell Cooldown", spell.name + " is still cooling down.");
+      return;
+    }
+    
+    // Cast the spell
+    CastSpell(spellIndex, character);
+  } else {
+    ShowAlert("Invalid Spell", "Spell not found.");
+  }
+}
+
+function CastSpell(spellIndex, target) {
+  // Cast spell implementation
+  console.log('CastSpell: Casting spell ' + spellIndex + ' on target', target);
+  
+  if (!target || !target.spells || !target.spells[spellIndex]) {
+    ShowAlert("Error", "Invalid spell or target.");
+    return;
+  }
+  
+  var spell = target.spells[spellIndex];
+  var manaCost = GetSpellManaCost(spell);
+  
+  // Deduct mana
+  target.mana = Math.max(0, target.mana - manaCost);
+  
+  // Set cooldown
+  spell.cooldown = 3; // 3 turn cooldown
+  
+  // Apply spell effect
+  switch (spell.effect) {
+    case "heal":
+      target.health = Math.min(target.health + 20, target.maxHealth);
+      ShowAlert("Spell Cast", target.name + " cast " + spell.name + " and restored 20 HP.");
+      break;
+    case "fireball":
+      ShowAlert("Spell Cast", target.name + " cast " + spell.name + " for 30 damage.");
+      break;
+    case "light":
+      ShowAlert("Spell Cast", target.name + " cast " + spell.name + ".");
+      break;
+    default:
+      ShowAlert("Spell Cast", target.name + " cast " + spell.name + ".");
+      break;
+  }
+}
+
+function LearnSpellScreen(charIndex) {
+  // Learn new spell interface
+  if (!CSB.d || !CSB.d.hero || !CSB.d.hero[charIndex]) {
+    ShowAlert("Error", "Character data not found.");
+    return;
+  }
+  
+  var character = CSB.d.hero[charIndex];
+  
+  // Available spells to learn
+  var availableSpells = [
+    { name: "Heal", manaCost: 5, level: 1, effect: "heal" },
+    { name: "Fireball", manaCost: 8, level: 2, effect: "fireball" },
+    { name: "Light", manaCost: 3, level: 1, effect: "light" },
+    { name: "Shield", manaCost: 6, level: 2, effect: "shield" }
+  ];
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(100, 20, UI_COLOR_WHITE, 0, "LEARN SPELL", false);
+    CSB.TextOutToScreen(20, 50, UI_COLOR_WHITE, 0, "Available Spells:", false);
+  }
+  
+  for (var i = 0; i < availableSpells.length; i++) {
+    var spell = availableSpells[i];
+    if (CSB.TextOutToScreen) {
+      CSB.TextOutToScreen(40, 70 + i * 12, UI_COLOR_WHITE, 0, (i + 1) + ". " + spell.name + " (MP: " + spell.manaCost + ", Lvl: " + spell.level + ")", false);
+    }
+  }
+  
+  var spellSlot = ShowPrompt("Learn Spell", "Enter spell number to learn:", "");
+  var spellIndex = parseInt(spellSlot) - 1;
+  
+  if (spellIndex >= 0 && spellIndex < availableSpells.length) {
+    var spell = availableSpells[spellIndex];
+    
+    if (character.level < spell.level) {
+      ShowAlert("Cannot Learn", "You need to be level " + spell.level + " to learn " + spell.name + ".");
+      return;
+    }
+    
+    if (AddKnownSpell(charIndex, spell)) {
+      ShowAlert("Spell Learned", character.name + " learned " + spell.name + "!");
+    } else {
+      ShowAlert("Already Known", character.name + " already knows " + spell.name + ".");
+    }
+  } else {
+    ShowAlert("Invalid Spell", "Spell not found.");
+  }
+}
+
+// ========================================
+// Supporting Functions - MISSING
+// ========================================
+
+function InitializePresetParty() {
+  // Initialize preset party
+  console.log('InitializePresetParty: Creating preset party');
+  
+  if (!CSB.d) CSB.d = {};
+  if (!CSB.d.hero) CSB.d.hero = [];
+  
+  // Create 4 preset characters
+  var presetCharacters = [
+    {
+      name: "Thorin",
+      race: "Dwarf",
+      class: "Warrior",
+      level: 5,
+      health: 150,
+      maxHealth: 150,
+      stamina: 120,
+      maxStamina: 120,
+      mana: 20,
+      maxMana: 20,
+      strength: 16,
+      dexterity: 12,
+      intelligence: 8,
+      wisdom: 10,
+      vitality: 14,
+      luck: 10,
+      inventory: [
+        { name: "Iron Sword", type: "equipment", slot: "weapon", damage: 15 },
+        { name: "Iron Shield", type: "equipment", slot: "shield", defense: 10 },
+        { name: "Health Potion", type: "consumable", effect: "heal", value: 50 }
+      ],
+      equipment: {
+        weapon: { name: "Iron Sword", type: "equipment", damage: 15 },
+        shield: { name: "Iron Shield", type: "equipment", defense: 10 }
+      }
+    },
+    {
+      name: "Elandra",
+      race: "Elf",
+      class: "Mage",
+      level: 4,
+      health: 80,
+      maxHealth: 80,
+      stamina: 80,
+      maxStamina: 80,
+      mana: 120,
+      maxMana: 120,
+      strength: 8,
+      dexterity: 14,
+      intelligence: 18,
+      wisdom: 15,
+      vitality: 10,
+      luck: 12,
+      inventory: [
+        { name: "Staff of Fire", type: "equipment", slot: "weapon", damage: 8 },
+        { name: "Mana Potion", type: "consumable", effect: "mana", value: 30 }
+      ],
+      equipment: {
+        weapon: { name: "Staff of Fire", type: "equipment", damage: 8 }
+      },
+      spells: [
+        { name: "Fireball", manaCost: 8, level: 2, effect: "fireball" },
+        { name: "Light", manaCost: 3, level: 1, effect: "light" }
+      ]
+    },
+    {
+      name: "Gorath",
+      race: "Human",
+      class: "Rogue",
+      level: 3,
+      health: 100,
+      maxHealth: 100,
+      stamina: 110,
+      maxStamina: 110,
+      mana: 40,
+      maxMana: 40,
+      strength: 12,
+      dexterity: 16,
+      intelligence: 10,
+      wisdom: 8,
+      vitality: 12,
+      luck: 14,
+      inventory: [
+        { name: "Dagger", type: "equipment", slot: "weapon", damage: 10 },
+        { name: "Leather Armor", type: "equipment", slot: "chest", defense: 8 }
+      ],
+      equipment: {
+        weapon: { name: "Dagger", type: "equipment", damage: 10 },
+        chest: { name: "Leather Armor", type: "equipment", defense: 8 }
+      }
+    },
+    {
+      name: "Lyra",
+      race: "Human",
+      class: "Cleric",
+      level: 4,
+      health: 110,
+      maxHealth: 110,
+      stamina: 90,
+      maxStamina: 90,
+      mana: 80,
+      maxMana: 80,
+      strength: 10,
+      dexterity: 12,
+      intelligence: 12,
+      wisdom: 16,
+      vitality: 13,
+      luck: 11,
+      inventory: [
+        { name: "Mace", type: "equipment", slot: "weapon", damage: 12 },
+        { name: "Heal Potion", type: "consumable", effect: "heal", value: 40 }
+      ],
+      equipment: {
+        weapon: { name: "Mace", type: "equipment", damage: 12 }
+      },
+      spells: [
+        { name: "Heal", manaCost: 5, level: 1, effect: "heal" },
+        { name: "Shield", manaCost: 6, level: 2, effect: "shield" }
+      ]
+    }
+  ];
+  
+  // Copy preset characters to game data
+  for (var i = 0; i < presetCharacters.length; i++) {
+    CSB.d.hero[i] = presetCharacters[i];
+  }
+  
+  // Set current character to first one
+  CSB.d.currentCharacterIndex = 0;
+  
+  ShowAlert("Party Created", "Preset party has been created successfully!");
+}
+
+function ListSaveFiles() {
+  // List save files
+  console.log('ListSaveFiles: Listing save files');
+  
+  var saveFiles = [];
+  
+  // Check localStorage for save files
+  for (var i = 0; i < 10; i++) {
+    var saveKey = "csb_save_" + i;
+    var saveData = localStorage.getItem(saveKey);
+    
+    if (saveData) {
+      try {
+        var parsed = JSON.parse(saveData);
+        saveFiles.push(parsed.name || "Save " + (i + 1));
+      } catch (e) {
+        saveFiles.push("Save " + (i + 1));
+      }
+    } else {
+      saveFiles.push("Empty");
+    }
+  }
+  
+  return saveFiles;
+}
+
+function SoundOptions() {
+  // Sound volume options
+  console.log('SoundOptions: Showing sound options');
+  
+  var currentVolume = CSB.d ? (CSB.d.soundVolume || 50) : 50;
+  
+  var newVolume = ShowPrompt("Sound Options", "Current volume: " + currentVolume + "%\nEnter new volume (0-100):", currentVolume.toString());
+  
+  var volume = parseInt(newVolume);
+  if (!isNaN(volume) && volume >= 0 && volume <= 100) {
+    if (!CSB.d) CSB.d = {};
+    CSB.d.soundVolume = volume;
+    ShowAlert("Sound Settings", "Volume set to " + volume + "%.");
+  } else {
+    ShowAlert("Invalid Volume", "Please enter a number between 0 and 100.");
+  }
+}
+
+function GraphicsOptions() {
+  // Graphics quality options
+  console.log('GraphicsOptions: Showing graphics options');
+  
+  var qualityOptions = ["Low", "Medium", "High"];
+  var currentQuality = CSB.d ? (CSB.d.graphicsQuality || "Medium") : "Medium";
+  
+  if (CSB.DrawFilledRectangle) {
+    CSB.DrawFilledRectangle(0, 0, 320, 200, UI_COLOR_BLACK);
+  }
+  
+  if (CSB.TextOutToScreen) {
+    CSB.TextOutToScreen(100, 50, UI_COLOR_WHITE, 0, "GRAPHICS OPTIONS", false);
+    CSB.TextOutToScreen(50, 80, UI_COLOR_WHITE, 0, "Current quality: " + currentQuality, false);
+    CSB.TextOutToScreen(50, 110, UI_COLOR_WHITE, 0, "1. Low", false);
+    CSB.TextOutToScreen(50, 130, UI_COLOR_WHITE, 0, "2. Medium", false);
+    CSB.TextOutToScreen(50, 150, UI_COLOR_WHITE, 0, "3. High", false);
+  }
+  
+  var choice = ShowPrompt("Graphics Quality", "Enter choice (1-3):", "");
+  var choiceIndex = parseInt(choice) - 1;
+  
+  if (choiceIndex >= 0 && choiceIndex < qualityOptions.length) {
+    if (!CSB.d) CSB.d = {};
+    CSB.d.graphicsQuality = qualityOptions[choiceIndex];
+    ShowAlert("Graphics Settings", "Graphics quality set to " + qualityOptions[choiceIndex] + ".");
+  } else {
+    ShowAlert("Invalid Choice", "Please enter 1, 2, or 3.");
+  }
+}
+
+function ControlOptions() {
+  // Control options
+  console.log('ControlOptions: Showing control options');
+  
+  ShowAlert("Controls", "Arrow Keys: Move\nSpace: Action\nI: Inventory\nS: Spells\nESC: Menu");
+}
+
+// Export supporting functions
+CSB.InitializePresetParty = InitializePresetParty;
+CSB.ListSaveFiles = ListSaveFiles;

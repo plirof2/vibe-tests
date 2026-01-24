@@ -66,9 +66,73 @@
       cursor: not-allowed;
     }
 
+    #btnStartDM {
+      background: #1a3a5a;
+      border: 1px solid #2a5a8a;
+    }
+
+    #btnStartDM:hover {
+      background: #2a5a8a;
+    }
+
+    #btnStartCSB {
+      background: #5a2a2a;
+      border: 1px solid #8a3a3a;
+    }
+
+    #btnStartCSB:hover {
+      background: #8a4a4a;
+    }
+
+    #btnStartDM.active,
+    #btnStartCSB.active {
+      background: #4a6a4a;
+      border-color: #6a9a6a;
+      color: #afa;
+    }
+
     #scalingInfo {
       margin: 5px 0;
       font-size: 12px;
+      color: #888;
+    }
+    #scalingInfo a {
+      color: #4a9eff;
+      text-decoration: none;
+    }
+    #scalingInfo a:hover {
+      text-decoration: underline;
+    }
+    #scalingInfo .tools {
+      margin-top: 10px;
+    display: flex;
+      gap: 10px;
+    }
+    #scalingInfo .tools a {
+      color: #4a9eff;
+      text-decoration: none;
+    }
+    #scalingInfo .tools a:hover {
+      text-decoration: underline;
+    }
+    #debugConsole {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      width: 400px;
+      max-height: 300px;
+      background: rgba(0, 0, 0, 0.9);
+    }
+    #debugOutput {
+      color: #0f0;
+      max-height: 200px;
+      overflow-y: auto;
+      word-wrap: break-word;
+    }
+    #debugLog {
+      margin-top: 10px;
+      border-top: 1px solid #444;
+      padding-top: 5px;
       color: #888;
     }
 
@@ -200,11 +264,19 @@
 
   <!-- Control Panel -->
   <div id="controlPanel">
-    <button id="btnStart">Start Game</button>
+    <button id="btnStartDM">Start DM</button>
+    <button id="btnStartCSB">Start CSB</button>
     <button id="btnFullscreen">Fullscreen</button>
     <button id="btnSave" disabled>Save Game</button>
     <button id="btnLoad" disabled>Load Game</button>
     <button id="btnDebug">Toggle Debug</button>
+    <button id="btnTestScreen">Test Screen</button>
+    <button id="btnFillScreen">Fill Screen</button>
+  </div>
+
+  <!-- Game Mode Indicator -->
+  <div id="gameModeIndicator" style="display: none; margin: 10px 0; padding: 5px 15px; background: #2a4a2a; border: 1px solid #4a8a4a; border-radius: 4px; color: #8f8;">
+    Playing: <span id="currentGameMode">DM</span>
   </div>
 
   <!-- Debug Console -->
@@ -249,23 +321,22 @@
   <script src="js/decompression/ExpandData.js"></script>
   <script src="js/decompression/LZW.js"></script>
 
-  <!-- Phase 5: Timer System -->
-  <script src="js/timer/Timer.js"></script>
-  <script src="js/timer/VBL.js"></script>
+   <!-- Phase 5: Timer System -->
+   <script src="js/timer/Timer.js?t=2024011301"></script>
+   <script src="js/timer/VBL.js?t=2024011302"></script>
 
-  <!-- Phase 6: Graphics Engine -->
-  <script src="js/graphics/Graphics.js"></script>
-  <script src="js/graphics/Bitmaps.js"></script>
-  <script src="js/graphics/Viewport.js"></script>
-
-  <!-- Phase 7: Character & Combat -->
-  <script src="js/Character.js"></script>
-  <script src="js/Monster.js"></script>
-  <script src="js/Attack.js"></script>
-  <script src="js/Magic.js"></script>
-
-  <!-- Phase 8: Core Game Systems -->
-  <script src="js/CSBCode.js"></script>
+    <!-- Phase 6: Graphics Engine -->
+    <script src="js/graphics/Graphics.js?t=2024011301"></script>
+    <script src="js/graphics/GraphicsItems.js?t=2025011801"></script>
+    <script src="js/TextDecoder.js?t=2025011801"></script>
+    <script src="js/graphics/GraphicsItems.js?t=2025011801"></script>
+   <script src="js/graphics/Bitmaps.js?t=2024011301"></script>
+   <script src="js/graphics/Viewport.js?t=2024011301"></script>
+  <script src="js/graphics/GraphicsHelpers.js?t=2024011301"></script>
+  <script src="js/decompression/LZW.js?t=2024011301"></script>
+  <script src="js/graphics/GraphicsParser.js?t=2024011301"></script>
+   <script src="js/CSBCode.js?t=2025011801"></script>
+   <script src="js/DungeonDatParser.js?t=2025011801"></script>
   <script src="js/MoveObject.js"></script>
   <script src="js/Teleport.js"></script>
   <script src="js/SaveGame.js"></script>
@@ -282,7 +353,7 @@
   <script src="js/Code222ea.js"></script>
   <script src="js/Code390e.js"></script>
   <script src="js/Code51a4.js"></script>
-  <script src="js/Codea59a.js"></script>
+   <script src="js/Codea59a.js?t=2024011305"></script>
 
   <!-- Phase 11: Optional Features -->
   <script src="js/RC4.js"></script>
@@ -290,15 +361,16 @@
   <script src="js/Translation.js"></script>
   <script src="js/Sound.js"></script>
 
-  <!-- Phase 12: UI, Mouse, Platform -->
-  <script src="js/Menu.js"></script>
-  <script src="js/Mouse.js"></script>
-  <script src="js/platform.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/Main.js"></script>
+   <!-- Phase 12: UI, Mouse, Platform -->
+    <script src="js/Menu.js?t=2024011301"></script>
+    <script src="js/Mouse.js?t=2024011301"></script>
+    <script src="js/platform.js?t=2024011301"></script>
+    <script src="js/ui.js?t=2024011301"></script>
+     <script src="js/_MainLoop_async.js?t=2025011401"></script>
+     <script src="js/Main.js?t=2025011401"></script>
 
-  <!-- Phase 13: Game Header (defines constants/stubs) -->
-  <script src="js/CSB.js"></script>
+   <!-- Phase 13: Game Header (defines constants/stubs) -->
+   <script src="js/CSB.js?t=2024011301"></script>
 
   <!-- Phase 14: Game Initialization & Save/Load System -->
   <script>
@@ -734,9 +806,33 @@
 
     var gameInitialized = false;
     var gameRunning = false;
+    var gameMode = 'DM'; // Default to Dungeon Master
 
-    function initGame() {
-      debugLog('Initializing CSB...');
+    function initGame(selectedMode) {
+      // Use provided mode or fall back to stored mode
+      selectedMode = selectedMode || gameMode || 'DM';
+      gameMode = selectedMode;
+
+      debugLog('Initializing ' + selectedMode + '...');
+
+      // Update UI
+      document.getElementById('btnStartDM').classList.remove('active');
+      document.getElementById('btnStartCSB').classList.remove('active');
+      document.getElementById('btnStartDM').disabled = true;
+      document.getElementById('btnStartCSB').disabled = true;
+
+      if (selectedMode === 'DM') {
+        document.getElementById('btnStartDM').classList.add('active');
+        document.getElementById('btnStartDM').disabled = false;
+      } else {
+        document.getElementById('btnStartCSB').classList.add('active');
+        document.getElementById('btnStartCSB').disabled = false;
+      }
+
+      // Show game mode indicator
+      document.getElementById('gameModeIndicator').style.display = 'block';
+      document.getElementById('currentGameMode').textContent =
+        selectedMode === 'DM' ? 'Dungeon Master' : 'Chaos Strikes Back';
 
       // Check if scripts loaded
       if (typeof CSB.Main !== 'function') {
@@ -745,21 +841,54 @@
         return;
       }
 
+      // Store game mode globally for other scripts
+      CSB.gameMode = selectedMode;
+
       try {
         // Update button states
         document.getElementById('btnSave').disabled = false;
         document.getElementById('btnLoad').disabled = !hasSavedGame();
-        document.getElementById('btnStart').textContent = 'Restart Game';
 
-        // Start the game
-        CSB.Main();
-        gameInitialized = true;
-        gameRunning = true;
-        debugLog('Game initialized successfully');
+        // Show Restart button
+        var restartBtn = document.createElement('button');
+        restartBtn.id = 'btnRestart';
+        restartBtn.textContent = 'Restart (' + selectedMode + ')';
+        restartBtn.style.marginLeft = '10px';
+        restartBtn.onclick = function() {
+          initGame(selectedMode);
+        };
+        document.getElementById('controlPanel').insertBefore(restartBtn, document.getElementById('btnFullscreen'));
+
+        // Start the game with correct mode
+        LoadDatabasesForMode(selectedMode).then(function(success) {
+          if (success) {
+            CSB.Main();
+            gameInitialized = true;
+            gameRunning = true;
+            debugLog(selectedMode + ' initialized successfully');
+          } else {
+            alert('Failed to load game data for ' + selectedMode + ' mode.');
+            debugLog('Failed to load ' + selectedMode + ' data');
+            // Re-enable buttons on failure
+            document.getElementById('btnStartDM').disabled = false;
+            document.getElementById('btnStartCSB').disabled = false;
+            document.getElementById('gameModeIndicator').style.display = 'none';
+          }
+        }).catch(function(e) {
+          alert('Error loading ' + selectedMode + ': ' + e.message);
+          debugLog('Load error: ' + e.message);
+          document.getElementById('btnStartDM').disabled = false;
+          document.getElementById('btnStartCSB').disabled = false;
+          document.getElementById('gameModeIndicator').style.display = 'none';
+        });
       } catch (e) {
         alert('Game initialization error: ' + e.message + '\n\n' + e.stack);
         debugLog('Game initialization error: ' + e.message);
         console.error(e);
+        // Re-enable buttons on error
+        document.getElementById('btnStartDM').disabled = false;
+        document.getElementById('btnStartCSB').disabled = false;
+        document.getElementById('gameModeIndicator').style.display = 'none';
       }
     }
 
@@ -768,9 +897,14 @@
     // ========================================
 
     function setupEventListeners() {
-      // Start button
-      document.getElementById('btnStart').addEventListener('click', function() {
-        initGame();
+      // Start DM button - Dungeon Master campaign
+      document.getElementById('btnStartDM').addEventListener('click', function() {
+        initGame('DM');
+      });
+
+      // Start CSB button - Chaos Strikes Back campaign
+      document.getElementById('btnStartCSB').addEventListener('click', function() {
+        initGame('CSB');
       });
 
       // Fullscreen button
@@ -799,6 +933,45 @@
         console.style.display = debugEnabled ? 'block' : 'none';
         this.textContent = debugEnabled ? 'Hide Debug' : 'Toggle Debug';
         debugLog('Debug console ' + (debugEnabled ? 'enabled' : 'disabled'));
+      });
+
+      // Test Screen button
+      document.getElementById('btnTestScreen').addEventListener('click', function() {
+        debugLog('Test Screen button clicked');
+        if (CSB.ManualScreenUpdate) {
+          CSB.ManualScreenUpdate();
+          debugLog('ManualScreenUpdate called');
+        } else {
+          debugLog('ManualScreenUpdate not available');
+        }
+      });
+
+      // Fill Screen button
+      document.getElementById('btnFillScreen').addEventListener('click', function() {
+        console.log('Fill Screen button CLICKED');
+        debugLog('Fill Screen button clicked');
+        if (CSB.d && CSB.d.LogicalScreenBase) {
+          var lsb = CSB.d.LogicalScreenBase;
+          console.log('Fill Screen: LogicalScreenBase found, length=' + lsb.length);
+          // Fill with a test pattern - solid color 0xFF (both nibbles = 15)
+          for (var i = 0; i < lsb.length; i++) {
+            lsb[i] = 0xFF;  // All pixels = palette index 15 in both nibbles
+          }
+          console.log('Fill Screen: Filled ' + lsb.length + ' bytes with 0xFF');
+          console.log('Fill Screen: First 10 bytes after fill: ' +
+            lsb[0] + ',' + lsb[1] + ',' + lsb[2] + ',' + lsb[3] + ',' + lsb[4] + ',' +
+            lsb[5] + ',' + lsb[6] + ',' + lsb[7] + ',' + lsb[8] + ',' + lsb[9]);
+          debugLog('Filled LogicalScreenBase with solid 0xFF, length=' + lsb.length);
+          // Trigger screen update
+          if (CSB.ManualScreenUpdate) {
+            CSB.ManualScreenUpdate();
+            console.log('Fill Screen: Screen update triggered');
+            debugLog('Screen update triggered');
+          }
+        } else {
+          console.log('Fill Screen: CSB.d.LogicalScreenBase not available');
+          debugLog('CSB.d.LogicalScreenBase not available');
+        }
       });
 
       // Setup scaling controls

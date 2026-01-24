@@ -244,20 +244,83 @@ function LoadNeededGraphics(P1, Count) {
   FreeTempMemory(5004);
 }
 
-// Stub functions (to be implemented)
-function HopefullyNotNeeded(addr) { }
-function DeleteGraphic(graphicNum) { }
-function SystemError(errorNum) { }
-function GetDerivedGraphicCacheIndex(index) { return -1; }
-function LocateNthGraphic(graphicNum) { return 0; }
-function LSEEK(offset, handle, whence) { }
-function LZWExpand(handle, compressedSize, dest, scratch, stack) { }
-function ReadGraphic(graphicNum, dest) { }
-function longGear(addr) { return 0; }
-function wordGear(addr) { return 0; }
-function allocateMemory(size, type) { return new Uint8Array(size); }
-function FreeTempMemory(size) { }
-function memcopy(src, dst, size) { dst.set(src.subarray(0, size)); }
+// Stub functions - use implementations from Graphics.js
+function HopefullyNotNeeded(addr) {
+  console.warn('HopefullyNotNeeded called at 0x' + addr.toString(16) + ' - this code should not be needed for web version');
+}
+function DeleteGraphic(graphicNum) {
+  if (typeof CSB.DeleteGraphic === 'function') {
+    CSB.DeleteGraphic(graphicNum);
+  }
+}
+function SystemError(errorNum) {
+  console.error('SystemError: ' + errorNum);
+}
+function GetDerivedGraphicCacheIndex(index) {
+  if (typeof CSB.GetDerivedGraphicCacheIndex === 'function') {
+    return CSB.GetDerivedGraphicCacheIndex(index);
+  }
+  return -1;
+}
+function LocateNthGraphic(graphicNum) {
+  if (typeof CSB.LocateNthGraphic === 'function') {
+    return CSB.LocateNthGraphic(graphicNum);
+  }
+  return 0;
+}
+function LSEEK(offset, handle, whence) {
+  console.log('LSEEK: offset=' + offset + ', whence=' + whence);
+  // Stub - file seeking not needed for in-memory data
+}
+function LZWExpand(handle, compressedSize, dest, scratch, stack) {
+  if (typeof CSB.LZWExpand === 'function') {
+    return CSB.LZWExpand(handle, compressedSize, dest, scratch, stack);
+  }
+  console.error('LZWExpand: Not implemented');
+  return 0;
+}
+function ReadGraphic(graphicNum, dest) {
+  if (typeof CSB.ReadGraphic === 'function') {
+    return CSB.ReadGraphic(graphicNum, dest);
+  }
+  console.error('ReadGraphic: Not implemented');
+  return 0;
+}
+function FreeTempMemory(size) {
+  // Free temporary graphics memory
+  if (CSB.d && CSB.d.tempGraphicsMemory) {
+    // Clear temporary graphics memory
+    CSB.d.tempGraphicsMemory = null;
+    if (CSB.d.iAvailableGraphicMemory !== undefined) {
+      CSB.d.iAvailableGraphicMemory += size || 0;
+    }
+    console.log('FreeTempMemory: freed ' + (size || 0) + ' bytes');
+  }
+}
+function longGear(addr) {
+  // Use implementation from types.js - expects buffer and offset
+  if (typeof CSB.LoadLong === 'function') {
+    return CSB.LoadLong(addr);
+  }
+  console.error('longGear: Not implemented');
+  return 0;
+}
+function wordGear(addr) {
+  // Use implementation from types.js - expects Uint8Array
+  if (typeof CSB.wordGear === 'function') {
+    return CSB.wordGear(addr);
+  }
+  console.error('wordGear: Not implemented');
+  return 0;
+}
+function allocateMemory(size, type) {
+  return new Uint8Array(size);
+}
+function memcopy(src, dst, size) {
+  for (var i = 0; i < size; i++) {
+    dst[i] = src[i];
+  }
+}
 
 // Export to CSB namespace
 CSB.TAG021234 = TAG021234;

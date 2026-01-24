@@ -1,0 +1,54 @@
+DAT File Analysis Summary
+Based on my analysis of the DAT files, here's what I found:
+DAT File Status:
+| File | Format | Status | Notes |
+|------|--------|--------|-------|
+| DAT/dungeon.dat | DM Standard | VALID | Dungeon Master file, 33KB |
+| DAT/dungeonCSBWin.dat | DM Standard | VALID | Similar DM file, 34KB |
+| DAT/csb_dungeon.dat | CSB Compressed | NEEDS DECOMPRESSION | 2KB compressed, expands to ~70KB |
+| DAT/mini.dat | Unknown | INVALID | Wrong sentinel (0xF514) |
+| DAT/csb_mini.dat | Unknown | INVALID | Same as mini.dat |
+| DAT/hcsb.dat | Unknown | INVALID | Wrong sentinel (0x0004) |
+Key Findings:
+1. dungeon.dat contains valid Dungeon Master data:
+   - Sentinel: 99 (DM)
+   - 14 levels
+   - 182 monster types
+   - First monsters have valid HP values (e.g., [10242,14336,10240,10258])
+2. csb_dungeon.dat uses CSB compressed format (0x8104 sentinel) but the JavaScript ExpandData() produces all zeros - indicating a bug in the decompression implementation that needs fixing.
+3. The DungeonDatParser.js has an endianness issue:
+   - Reads fields using readLE16() which expects little-endian data
+   - But the DAT files store most fields in big-endian format
+   - The C++ code reads as big-endian then calls Swap() to convert
+   - The JavaScript should either:
+     - Read as big-endian and swap, OR
+     - Read directly with proper endianness awareness
+Monster Data Verification (dungeon.dat):
+Monster 0: HP=[10242,14336,10240,10258], type=32
+Monster 1: HP=[14336,14376,56,10280], type=0
+Monster 2: HP=[8224,8224,4128,0], type=16
+This confirms the file contains real data, not corrupted/unusable entries.
+=======================
+Summary of Findings
+Dungeon DAT Files Analysis:
+| File | Status | Type | Notes |
+|------|--------|------|-------|
+| DAT/dungeon.dat | VALID | Dungeon Master (99) | 14 levels, 182 monsters - real data |
+| DAT/dungeonCSBWin.dat | VALID | Dungeon Master (99) | Similar to dungeon.dat |
+| DAT/csb_dungeon.dat | NEEDS FIX | CSB Compressed (0x8104) | ExpandData produces zeros |
+Graphics DAT Files Analysis:
+| File | Status | Type | Notes |
+|------|--------|------|-------|
+| DAT/graphics.dat | VALID | Graphics (563 graphics) | Big-endian, LZW compressed |
+| DAT/graphicsCSBWin.dat | VALID | Graphics (563 graphics) | Same format |
+| DAT/csb_graphics.dat | VALID | Graphics (563 graphics) | Same format |
+Issues Found in JavaScript Code:
+1. DungeonDatParser.js line 179: numMonsterType() should be numMonsterType() (C++ naming)
+2. DungeonDatParser.js lines 591-599: Cell offset calculation is incorrect (accumulates instead of using direct value)
+3. GraphicsParser.js ParseGraphicsDat(): Incorrect header parsing - assumes signature/version fields that don't exist in the actual format. The format is:
+   - Bytes 0-1: NumGraphic (or 0x8001 LE marker)
+   - Bytes 2+: Two parallel arrays (compressed sizes, decompressed sizes)
+4. ExpandData.js: Produces all zeros when decompressing csb_dungeon.dat - algorithm implementation needs debugging
+Recommended DAT Files to Use:
+- Dungeon: DAT/dungeon.dat (Dungeon Master) or DAT/dungeonCSBWin.dat 
+- Graphics: Any of graphics.dat, graphicsCSBWin.dat, or csb_graphics.dat

@@ -747,60 +747,6 @@ CSB.TouchWallF1 = function() {
 };
 
 // ========================================
-// Tag 01a148 - Pick From Floor
-// ========================================
-
-CSB.TAG01a148 = function(P1) {
-  var D0W, D1W, D5W, D6W, D7W;
-  var objNID0, objD4;
-  var levitated;
-  
-  D7W = P1;
-  
-  if (CSB.d.HandChar === -1) return;
-  
-  D6W = CSB.d.partyX;
-  D5W = CSB.d.partyY;
-  
-  if (D7W >= 2) {
-    D1W = CSB.d.DeltaX[CSB.d.partyFacing];
-    D6W = D6W + D1W;
-    D1W = CSB.d.DeltaY[CSB.d.partyFacing];
-    D5W = D5W + D1W;
-    
-    objD4 = CSB.FindFirstMonster(D6W, D5W);
-    if (objD4 !== CSB.RNeof) {
-      levitated = objD4.Levitating();
-      if (!levitated) {
-        D0W = CSB.GetOrdinalOfMonsterAtPosition(CSB.GetRecordAddressDB4(objD4), (CSB.d.partyFacing + D7W) & 3);
-        if (D0W !== 0) return;
-      }
-    }
-  }
-  
-  objD4 = CSB.d.rn10574[D7W];
-  objNID0 = objD4.NameIndex();
-  
-  if (objNID0 !== -1) {
-    var cfp = CSB.CreateCursorFilterPacket();
-    cfp.type = CSB.CURSORFILTER_PickFromFloor;
-    cfp.object = objD4.ConvertToInteger();
-    cfp.p1 = CSB.d.LoadedLevel;
-    cfp.p2 = D6W;
-    cfp.p3 = D5W;
-    cfp.p4 = D7W;
-    CSB.CursorFilter(cfp);
-    if (cfp.type === CSB.CURSORFILTER_Cancel) return;
-    
-    CSB.MoveObject(objD4, D6W, D5W, -1, 0, null, null);
-    CSB.d.Word16580 = 1;
-    CSB.ObjectToCursor(objD4, 1);
-  }
-  
-  CSB.d.clockTick = 1;
-};
-
-// ========================================
 // Drop Object
 // ========================================
 
@@ -1762,4 +1708,178 @@ CSB.SearchButtonList = function(buttonList, x, y, buttons) {
   }
   
   return 0;
+};
+
+// ========================================
+// TAG01a148 - Pick Up Object From Floor
+// ========================================
+CSB.TAG01a148 = function(P1) {
+  var D0, D1, D5, D6, D7;
+  var objNID0;
+  var objD4;
+  var levitated;
+  
+  D7W = P1;
+  
+  if (CSB.d.HandChar === -1) return; // owner of cursor
+  
+  D6W = CSB.d.partyX;
+  D5W = CSB.d.partyY;
+  
+  // Check if next square ahead of party
+  if (D7W >= 2) {
+    var D1W = CSB.d.DeltaX[CSB.d.partyFacing];
+    D6W = D6W + D1W;
+    D1W = CSB.d.DeltaY[CSB.d.partyFacing];
+    D5W = D5W + D1W;
+    objD4 = CSB.FindFirstMonster(D6W, D5W);
+    if (objD4 !== CSB.RNeof) {
+      levitated = objD4.Levitating();
+      if (!levitated) {
+        // Check if monster is at the target position
+        var D0W = CSB.GetOrdinalOfMonsterAtPosition(
+          CSB.GetRecordAddressDB4(objD4),
+          (CSB.d.partyFacing + D7W) & 3
+        );
+        if (D0W !== 0) return;
+      }
+    }
+  }
+  
+  objD4 = CSB.d.rn10574[D7W];
+  objNID0 = objD4.NameIndex();
+  
+  if (objNID0 !== -1) {
+    var cfp = {
+      type: CSB.CURSORFILTER_PickFromFloor,
+      object: objD4.ConvertToInteger(),
+      p1: CSB.d.LoadedLevel,
+      p2: D6W,
+      p3: D5W,
+      p4: D7W
+    };
+    
+    if (typeof CSB.CursorFilter === 'function') {
+      CSB.CursorFilter(cfp);
+    }
+    
+    if (cfp.type === CSB.CURSORFILTER_Cancel) return;
+    
+    if (typeof CSB.MoveObject === 'function') {
+      CSB.MoveObject(objD4, D6W, D5W, -1, 0, null, null);
+    }
+    CSB.d.Word16580 = 1;
+    
+    if (typeof CSB.ObjectToCursor === 'function') {
+      CSB.ObjectToCursor(objD4, 1);
+    }
+  }
+  
+  CSB.d.clockTick = 1;
+};
+
+// ========================================
+// TAG01a228 - Drop Object
+// ========================================
+CSB.TAG01a228 = function(pos) {
+  var D0, D1, D5, D6, D7;
+  var objD4;
+  var DB10A3;
+  var timer_16;
+  var dropInAlcove;
+  var w_4;
+  var objNI_2;
+  
+  D7W = pos;
+  
+  if (CSB.d.HandChar === -1) return; // owner of cursor
+  
+  D6W = CSB.d.partyX;
+  D5W = CSB.d.partyY;
+  dropInAlcove = (D7W === 4);
+  if (dropInAlcove) D7W = 2;
+  
+  if (D7W > 1) {
+    D6W = D6W + CSB.d.DeltaX[CSB.d.partyFacing];
+    D5W = D5W + CSB.d.DeltaY[CSB.d.partyFacing];
+  }
+  
+  w_4 = ((CSB.d.partyFacing + D7W) & 3);
+  
+  var cfp = {
+    type: CSB.CURSORFILTER_DropObject,
+    object: CSB.d.objectInHand.ConvertToInteger(),
+    p1: CSB.d.LoadedLevel,
+    p2: D6W,
+    p3: D5W,
+    p4: w_4
+  };
+  
+  if (typeof CSB.CursorFilter === 'function') {
+    CSB.CursorFilter(cfp);
+  }
+  
+  if (cfp.type === CSB.CURSORFILTER_Cancel) return;
+  
+  objD4 = CSB.RemoveObjectFromHand();
+  objD4.pos(w_4);
+  
+  if (typeof CSB.MoveObject === 'function') {
+    CSB.MoveObject(
+      objD4,
+      -1,
+      0,
+      D6W,
+      D5W,
+      null,
+      null
+    );
+  }
+  
+  if (dropInAlcove !== 0) {
+    if (CSB.d.FacingViAltar !== 0) {
+      objNI_2 = objD4.NameIndex();
+      if (objD4.dbType() === 'dbWEAPON' && !CSB.nostalgia_mode) {
+        var db = CSB.GetRecordAddressDB5(objD4);
+        if (db.charges() < CSB.get_default_charges(objNI_2)) {
+          var D0L = CSB.d.Time;
+          timer_16 = {};
+          timer_16.Time = D0L;
+          timer_16.Level = CSB.d.partyLevel;
+          timer_16.Function = CSB.TT.ViAltar;
+          timer_16.timerUByte5 = DB10A3.value();
+          CSB.gameTimers.SetTimer(timer_16);
+        }
+      }
+      
+      if (objNI_2 === 58) { // objNI_Bones_a - bones?
+        var DB10A3 = CSB.GetRecordAddressDB10(objD4);
+        var bonesRecord = new Array(1);
+        if (typeof CSB.CopyChampionBonesRecord === 'function') {
+          CSB.CopyChampionBonesRecord(objD4, bonesRecord);
+        }
+        var character;
+        if (character.CopyCharacter(bonesRecord[0] & 0xffff)) {
+          if (character.HP() === 0) {
+            if (DB10A3.value() === 2) {
+              var D0L = CSB.d.Time;
+              timer_16 = {};
+              timer_16.Time = D0L;
+              timer_16.Level = CSB.d.partyLevel;
+              timer_16.Function = CSB.TT.ViAltar;
+              timer_16.timerUByte5 = DB10A3.value();
+              timer_16.timerUByte6 = D6W; // location
+              timer_16.timerUByte7 = D5W; // location
+              timer_16.timerUByte5 = 0;
+              timer_16.packedPos = w_4;
+              timer_16.packedState = 2;
+              CSB.gameTimers.SetTimer(timer_16);
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  CSB.d.clockTick = 1;
 };

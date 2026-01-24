@@ -10,7 +10,44 @@ function GetBasicGraphicAddress(index) {
   return new Uint8Array(128 * 16);
 }
 
-function DeleteFootprintEntry(index) {}
+function DeleteFootprintEntry(index) {
+  if (!CSB.d || !CSB.d.footprintQueue || index < 0 || index >= CSB.d.footprintQueue.length) {
+    return;
+  }
+  
+  // Remove footprint from queue
+  var footprint = CSB.d.footprintQueue[index];
+  if (footprint) {
+    // Clear footprint at this location
+    if (typeof CSB.ClearFootprint === 'function') {
+      CSB.ClearFootprint(footprint.x, footprint.y, footprint.level);
+    }
+    
+    // Remove from queue
+    CSB.d.footprintQueue[index] = null;
+    
+    // Compact queue if needed
+    var hasNulls = false;
+    for (var i = 0; i < CSB.d.footprintQueue.length; i++) {
+      if (CSB.d.footprintQueue[i] === null) {
+        hasNulls = true;
+        break;
+      }
+    }
+    
+    if (hasNulls) {
+      var newQueue = [];
+      for (var i = 0; i < CSB.d.footprintQueue.length; i++) {
+        if (CSB.d.footprintQueue[i] !== null) {
+          newQueue.push(CSB.d.footprintQueue[i]);
+        }
+      }
+      CSB.d.footprintQueue = newQueue;
+    }
+    
+    console.log('DeleteFootprintEntry: Removed footprint at index ' + index);
+  }
+}
 
 //   TAG015f1e
 function DetermineMastery(chIdx, skill, traceID) {
@@ -338,15 +375,142 @@ function ApplyLimits(min, val, max) {
 }
 
 function AdjustStamina(chIdx, amount) {
-  // Adjust character stamina
+  if (!CSB.d || !CSB.d.hero || chIdx < 0 || chIdx >= CSB.d.NumCharacter) {
+    return;
+  }
+  
+  var character = CSB.d.hero[chIdx];
+  if (!character) return;
+  
+  // Get current stamina
+  var currentStamina = 0;
+  var maxStamina = 100;
+  
+  if (character.Stamina && typeof character.Stamina === 'function') {
+    currentStamina = character.Stamina();
+  } else if (character.stamina !== undefined) {
+    currentStamina = character.stamina;
+  }
+  
+  if (character.MaxStamina && typeof character.MaxStamina === 'function') {
+    maxStamina = character.MaxStamina();
+  } else if (character.maxStamina !== undefined) {
+    maxStamina = character.maxStamina;
+  }
+  
+  // Adjust stamina
+  var newStamina = Math.max(0, Math.min(maxStamina, currentStamina + amount));
+  
+  // Set new stamina
+  if (character.SetStamina && typeof character.SetStamina === 'function') {
+    character.SetStamina(newStamina);
+  } else if (character.stamina !== undefined) {
+    character.stamina = newStamina;
+  }
+  
+  console.log('AdjustStamina: Character ' + chIdx + ' stamina changed by ' + amount + ' to ' + newStamina);
 }
 
 function DamageAllCharacters(damage, unknown1, unknown2) {
-  // Damage all characters
+  if (!CSB.d || !CSB.d.hero || damage <= 0) {
+    return 0;
+  }
+  
+  var totalDamageDealt = 0;
+  
+  for (var i = 0; i < CSB.d.NumCharacter; i++) {
+    var character = CSB.d.hero[i];
+    if (!character || !character.IsAlive) continue;
+    
+    // Check if character is alive
+    var isAlive = true;
+    if (typeof character.IsAlive === 'function') {
+      isAlive = character.IsAlive();
+    } else if (character.isAlive !== undefined) {
+      isAlive = character.isAlive;
+    }
+    
+    if (!isAlive) continue;
+    
+    // Get current health
+    var currentHealth = 0;
+    var maxHealth = 100;
+    
+    if (character.Health && typeof character.Health === 'function') {
+      currentHealth = character.Health();
+    } else if (character.health !== undefined) {
+      currentHealth = character.health;
+    }
+    
+    if (character.MaxHealth && typeof character.MaxHealth === 'function') {
+      maxHealth = character.MaxHealth();
+    } else if (character.maxHealth !== undefined) {
+      maxHealth = character.maxHealth;
+    }
+    
+    // Apply damage (could be modified by armor, resistances, etc.)
+    var actualDamage = damage;
+    
+    // Apply damage
+    var newHealth = Math.max(0, currentHealth - actualDamage);
+    
+    // Set new health
+    if (character.SetHealth && typeof character.SetHealth === 'function') {
+      character.SetHealth(newHealth);
+    } else if (character.health !== undefined) {
+      character.health = newHealth;
+    }
+    
+    totalDamageDealt += actualDamage;
+    
+    // Check if character died
+    if (newHealth <= 0 && isAlive) {
+      if (character.SetAlive && typeof character.SetAlive === 'function') {
+        character.SetAlive(false);
+      } else if (character.isAlive !== undefined) {
+        character.isAlive = false;
+      }
+      console.log('DamageAllCharacters: Character ' + i + ' has died');
+    }
+    
+    console.log('DamageAllCharacters: Character ' + i + ' took ' + actualDamage + ' damage, health now ' + newHealth);
+  }
+  
+  // Trigger character state redraw
+  if (typeof CSB.DrawAllCharacterState === 'function') {
+    CSB.DrawAllCharacterState();
+  }
+  
+  return totalDamageDealt;
 }
 
 function DrawAllCharacterState() {
-  // Draw all character state displays
+  if (!CSB.d || !CSB.d.hero) {
+    return;
+  }
+  
+  // Redraw all character portraits and status displays
+  for (var i = 0; i < CSB.d.NumCharacter; i++) {
+    var character = CSB.d.hero[i];
+    if (!character) continue;
+    
+    // Draw character portrait
+    if (typeof CSB.DrawCharacterPortrait === 'function') {
+      CSB.DrawCharacterPortrait(i);
+    }
+    
+    // Draw character stats
+    if (typeof CSB.DrawCharacterStats === 'function') {
+      CSB.DrawCharacterStats(i);
+    }
+  }
+  
+  // Update UI
+  if (typeof CSB.Invalidate === 'function') {
+    CSB.Invalidate();
+  }
+  
+  console.log('DrawAllCharacterState: Redrawn all character states');
 }
 
 // Export to CSB namespace

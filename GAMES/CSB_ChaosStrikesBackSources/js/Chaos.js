@@ -515,13 +515,60 @@ function GetSubString(P1, P2, P3) {
   return null;
 }
 
-// Stub functions for dependencies (to be implemented later)
-function TAG007f64(size, memType) { return null; }
-function ObjHandle2ObjData(handle) { return null; }
-function DecrementReferenceCount(handle) {}
-function TAG007f92(handle) {}
-function TAG007e42(count, ratio) {}
-function TAG007f54() {}
+// Simple handle-based memory management for JavaScript
+var handleTable = [];
+var nextHandleId = 1;
+
+// Initialize handle system
+function TAG007e42(count, ratio) {
+  handleTable = [];
+  nextHandleId = 1;
+}
+
+// Cleanup handle system
+function TAG007f54() {
+  handleTable = [];
+  nextHandleId = 1;
+}
+
+// Allocate memory and return handle
+function TAG007f64(size, memType) {
+  var handleId = nextHandleId++;
+  var data = new Uint8Array(size);
+  var handle = {
+    id: handleId,
+    data: data,
+    refCount: 0,
+    memType: memType
+  };
+  handleTable[handleId] = handle;
+  return handleId;
+}
+
+// Get object data from handle
+function ObjHandle2ObjData(handle) {
+  var h = handleTable[handle];
+  if (h) {
+    h.refCount++;
+    return h.data;
+  }
+  return null;
+}
+
+// Decrement reference count
+function DecrementReferenceCount(handle) {
+  var h = handleTable[handle];
+  if (h && h.refCount > 0) {
+    h.refCount--;
+  }
+}
+
+// Free handle
+function TAG007f92(handle) {
+  if (handleTable[handle]) {
+    delete handleTable[handle];
+  }
+}
 
 // Utility function: LE32 (Little Endian 32-bit)
 function LE32(value) {
