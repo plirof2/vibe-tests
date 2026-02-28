@@ -1,0 +1,33 @@
+Δίαβασε οο TPE_for_agents.md .
+
+
+------------------
+Το αρχείο PDF ΤΠΕ_2025-2026_Οδηγίες διδασκαλίας.pdf περιέχει οδηγίες διδασκαίας του μαθήματος Τεχνολογίας και Πληροφορικής για Δημοτικά σχολεία. Θέλω να το διαβάσεις και να μετάφέρεις όλες τις πληροφορίες που περιέχει στο αρχείο TPE_for_agents.md σε μορφή που μπορείς να κατανοείες πιο εύκολα από το PDF. Σκοπέυω το TPE_for_agents.md να το χρησιμοποιώ σε νέες συζητήσεις με άλλους AI agents και μοντέλα.
+
+-----------
+1. Should I preserve the exact PDF formatting (fonts, spacing, etc.) or just the text content? This is not for human to read ,so fonts etc are not needed.This will be read from AI agents. 
+2. Are there specific sections or details you consider most critical to preserve?preserve everyhting . This will be a complete replacement that will be read from AI agents -without the PDF file available)
+3. How would you like tables, diagrams, or special formatting handled? This will be read bt AI agents so choose the best format that will make the agent understand. Maybe add some reading instructions (for the Ai agents) at the start that will help agents understand how to process this file.
+-----------
+θέλω να μου ετοιμάσεις 6 αρχεία με ονόματα class1.txt ως class6.txt . Μέσα θέλω να μου γράψεις ένα πρόγραμμα 30 ωρών συμφωνα με το πρόγραμα σπουδών . Τα αρχεία θα είναι comma seperated αλλά αντί για κόμμα θα χωρίζονται με τους χαρακτήρεσ ||.
+
+
+-----------
+Τα αρχεία με ονόματα class1.txt ως class6.txt είναι προγράμματα 30 ωρών συμφωνα με το πρόγραμα σπουδών (TPE2025-26_for_agents.md).  Τα αρχεία είναι comma seperated αλλά αντί για κόμμα θα χωρίζονται με τους χαρακτήρες ||.
+
+
+Θέλω να αλλάξεις την σειρά των μαθημάτων στις τάξεις για να ικανοποιήσεις αυτό: Θέλω τα κοινά μαθήματα των τάξεων να τα μεταφέρεις σε ίδιες εβδομάδες/ώρες. 
+
+Σημείωση: τα μαθήματα θα παραμέινουν τα ίδια ακριβως απλά σου λέω αν αλλάξεις την σειράτους για να συμπέσει η αρχη ίδιων θεματικών ενοτήτων ανά τάξη την ίδια εβδομάδα.
+
+
+
+-----------
+
+----------------------
+
+-----------
+
+-----------
+
+----------------------

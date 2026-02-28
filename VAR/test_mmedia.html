@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Mic & Camera Test - Local</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<style>
+  body {
+    font-family: -apple-system, BlinkMacOSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  h1 {
+    text-align: center;
+    color: #2c3e50;
+  }
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .btn {
+    padding: 12px 24px;
+    font-size: 16px;
+    margin: 8px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    background: #3498db;
+    transition: 0.2s;
+  }
+  .btn:hover:not(:disabled) {
+    background: #2980b9;
+  }
+  .btn-danger {
+    background: #e74c3c;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #c0392b;
+  }
+  #video {
+    width: 100%;
+    max-width: 640px;
+    border-radius: 8px;
+    background: #000;
+  }
+  #visualizer {
+    width: 100%;
+    height: 120px;
+    background: #000;
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+  .status {
+    margin: 12px 0;
+    font-weight: bold;
+  }
+  .good { color: #27ae60; }
+  .bad  { color: #e74c3c; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Mic & Camera Quick Test</h1>
+
+  <!-- CAMERA -->
+  <div class="section">
+    <h2>📷 Camera Test</h2>
+    <div>
+      <button class="btn" id="startCam">Start Camera</button>
+      <button class="btn btn-danger" id="stopCam" disabled>Stop Camera</button>
+    </div>
+    
+    <div class="status" id="camStatus">Status: Not started</div>
+    
+    <video id="video" autoplay playsinline muted></video>
+  </div>
+
+  <!-- MICROPHONE -->
+  <div class="section">
+    <h2>🎤 Microphone Test</h2>
+    <div>
+      <button class="btn" id="startMic">Start Microphone</button>
+      <button class="btn btn-danger" id="stopMic" disabled>Stop Microphone</button>
+    </div>
+    
+    <div class="status" id="micStatus">Status: Not started</div>
+    
+    <canvas id="visualizer"></canvas>
+  </div>
+</div>
+
+<script>
+// ===================== CAMERA =====================
+const video = document.getElementById('video');
+const startCamBtn = document.getElementById('startCam');
+const stopCamBtn = document.getElementById('stopCam');
+const camStatus = document.getElementById('camStatus');
+
+let stream = null;
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ 
+      video: true,
+      audio: false 
+    });
+    
+    video.srcObject = stream;
+    camStatus.textContent = "Status: Camera is working ✓";
+    camStatus.className = "status good";
+    
+    startCamBtn.disabled = true;
+    stopCamBtn.disabled = false;
+  } catch (err) {
+    camStatus.textContent = "Error: " + err.message;
+    camStatus.className = "status bad";
+    console.error(err);
+  }
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+    video.srcObject = null;
+    
+    startCamBtn.disabled = false;
+    stopCamBtn.disabled = true;
+    camStatus.textContent = "Status: Camera stopped";
+    camStatus.className = "status";
+  }
+}
+
+startCamBtn.onclick = startCamera;
+stopCamBtn.onclick = stopCamera;
+
+
+// ===================== MICROPHONE + VISUALIZER =====================
+const startMicBtn = document.getElementById('startMic');
+const stopMicBtn = document.getElementById('stopMic');
+const micStatus = document.getElementById('micStatus');
+const canvas = document.getElementById('visualizer');
+const ctx = canvas.getContext('2d');
+
+let audioContext = null;
+let analyser = null;
+let micStream = null;
+let animationFrameId = null;
+
+function draw() {
+  if (!analyser) return;
+  
+  const bufferLength = analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufferLength);
+  analyser.getByteTimeDomainData(dataArray);
+  
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#00ff9d';
+  ctx.beginPath();
+  
+  const sliceWidth = canvas.width / bufferLength;
+  let x = 0;
+  
+  for(let i = 0; i < bufferLength; i++) {
+    const v = dataArray[i] / 128.0;
+    const y = v * canvas.height / 2;
+    
+    if(i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+    x += sliceWidth;
+  }
+  
+  ctx.lineTo(canvas.width, canvas.height/2);
+  ctx.stroke();
+  
+  animationFrameId = requestAnimationFrame(draw);
+}
+
+async function startMic() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ 
+      audio: true,
+      video: false 
+    });
+    
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioContext.createMediaStreamSource(micStream);
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 2048;
+    source.connect(analyser);
+    
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    
+    draw();
+    
+    micStatus.textContent = "Status: Microphone is working ✓ (speak!)";
+    micStatus.className = "status good";
+    
+    startMicBtn.disabled = true;
+    stopMicBtn.disabled = false;
+  } catch (err) {
+    micStatus.textContent = "Error: " + err.message;
+    micStatus.className = "status bad";
+    console.error(err);
+  }
+}
+
+function stopMic() {
+  if (micStream) {
+    micStream.getTracks().forEach(track => track.stop());
+    micStream = null;
+  }
+  if (audioContext) {
+    audioContext.close();
+    audioContext = null;
+  }
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+  }
+  
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  startMicBtn.disabled = false;
+  stopMicBtn.disabled = true;
+  micStatus.textContent = "Status: Microphone stopped";
+  micStatus.className = "status";
+}
+
+startMicBtn.onclick = startMic;
+stopMicBtn.onclick = stopMic;
+
+// Clean up on page leave/reload
+window.addEventListener('beforeunload', () => {
+  stopCamera();
+  stopMic();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphics.css Viewer</title>
+    <link rel="stylesheet" href="graphics.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: #4a9eff;
+            margin: 30px 0 15px 0;
+            border-bottom: 2px solid #4a9eff;
+            padding-bottom: 5px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .graphics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 20px;
+        }
+        
+        .graphic-item {
+            background: #16213e;
+            border: 2px solid #0f3460;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .graphic-item:hover {
+            transform: scale(1.05);
+            border-color: #ffd700;
+        }
+        
+        .graphic-preview {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 10px;
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a1a;
+            border: 2px solid #2c3e50;
+        }
+        
+        .graphic-name {
+            font-size: 11px;
+            color: #aaa;
+            word-break: break-word;
+            line-height: 1.3;
+            font-weight: bold;
+        }
+        
+        .graphic-category {
+            font-size: 9px;
+            color: #666;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .error {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: #0f3460;
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>graphics.css Graphics Viewer</h1>
+    
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="tile-count">-</div>
+            <div class="stat-label">Tile Types</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="category-count">-</div>
+            <div class="stat-label">Categories</div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>All CSS Graphics from graphics.css</h2>
+        <div id="graphics-container" class="graphics-grid">
+            <div class="loading">Loading graphics.css...</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadGraphicsCSS() {
+            const container = document.getElementById('graphics-container');
+            const tileCountEl = document.getElementById('tile-count');
+            const categoryCountEl = document.getElementById('category-count');
+            
+            try {
+                const response = await fetch('graphics.css');
+                const content = await response.text();
+                
+                const graphics = parseCSSGraphics(content);
+                
+                container.innerHTML = '';
+                tileCountEl.textContent = graphics.length;
+                
+                const categories = new Set(graphics.map(g => g.category));
+                categoryCountEl.textContent = categories.size;
+                
+                if (graphics.length === 0) {
+                    container.innerHTML = '<div class="error">No CSS graphics found</div>';
+                    return;
+                }
+                
+                graphics.forEach(graphic => {
+                    const item = createGraphicItem(graphic);
+                    container.appendChild(item);
+                });
+                
+            } catch (error) {
+                container.innerHTML = '<div class="error">Error loading graphics.css: ' + error.message + '</div>';
+                tileCountEl.textContent = '0';
+                categoryCountEl.textContent = '0';
+            }
+        }
+        
+        function parseCSSGraphics(content) {
+            const graphics = [];
+            const processedClasses = new Set();
+            const simpleTileTypes = ['empty', 'hidden', 'treasure', 'key', 'exit'];
+            
+            // Find all .tile.*.revealed selectors
+            const regex = /\.tile((?:\.[\w-]+)+)\.revealed\s*\{/g;
+            let match;
+            
+            while ((match = regex.exec(content)) !== null) {
+                const selector = match[1];
+                const classList = selector.split('.').filter(c => c.length > 0);
+                
+                // Build full className as CSS expects it: .tile.enemy.goblin.revealed
+                const fullSelector = '.tile.' + classList.join('.') + '.revealed';
+                
+                if (processedClasses.has(fullSelector)) continue;
+                processedClasses.add(fullSelector);
+                
+                // Check if this tile has child elements defined in CSS
+                const hasChildren = checkTileHasChildren(content, fullSelector);
+                
+                if (!hasChildren) {
+                    const isSimpleTile = simpleTileTypes.some(t => classList.includes(t));
+                    if (!isSimpleTile) continue;
+                }
+                
+                const name = determineTileName(classList);
+                const category = determineTileCategory(classList);
+                
+                graphics.push({
+                    name: name,
+                    classList: classList,
+                    category: category
+                });
+            }
+            
+            return graphics;
+        }
+        
+        function checkTileHasChildren(content, parentSelector) {
+            // Check if there's a rule like .tile.xxx > .child
+            const childRegex = new RegExp(escapeRegex(parentSelector) + '\\s*>\\s*\\.([\\w-]+)');
+            return childRegex.test(content);
+        }
+        
+        function escapeRegex(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+        
+        function determineTileName(classList) {
+            const nameMap = {
+                'goblin': 'goblin',
+                'skeleton': 'skeleton',
+                'zombie': 'zombie',
+                'treasure': 'treasure',
+                'key': 'key',
+                'exit': 'exit',
+                'hidden': 'hidden',
+                'empty': 'empty',
+                'fire': 'fire',
+                'ice': 'ice',
+                'lightning': 'lightning',
+                'healing': 'healing'
+            };
+            
+            for (const cls of classList) {
+                if (nameMap[cls]) {
+                    if (classList.includes('weapon')) return 'weapon (' + cls + ')';
+                    if (classList.includes('shield')) return 'shield (' + cls + ')';
+                    if (classList.includes('wand')) return 'wand (' + cls + ')';
+                    return nameMap[cls];
+                }
+            }
+            
+            // Check for common/rare/legendary
+            if (classList.includes('common') || classList.includes('rare') || classList.includes('legendary')) {
+                const type = classList.find(c => ['weapon', 'shield', 'wand'].includes(c));
+                const rarity = classList.find(c => ['common', 'rare', 'legendary'].includes(c));
+                if (type && rarity) return type + ' (' + rarity + ')';
+            }
+            
+            return classList[classList.length - 1] || 'tile';
+        }
+        
+        function determineTileCategory(classList) {
+            const typeMap = {
+                'enemy': 'Enemy',
+                'weapon': 'Weapon',
+                'shield': 'Shield',
+                'wand': 'Wand',
+                'potion': 'Potion',
+                'treasure': 'Treasure',
+                'key': 'Item',
+                'exit': 'Location',
+                'hidden': 'Hidden',
+                'empty': 'Empty'
+            };
+            
+            for (const cls of classList) {
+                if (typeMap[cls]) return typeMap[cls];
+            }
+            
+            return 'Tile';
+        }
+        
+        function createGraphicItem(graphic) {
+            const item = document.createElement('div');
+            item.className = 'graphic-item';
+            
+            const preview = document.createElement('div');
+            preview.className = 'graphic-preview';
+            
+            // Create the tile div with all classes matching CSS selector
+            const graphicDiv = document.createElement('div');
+            graphicDiv.classList.add('tile');
+            graphic.classList.forEach(cls => graphicDiv.classList.add(cls));
+            graphicDiv.classList.add('revealed');
+            graphicDiv.setAttribute('data-label', graphic.name.toUpperCase());
+            
+            // Add child elements based on CSS rules
+            addChildrenForTile(graphicDiv, graphic.classList);
+            
+            preview.appendChild(graphicDiv);
+            
+            const nameLabel = document.createElement('div');
+            nameLabel.className = 'graphic-name';
+            nameLabel.textContent = graphic.name;
+            
+            const categoryLabel = document.createElement('div');
+            categoryLabel.className = 'graphic-category';
+            categoryLabel.textContent = graphic.category;
+            
+            item.appendChild(preview);
+            item.appendChild(nameLabel);
+            item.appendChild(categoryLabel);
+            
+            return item;
+        }
+        
+        function addChildrenForTile(tileDiv, classList) {
+            const childrenMap = {
+                'treasure': ['chest-body', 'chest-lid', 'chest-lock'],
+                'key': ['key-ring', 'key-shaft', 'key-head', 'key-teeth'],
+                'exit': ['door-frame', 'door', 'door-handle'],
+                'goblin': ['goblin-head', 'goblin-ears', 'goblin-body', 'goblin-eyes', 'goblin-brows', 'goblin-mouth', 'goblin-arms', 'goblin-legs'],
+                'skeleton': ['skeleton-skull', 'skeleton-eyes', 'skeleton-ribcage', 'skeleton-arms', 'skeleton-legs', 'skeleton-glow'],
+                'zombie': ['zombie-head', 'zombie-clothes', 'zombie-arms', 'zombie-legs', 'zombie-eyes', 'zombie-mouth'],
+                'common': ['axe-blade', 'axe-edge', 'axe-handle'],
+                'rare': ['axe-blade', 'axe-edge', 'axe-handle'],
+                'legendary': ['axe-blade', 'axe-edge', 'axe-handle'],
+                'fire': ['wand-shaft', 'wand-gem'],
+                'ice': ['wand-shaft', 'wand-gem'],
+                'lightning': ['wand-shaft', 'wand-gem'],
+                'healing': ['wand-shaft', 'wand-gem']
+            };
+            
+            // Find which children to add based on classList
+            for (const cls of classList) {
+                if (childrenMap[cls]) {
+                    childrenMap[cls].forEach(childClass => {
+                        const child = document.createElement('div');
+                        child.className = childClass;
+                        tileDiv.appendChild(child);
+                    });
+                }
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadGraphicsCSS);
+    </script>
+</body>
+</html>

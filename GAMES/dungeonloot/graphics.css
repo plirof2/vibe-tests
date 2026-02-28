@@ -1,0 +1,1221 @@
+/* 8-Bit Pixel Art Graphics for Dungeon Loot */
+/* Enhanced detailed graphics with valid CSS */
+
+/* Base tile styling */
+.tile {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    overflow: visible;
+    min-height: 80px;
+    min-width: 80px;
+}
+
+/* ===== HIDDEN TILES ===== */
+
+/* Hidden Tile - Stone texture */
+.tile:not(.revealed) {
+    background: 
+        repeating-linear-gradient(
+            45deg,
+            #5a6c7d 0px,
+            #5a6c7d 4px,
+            #4a5c6d 4px,
+            #4a5c6d 8px
+        ),
+        #4a5c6d;
+    border: 3px solid #2c3e50;
+    animation: stoneBreath 4s ease-in-out infinite;
+}
+
+@keyframes stoneBreath {
+    0%, 100% { 
+        background: 
+            repeating-linear-gradient(
+                45deg,
+                #5a6c7d 0px,
+                #5a6c7d 4px,
+                #4a5c6d 4px,
+                #4a5c6d 8px
+            ),
+            #4a5c6d;
+    }
+    50% { 
+        background: 
+            repeating-linear-gradient(
+                45deg,
+                #6a7c8d 0px,
+                #6a7c8d 4px,
+                #5a6c7d 4px,
+                #5a6c7d 8px
+            ),
+            #5a6c7d;
+    }
+}
+
+.tile:not(.revealed)::after {
+    content: '?';
+    position: absolute;
+    font-size: 2em;
+    color: rgba(255,255,255,0.3);
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+/* ===== TEXT LABELS ===== */
+
+/* Text labels for all revealed tiles */
+.tile.revealed::before {
+    content: attr(data-label);
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 
+        2px 2px 3px rgba(0,0,0,1),
+        -1px -1px 2px rgba(0,0,0,1),
+        1px -1px 2px rgba(0,0,0,1),
+        -1px 1px 2px rgba(0,0,0,1),
+        0 0 8px rgba(0,0,0,0.9),
+        0 0 12px rgba(0,0,0,0.7);
+    font-family: 'Arial Black', Arial, sans-serif;
+    z-index: 100;
+    white-space: nowrap;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+/* ===== EMPTY TILE ===== */
+
+.tile.empty.revealed {
+    background: 
+        radial-gradient(circle at 20% 30%, #3d4f5f 1px, transparent 1px),
+        radial-gradient(circle at 60% 70%, #3d4f5f 1px, transparent 1px),
+        radial-gradient(circle at 80% 20%, #3d4f5f 1px, transparent 1px),
+        radial-gradient(circle at 30% 80%, #4a5c6d 2px, transparent 2px),
+        radial-gradient(circle at 70% 20%, #4a5c6d 2px, transparent 2px),
+        #5a6c7d;
+    border: 2px solid #2c3e50;
+}
+
+.tile.empty.revealed::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 15px;
+    height: 15px;
+    background: #4a5c6d;
+    border-radius: 3px;
+    box-shadow: 
+        inset -2px -2px 4px rgba(0,0,0,0.3),
+        0 0 5px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+
+/* ===== TREASURE TILE ===== */
+
+.tile.treasure.revealed {
+    background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+    border: 3px solid #4a3f35;
+}
+
+/* Main chest body */
+.tile.treasure.revealed > .chest-body {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70%;
+    height: 55%;
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            #FFD700 0px,
+            #FFD700 6px,
+            #DAA520 6px,
+            #DAA520 12px
+        ),
+        linear-gradient(to bottom, #FFD700 0%, #FFA500 30%, #DAA520 50%, #B8860B 70%, #8B4513 100%);
+    border: 4px solid #5c4033;
+    border-radius: 4px 4px 8px 8px;
+    box-shadow: 
+        inset 0 -4px 8px rgba(0,0,0,0.4),
+        0 0 15px rgba(255, 215, 0, 0.7),
+        inset 2px 2px 4px rgba(255,255,255,0.3);
+    z-index: 1;
+}
+
+/* Chest lid */
+.tile.treasure.revealed > .chest-lid {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 20%;
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            #B8860B 0px,
+            #B8860B 4px,
+            #8B4513 4px,
+            #8B4513 8px
+        ),
+        linear-gradient(to bottom, #8B4513 0%, #654321 100%);
+    border-radius: 50% 50% 0 0;
+    border-bottom: 3px solid #5c4033;
+    z-index: 2;
+}
+
+/* Chest lock */
+.tile.treasure.revealed > .chest-lock {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 18%;
+    height: 20%;
+    background: 
+        radial-gradient(circle, #8B4513 0%, #5c4033 70%, #3d2817 100%);
+    border-radius: 50%;
+    border: 3px solid #FFD700;
+    box-shadow: 
+        0 0 6px rgba(255, 215, 0, 0.6),
+        inset 0 0 3px rgba(0,0,0,0.4);
+    z-index: 3;
+}
+
+/* Lock keyhole */
+.tile.treasure.revealed > .chest-lock::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 8px;
+    background: #3d2817;
+    border-radius: 50% 50% 0 0;
+    z-index: 4;
+}
+
+/* ===== KEY TILE ===== */
+
+.tile.key.revealed {
+    background: linear-gradient(135deg, #8b7355 0%, #6b5344 100%);
+    border: 3px solid #5c4a32;
+}
+
+/* Key ring */
+.tile.key.revealed > .key-ring {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30%;
+    height: 30%;
+    background: 
+        radial-gradient(circle, #FFD700 0%, #B8860B 70%, #8B6914 100%);
+    border-radius: 50%;
+    border: 3px solid #DAA520;
+    box-shadow: 
+        inset 2px 2px 4px rgba(255,255,255,0.3),
+        0 0 6px rgba(255, 215, 0, 0.6);
+    z-index: 1;
+}
+
+/* Key shaft */
+.tile.key.revealed > .key-shaft {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12%;
+    height: 40%;
+    background: linear-gradient(to right, #B8860B 0%, #FFD700 50%, #B8860B 100%);
+    border-radius: 3px;
+    z-index: 1;
+}
+
+/* Key head */
+.tile.key.revealed > .key-head {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20%;
+    height: 8%;
+    background: linear-gradient(to bottom, #FFD700 0%, #DAA520 100%);
+    border-radius: 2px;
+    z-index: 2;
+}
+
+/* Key teeth */
+.tile.key.revealed > .key-teeth {
+    position: absolute;
+    top: 75%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8%;
+    height: 15%;
+    background: #FFD700;
+    border-radius: 0 0 2px 2px;
+    z-index: 2;
+}
+
+/* ===== EXIT TILE ===== */
+
+.tile.exit.revealed {
+    background: linear-gradient(135deg, #3d2817 0%, #2c1e14 100%);
+    border: 3px solid #2c1e14;
+}
+
+/* Door frame */
+.tile.exit.revealed > .door-frame {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    height: 80%;
+    border: 3px solid #8b6914;
+    border-radius: 6px 6px 2px 2px;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.3);
+    z-index: 1;
+}
+
+/* Door */
+.tile.exit.revealed > .door {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 65%;
+    height: 70%;
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            #5c4033 0px,
+            #5c4033 8px,
+            #4a3328 8px,
+            #4a3328 16px
+        ),
+        linear-gradient(135deg, #5c4033 0%, #3d2817 100%);
+    border-radius: 5px 5px 0 0;
+    box-shadow: 
+        inset -4px -4px 8px rgba(0,0,0,0.5),
+        inset 2px 2px 4px rgba(255,255,255,0.1);
+    z-index: 2;
+}
+
+/* Door handle */
+.tile.exit.revealed > .door-handle {
+    position: absolute;
+    top: 60%;
+    right: 20%;
+    width: 12%;
+    height: 15%;
+    background: radial-gradient(circle, #FFD700 0%, #B8860B 70%, #8B6914 100%);
+    border-radius: 50%;
+    border: 2px solid #DAA520;
+    box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+    z-index: 3;
+}
+
+/* ===== ENEMY SPRITES ===== */
+
+/* Goblin */
+.tile.enemy.goblin.revealed {
+    background: radial-gradient(circle at 30% 30%, #3a8f32 0%, #2d5a27 100%);
+    border: 3px solid #1e4620;
+}
+
+/* Goblin head */
+.tile.enemy.goblin.revealed > .goblin-head {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 45%;
+    height: 35%;
+    background: 
+        radial-gradient(ellipse at 30% 30%, #4aaf42 0%, #3a9f32 40%, #2d8f27 100%);
+    border-radius: 50% 50% 40% 40%;
+    box-shadow: 
+        inset -3px -3px 6px rgba(0,0,0,0.4),
+        inset 2px 2px 4px rgba(255,255,255,0.2);
+    z-index: 2;
+}
+
+/* Goblin ears */
+.tile.enemy.goblin.revealed > .goblin-ears {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    height: 15%;
+    background: 
+        radial-gradient(circle at 15% 50%, #3a8f32 0%, #2d7a27 100%),
+        radial-gradient(circle at 85% 50%, #3a8f32 0%, #2d7a27 100%);
+    z-index: 3;
+}
+
+/* Goblin body */
+.tile.enemy.goblin.revealed > .goblin-body {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 55%;
+    height: 30%;
+    background: 
+        linear-gradient(to bottom, #3a9f32 0%, #2d8f27 50%, #1d7f27 100%);
+    border-radius: 30% 30% 10% 10%;
+    box-shadow: inset -3px -3px 6px rgba(0,0,0,0.4);
+    z-index: 1;
+}
+
+/* Goblin eyes */
+.tile.enemy.goblin.revealed > .goblin-eyes {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 12%;
+    background: 
+        radial-gradient(circle at 30% 50%, #ff0000 5px, transparent 5px),
+        radial-gradient(circle at 70% 50%, #ff0000 5px, transparent 5px);
+    z-index: 4;
+}
+
+/* Goblin eyebrows */
+.tile.enemy.goblin.revealed > .goblin-brows {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 45%;
+    height: 6%;
+    background: 
+        linear-gradient(135deg, transparent 0%, transparent 45%, #1e4620 45%, #1e4620 55%, transparent 55%, transparent 100%);
+    z-index: 4;
+}
+
+/* Goblin mouth */
+.tile.enemy.goblin.revealed > .goblin-mouth {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30%;
+    height: 12%;
+    background: #1e4620;
+    border-radius: 0 0 50% 50%;
+    z-index: 4;
+}
+
+/* Goblin arms */
+.tile.enemy.goblin.revealed > .goblin-arms {
+    position: absolute;
+    top: 58%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    height: 12%;
+    background: 
+        linear-gradient(to right, #1d7f27 0%, #2d8f27 50%, #1d7f27 100%);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+/* Goblin legs */
+.tile.enemy.goblin.revealed > .goblin-legs {
+    position: absolute;
+    top: 82%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 15%;
+    background: 
+        linear-gradient(to right, #1d7f27 0%, #2d8f27 50%, #1d7f27 100%);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+/* Skeleton */
+.tile.enemy.skeleton.revealed {
+    background: radial-gradient(circle at 30% 30%, #c8d8e8 0%, #a8b8c8 100%);
+    border: 3px solid #8a98a8;
+}
+
+/* Skeleton skull */
+.tile.enemy.skeleton.revealed > .skeleton-skull {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 35%;
+    background: 
+        radial-gradient(ellipse at 30% 30%, #f8f8f8 0%, #e8e8e8 40%, #c8c8c8 100%);
+    border-radius: 45% 45% 55% 55%;
+    box-shadow: 
+        inset -3px -3px 6px rgba(0,0,0,0.3),
+        inset 2px 2px 4px rgba(255,255,255,0.4);
+    z-index: 2;
+}
+
+/* Skeleton eye sockets */
+.tile.enemy.skeleton.revealed > .skeleton-eyes {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    height: 15%;
+    background: 
+        radial-gradient(ellipse at 30% 50%, #1a1a2e 0%, #0a0a1e 100%),
+        radial-gradient(ellipse at 70% 50%, #1a1a2e 0%, #0a0a1e 100%);
+    z-index: 3;
+}
+
+/* Skeleton ribcage */
+.tile.enemy.skeleton.revealed > .skeleton-ribcage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    height: 35%;
+    background: 
+        linear-gradient(90deg, #e8e8e8 0%, #d8d8d8 25%, #e8e8e8 50%, #d8d8d8 75%, #e8e8e8 100%);
+    border-radius: 30% 30% 20% 20%;
+    box-shadow: inset -3px -3px 6px rgba(0,0,0,0.3);
+    z-index: 1;
+}
+
+/* Skeleton arms */
+.tile.enemy.skeleton.revealed > .skeleton-arms {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 65%;
+    height: 10%;
+    background: 
+        linear-gradient(to right, #d8d8d8 0%, #f8f8f8 50%, #d8d8d8 100%);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+/* Skeleton legs */
+.tile.enemy.skeleton.revealed > .skeleton-legs {
+    position: absolute;
+    top: 80%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35%;
+    height: 15%;
+    background: 
+        linear-gradient(to right, #d8d8d8 0%, #e8e8e8 50%, #d8d8d8 100%);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+/* Skeleton glowing eyes */
+.tile.enemy.skeleton.revealed > .skeleton-glow {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 45%;
+    height: 15%;
+    background: 
+        radial-gradient(circle at 30% 50%, #ff4444 4px, transparent 4px),
+        radial-gradient(circle at 70% 50%, #ff4444 4px, transparent 4px);
+    z-index: 4;
+}
+
+/* Zombie */
+.tile.enemy.zombie.revealed {
+    background: radial-gradient(circle at 30% 30%, #3a5f4a 0%, #2e4f3e 100%);
+    border: 3px solid #1e3f2e;
+}
+
+/* Zombie head */
+.tile.enemy.zombie.revealed > .zombie-head {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 35%;
+    background: 
+        radial-gradient(ellipse at 30% 30%, #4a7f5a 0%, #3a6f4a 40%, #2a5f3a 100%);
+    border-radius: 45% 45% 55% 55%;
+    box-shadow: 
+        inset -3px -3px 6px rgba(0,0,0,0.5),
+        inset 2px 2px 4px rgba(255,255,255,0.1);
+    z-index: 2;
+}
+
+/* Zombie tattered clothes */
+.tile.enemy.zombie.revealed > .zombie-clothes {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    height: 35%;
+    background: 
+        linear-gradient(135deg, #4a4a5a 0%, #3a3a4a 50%, #2a2a3a 100%);
+    border-radius: 20% 20% 30% 30%;
+    clip-path: polygon(0% 0%, 100% 0%, 95% 40%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 5% 40%);
+    z-index: 1;
+}
+
+/* Zombie arms */
+.tile.enemy.zombie.revealed > .zombie-arms {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 65%;
+    height: 12%;
+    background: 
+        linear-gradient(to right, #2a2a3a 0%, #3a3a4a 50%, #2a2a3a 100%);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+/* Zombie legs */
+.tile.enemy.zombie.revealed > .zombie-legs {
+    position: absolute;
+    top: 80%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35%;
+    height: 15%;
+    background: 
+        linear-gradient(to right, #2a2a3a 0%, #3a3a4a 50%, #2a2a3a 100%);
+    border-radius: 5px;
+    z-index: 1;
+}
+
+/* Zombie red glowing eyes */
+.tile.enemy.zombie.revealed > .zombie-eyes {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    height: 18%;
+    background: 
+        radial-gradient(circle at 30% 50%, #ff2222 5px, transparent 5px),
+        radial-gradient(circle at 70% 50%, #ff2222 5px, transparent 5px);
+    z-index: 3;
+}
+
+/* Zombie mouth */
+.tile.enemy.zombie.revealed > .zombie-mouth {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 25%;
+    height: 10%;
+    background: #1a2a1a;
+    border-radius: 0 0 50% 50%;
+    z-index: 3;
+}
+
+/* ===== ENEMY STATS OVERLAY ===== */
+
+/* Stats overlay positioned at top of enemy graphics */
+.tile.enemy.revealed > .enemy-stats-overlay {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    z-index: 20;
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+    letter-spacing: 0.5px;
+}
+
+/* HP stat text */
+.tile.enemy.revealed > .enemy-stats-overlay > .enemy-hp {
+    color: #ff6b6b;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+}
+
+/* Attack stat text */
+.tile.enemy.revealed > .enemy-stats-overlay > .enemy-atk {
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+}
+
+/* ===== WEAPON TILES ===== */
+
+.tile.weapon.revealed {
+    background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+    border: 3px solid #0a0a0a;
+}
+
+/* Common Axe */
+.tile.weapon.common.revealed > .axe-blade {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70%;
+    height: 60%;
+    background: 
+        linear-gradient(90deg, #8B4513 0%, #A0522D 25%, #8B4513 50%, #A0522D 75%, #8B4513 100%);
+    border-radius: 50% 15% 15% 50% / 15% 50% 50% 15%;
+    box-shadow: 
+        0 0 12px rgba(139, 69, 19, 0.8),
+        inset -3px -3px 6px rgba(0,0,0,0.5),
+        inset 2px 2px 4px rgba(255,255,255,0.2);
+    z-index: 1;
+}
+
+.tile.weapon.common.revealed > .axe-edge {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30%;
+    height: 40%;
+    background: linear-gradient(to bottom, #D2691E 0%, #CD853F 50%, #D2691E 100%);
+    border-radius: 50% 50% 10px 10px;
+    box-shadow: 0 0 8px rgba(210, 105, 30, 0.8);
+    z-index: 2;
+}
+
+.tile.weapon.common.revealed > .axe-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 25%;
+    height: 55%;
+    background: 
+        linear-gradient(to right, #5D4037 0%, #8D6E63 50%, #5D4037 100%);
+    border-radius: 5px 5px 3px 3px;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.5);
+    z-index: 2;
+}
+
+/* Rare Axe */
+.tile.weapon.rare.revealed > .axe-blade {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    height: 65%;
+    background: 
+        linear-gradient(90deg, #4169E1 0%, #6495ED 25%, #4169E1 50%, #6495ED 75%, #4169E1 100%);
+    border-radius: 50% 15% 15% 50% / 15% 50% 50% 15%;
+    box-shadow: 
+        0 0 18px rgba(65, 105, 225, 1),
+        0 0 30px rgba(100, 149, 237, 0.8),
+        inset -3px -3px 6px rgba(0,0,0,0.5),
+        inset 2px 2px 4px rgba(255,255,255,0.4);
+    z-index: 1;
+}
+
+.tile.weapon.rare.revealed > .axe-edge {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35%;
+    height: 45%;
+    background: linear-gradient(to bottom, #87CEEB 0%, #4169E1 50%, #87CEEB 100%);
+    border-radius: 50% 50% 10px 10px;
+    box-shadow: 0 0 12px rgba(135, 206, 235, 0.9);
+    z-index: 2;
+}
+
+.tile.weapon.rare.revealed > .axe-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30%;
+    height: 60%;
+    background: 
+        linear-gradient(to right, #1E90FF 0%, #87CEEB 50%, #1E90FF 100%);
+    border-radius: 5px 5px 3px 3px;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.5);
+    z-index: 2;
+}
+
+/* Legendary Axe */
+.tile.weapon.legendary.revealed > .axe-blade {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 70%;
+    background: 
+        linear-gradient(90deg, #FFD700 0%, #FFA500 25%, #FFD700 50%, #FFA500 75%, #FFD700 100%);
+    border-radius: 50% 15% 15% 50% / 15% 50% 50% 15%;
+    box-shadow: 
+        0 0 25px rgba(255, 215, 0, 1),
+        0 0 50px rgba(255, 165, 0, 0.9),
+        0 0 80px rgba(255, 215, 0, 0.6),
+        inset -3px -3px 6px rgba(0,0,0,0.5),
+        inset 2px 2px 4px rgba(255,255,255,0.5);
+    z-index: 1;
+    animation: legendaryGlow 2s infinite;
+}
+
+.tile.weapon.legendary.revealed > .axe-edge {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 50%;
+    background: linear-gradient(to bottom, #FFFACD 0%, #FFD700 50%, #FFFACD 100%);
+    border-radius: 50% 50% 10px 10px;
+    box-shadow: 0 0 18px rgba(255, 215, 0, 1);
+    z-index: 2;
+    animation: legendaryGlow 2s infinite;
+}
+
+.tile.weapon.legendary.revealed > .axe-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35%;
+    height: 65%;
+    background: 
+        linear-gradient(to right, #FFA500 0%, #FFD700 50%, #FFA500 100%);
+    border-radius: 5px 5px 3px 3px;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.5);
+    z-index: 2;
+    animation: legendaryGlow 2s infinite;
+}
+
+/* ===== SHIELD TILES ===== */
+
+.tile.shield.revealed {
+    background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+    border: 3px solid #0a0a0a;
+}
+
+/* Common Shield */
+.tile.shield.common.revealed > .shield-body {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70%;
+    height: 70%;
+    background: 
+        radial-gradient(circle at 40% 40%, #C0C0C0 0%, #A0A0A0 50%, #707070 100%);
+    border-radius: 50%;
+    border: 4px solid #505050;
+    box-shadow: 
+        inset -4px -4px 8px rgba(0,0,0,0.5),
+        0 0 12px rgba(192, 192, 192, 0.6),
+        inset 2px 2px 4px rgba(255,255,255,0.3);
+    z-index: 1;
+}
+
+.tile.shield.common.revealed > .shield-boss {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30%;
+    height: 30%;
+    background: 
+        radial-gradient(circle, #808080 0%, #606060 100%);
+    border-radius: 50%;
+    border: 3px solid #404040;
+    z-index: 2;
+}
+
+/* Rare Shield */
+.tile.shield.rare.revealed > .shield-body {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    height: 75%;
+    background: 
+        radial-gradient(circle at 40% 40%, #87CEEB 0%, #4169E1 50%, #1E3A8A 100%);
+    border-radius: 50%;
+    border: 5px solid #303030;
+    box-shadow: 
+        inset -4px -4px 8px rgba(0,0,0,0.5),
+        0 0 20px rgba(65, 105, 225, 0.8),
+        inset 2px 2px 4px rgba(255,255,255,0.3);
+    z-index: 1;
+}
+
+.tile.shield.rare.revealed > .shield-boss {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35%;
+    height: 35%;
+    background: 
+        radial-gradient(circle, #4169E1 0%, #1E3A8A 100%);
+    border-radius: 50%;
+    border: 3px solid #FFD700;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+    z-index: 2;
+}
+
+/* Legendary Shield */
+.tile.shield.legendary.revealed > .shield-body {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 80%;
+    background: 
+        radial-gradient(circle at 40% 40%, #FFE4B5 0%, #FFD700 50%, #B8860B 100%);
+    border-radius: 50%;
+    border: 6px solid #303030;
+    box-shadow: 
+        inset -5px -5px 10px rgba(0,0,0,0.5),
+        0 0 30px rgba(255, 215, 0, 1),
+        0 0 60px rgba(255, 165, 0, 0.8),
+        inset 2px 2px 4px rgba(255,255,255,0.4);
+    z-index: 1;
+    animation: legendaryGlow 2s infinite;
+}
+
+.tile.shield.legendary.revealed > .shield-boss {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 40%;
+    background: 
+        radial-gradient(circle, #FFD700 0%, #B8860B 100%);
+    border-radius: 50%;
+    border: 4px solid #FFA500;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.9);
+    z-index: 2;
+    animation: legendaryGlow 2s infinite;
+}
+
+/* ===== WAND TILES ===== */
+
+.tile.wand.revealed {
+    background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+    border: 3px solid #0a0a0a;
+}
+
+/* Fire Wand */
+.tile.wand.fire.revealed > .wand-shaft {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 15%;
+    height: 70%;
+    background: linear-gradient(to right, #8B4513 0%, #5c3317 100%);
+    border-radius: 3px;
+    z-index: 1;
+}
+
+.tile.wand.fire.revealed > .wand-gem {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 35%;
+    height: 35%;
+    background: radial-gradient(circle, #FF4500 0%, #FF6347 50%, transparent 70%);
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(255, 69, 0, 0.9);
+    z-index: 2;
+    animation: fireFlicker 0.5s infinite alternate;
+}
+
+/* Ice Wand */
+.tile.wand.ice.revealed > .wand-shaft {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 15%;
+    height: 70%;
+    background: linear-gradient(to right, #E0FFFF 0%, #87CEEB 100%);
+    border-radius: 3px;
+    box-shadow: 0 0 15px rgba(0, 191, 255, 0.6);
+    z-index: 1;
+}
+
+.tile.wand.ice.revealed > .wand-gem {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40%;
+    height: 40%;
+    background: radial-gradient(circle, #00BFFF 0%, #87CEEB 50%, transparent 70%);
+    border-radius: 50% 50% 0 50%;
+    box-shadow: 0 0 15px rgba(0, 191, 255, 0.6);
+    z-index: 2;
+}
+
+/* Lightning Wand */
+.tile.wand.lightning.revealed > .wand-shaft {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 15%;
+    height: 70%;
+    background: linear-gradient(to right, #FFD700 0%, #B8860B 100%);
+    border-radius: 3px;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    z-index: 1;
+}
+
+.tile.wand.lightning.revealed > .wand-gem {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 35%;
+    height: 45%;
+    background: 
+        linear-gradient(135deg, #FFFF00 0%, transparent 100%),
+        linear-gradient(225deg, #FFFF00 0%, transparent 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 25px rgba(255, 255, 0, 0.8);
+    z-index: 2;
+    animation: lightningFlash 0.3s infinite alternate;
+}
+
+/* Healing Wand */
+.tile.wand.healing.revealed > .wand-shaft {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 15%;
+    height: 70%;
+    background: linear-gradient(to right, #228B22 0%, #006400 100%);
+    border-radius: 3px;
+    box-shadow: 0 0 15px rgba(50, 205, 50, 0.6);
+    z-index: 1;
+}
+
+.tile.wand.healing.revealed > .wand-gem {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40%;
+    height: 40%;
+    background: 
+        linear-gradient(0deg, #90EE90 0%, #32CD32 50%, #90EE90 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 15px rgba(50, 205, 50, 0.6);
+    z-index: 2;
+}
+
+/* ===== ANIMATIONS ===== */
+
+@keyframes legendaryGlow {
+    0%, 100% { 
+        filter: brightness(1) drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
+    }
+    50% { 
+        filter: brightness(1.5) drop-shadow(0 0 20px rgba(255, 215, 0, 1));
+    }
+}
+
+@keyframes legendaryPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes fireFlicker {
+    0% { transform: translateX(-50%) scale(1); opacity: 0.8; }
+    100% { transform: translateX(-50%) scale(1.3); opacity: 1; }
+}
+
+@keyframes lightningFlash {
+    0% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+
+@keyframes pulseClick {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(241, 196, 15, 0.5);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px rgba(241, 196, 15, 0.8);
+    }
+}
+
+@keyframes pulseCombatReady {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 15px rgba(231, 76, 60, 0.6);
+        border-color: #e74c3c;
+    }
+    50% {
+        transform: scale(1.03);
+        box-shadow: 0 0 25px rgba(231, 76, 60, 0.9);
+        border-color: #ff4444;
+    }
+}
+
+/* ===== INTERACTION STATES ===== */
+
+/* Clickable tile hint for first reveal */
+.tile.clickable {
+    animation: pulseClick 1.5s infinite;
+    cursor: pointer;
+    border-color: rgba(241, 196, 15, 0.8);
+}
+
+/* Combat ready enemy - waiting for second click */
+.tile.combat-ready {
+    animation: pulseCombatReady 1s infinite;
+    box-shadow: 0 0 25px rgba(231, 76, 60, 0.9);
+    border-color: #e74c3c;
+    cursor: pointer;
+}
+
+/* Enemy that can drop the key - special visual indicator */
+.tile.enemy.key-drop-enemy {
+    border-color: rgba(255, 215, 0, 0.8);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+}
+
+/* Key location indicator on grid */
+.tile.enemy.key-drop-enemy::after {
+    content: '🔑';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 12px;
+    opacity: 0.8;
+    animation: pulse 2s infinite;
+}
+
+/* ===== HOVER EFFECTS ===== */
+
+.tile:not(.revealed):hover {
+    transform: scale(1.05);
+    box-shadow: 
+        0 0 15px rgba(255,255,255,0.3),
+        inset 0 0 10px rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tile.revealed:hover {
+    transform: scale(1.03);
+    cursor: default;
+    transition: all 0.2s ease;
+}
+
+.tile.enemy.revealed:hover {
+    box-shadow: 0 0 15px rgba(255,0,0,0.4);
+}
+
+.tile.treasure.revealed:hover {
+    box-shadow: 0 0 15px rgba(255,215,0,0.5);
+}
+
+.tile.weapon.revealed:hover {
+    box-shadow: 0 0 15px rgba(255,255,255,0.3);
+}
+
+.tile.legendary.revealed:hover {
+    animation: legendaryHover 1s infinite;
+}
+
+@keyframes legendaryHover {
+    0%, 100% { 
+        transform: scale(1.03);
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    }
+    50% { 
+        transform: scale(1.05);
+        box-shadow: 0 0 30px rgba(255, 215, 0, 1);
+    }
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+
+@media (max-width: 600px) {
+    .tile:not(.revealed)::after {
+        font-size: 1.5em;
+    }
+    
+    @keyframes legendaryGlow {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.3); }
+    }
+}
+
+/* ===== RARITY INDICATORS ===== */
+
+.tile.common {
+    border-color: #9CA3AF;
+}
+
+.tile.rare {
+    border-color: #3B82F6;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+}
+
+.tile.legendary {
+    border-color: #F59E0B;
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.7);
+    animation: legendaryPulse 2s infinite;
+}
+
+/* Remove hover effects on revealed tiles since they're not clickable */
+.tile.revealed.clickable:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 15px rgba(241, 196, 15, 0.8);
+    cursor: pointer;
+}

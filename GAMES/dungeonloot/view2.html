@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphics Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: #4a9eff;
+            margin: 30px 0 15px 0;
+            border-bottom: 2px solid #4a9eff;
+            padding-bottom: 5px;
+        }
+        
+        h2.rpg-awesome {
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .graphics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        
+        .graphic-item {
+            background: #16213e;
+            border: 2px solid #0f3460;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .graphic-item:hover {
+            transform: scale(1.05);
+            border-color: #ffd700;
+        }
+        
+        .graphic-preview {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 10px;
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a1a;
+            border: 2px solid #2c3e50;
+        }
+        
+        .graphic-name {
+            font-size: 10px;
+            color: #aaa;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+        
+        .graphic-category {
+            font-size: 8px;
+            color: #666;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+        
+        .css-graphic {
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        .js-canvas {
+            image-rendering: pixelated;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .rpg-icon {
+            font-size: 35px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .error {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: #0f3460;
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Graphics Viewer</h1>
+    
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="js-count">-</div>
+            <div class="stat-label">JS Sprites</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="css-count">-</div>
+            <div class="stat-label">CSS Graphics</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="rpg-count">-</div>
+            <div class="stat-label">RPG Awesome</div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>CSS Graphics (graphics2.css)</h2>
+        <div id="css-graphics" class="graphics-grid">
+            <div class="loading">Loading CSS graphics...</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="rpg-awesome">RPG Awesome Icons (ALL)</h2>
+        <div id="rpg-graphics" class="graphics-grid">
+            <div class="loading">Loading RPG Awesome icons...</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>JavaScript Sprites (graphics2.js)</h2>
+        <div id="js-graphics" class="graphics-grid">
+            <div class="loading">Loading JavaScript graphics...</div>
+        </div>
+    </div>
+
+    <script>
+        // Color palette for rendering JS sprites
+        const colorMap = {
+            0: 'transparent',
+            1: '#2d5a27',
+            2: '#8b9db5',
+            3: '#1e3d2e',
+            4: '#8B4513',
+            5: '#4169E1',
+            6: '#FFD700',
+            7: '#FFD700',
+            8: '#8B4513',
+            9: '#8B4513',
+            10: '#5a6c7d'
+        };
+        
+        // RPG Awesome icon categories
+        const rpgCategories = {
+            'axe': 'Weapons',
+            'sword': 'Weapons',
+            'broadsword': 'Weapons',
+            'dagger': 'Weapons',
+            'knife': 'Weapons',
+            'bow': 'Weapons',
+            'crossbow': 'Weapons',
+            'spear': 'Weapons',
+            'scythe': 'Weapons',
+            'mace': 'Weapons',
+            'hammer': 'Weapons',
+            'shield': 'Armor',
+            'helmet': 'Armor',
+            'armor': 'Armor',
+            'chest': 'Items',
+            'potion': 'Items',
+            'flask': 'Items',
+            'bottle': 'Items',
+            'vial': 'Items',
+            'scroll': 'Items',
+            'book': 'Items',
+            'key': 'Items',
+            'ring': 'Items',
+            'amulet': 'Items',
+            'crown': 'Items',
+            'gem': 'Items',
+            'crystal': 'Items',
+            'gold': 'Items',
+            'coin': 'Items',
+            'skull': 'Creatures',
+            'monster': 'Creatures',
+            'dragon': 'Creatures',
+            'bat': 'Creatures',
+            'spider': 'Creatures',
+            'snake': 'Creatures',
+            'eye': 'Creatures',
+            'zombie': 'Creatures',
+            'ghost': 'Creatures',
+            'slime': 'Creatures',
+            'goblin': 'Creatures',
+            'orc': 'Creatures',
+            'skeleton': 'Creatures',
+            'fire': 'Magic',
+            'ice': 'Magic',
+            'lightning': 'Magic',
+            'poison': 'Magic',
+            'heal': 'Magic',
+            'mana': 'Magic',
+            'aura': 'Magic',
+            'star': 'Magic',
+            'moon': 'Magic',
+            'sun': 'Magic',
+            'door': 'Locations',
+            'castle': 'Locations',
+            'tower': 'Locations',
+            'dungeon': 'Locations',
+            'stairs': 'Locations',
+            'exit': 'Locations'
+        };
+        
+        // Parse and display JS graphics
+        async function loadJSGraphics() {
+            const container = document.getElementById('js-graphics');
+            const countEl = document.getElementById('js-count');
+            
+            try {
+                const response = await fetch('graphics2.js');
+                const content = await response.text();
+                
+                const spriteRegex = /this\.sprites\.(\w+)\s*=/g;
+                const sprites = [];
+                let match;
+                
+                while ((match = spriteRegex.exec(content)) !== null) {
+                    if (!sprites.includes(match[1])) {
+                        sprites.push(match[1]);
+                    }
+                }
+                
+                const spriteData = {};
+                const dataRegex = /this\.sprites\.(\w+)\s*=\s*(\[[\s\S]*?\]);/g;
+                
+                while ((match = dataRegex.exec(content)) !== null) {
+                    try {
+                        spriteData[match[1]] = eval(match[2]);
+                    } catch (e) {
+                        console.warn(`Failed to parse sprite ${match[1]}:`, e);
+                    }
+                }
+                
+                container.innerHTML = '';
+                countEl.textContent = sprites.length;
+                
+                if (sprites.length === 0) {
+                    container.innerHTML = '<div class="error">No JavaScript sprites found</div>';
+                    return;
+                }
+                
+                sprites.forEach(name => {
+                    const item = createJSGraphicItem(name, spriteData[name]);
+                    container.appendChild(item);
+                });
+                
+            } catch (error) {
+                container.innerHTML = `<div class="error">Error loading graphics2.js: ${error.message}</div>`;
+                countEl.textContent = '0';
+            }
+        }
+        
+        // Create JS graphic item
+        function createJSGraphicItem(name, sprite) {
+            const item = document.createElement('div');
+            item.className = 'graphic-item';
+            
+            const preview = document.createElement('div');
+            preview.className = 'graphic-preview';
+            
+            const canvas = document.createElement('canvas');
+            canvas.className = 'js-canvas';
+            canvas.width = 16;
+            canvas.height = 16;
+            
+            const ctx = canvas.getContext('2d');
+            
+            if (sprite && Array.isArray(sprite)) {
+                const pixelSize = 4;
+                
+                for (let row = 0; row < sprite.length; row++) {
+                    for (let col = 0; col < sprite[row].length; col++) {
+                        const pixelValue = sprite[row][col];
+                        if (pixelValue > 0 && colorMap[pixelValue]) {
+                            ctx.fillStyle = colorMap[pixelValue];
+                            ctx.fillRect(col * pixelSize, row * pixelSize, pixelSize, pixelSize);
+                        }
+                    }
+                }
+            }
+            
+            preview.appendChild(canvas);
+            
+            const nameLabel = document.createElement('div');
+            nameLabel.className = 'graphic-name';
+            nameLabel.textContent = name;
+            
+            const categoryLabel = document.createElement('div');
+            categoryLabel.className = 'graphic-category';
+            categoryLabel.textContent = getSpriteCategory(name);
+            
+            item.appendChild(preview);
+            item.appendChild(nameLabel);
+            item.appendChild(categoryLabel);
+            
+            return item;
+        }
+        
+        // Get sprite category
+        function getSpriteCategory(name) {
+            if (name.includes('weapon')) return 'Weapon';
+            if (name === 'key') return 'Item';
+            if (name === 'exit') return 'Location';
+            if (name === 'treasure') return 'Treasure';
+            if (name === 'empty') return 'Empty';
+            if (['goblin', 'skeleton', 'zombie'].includes(name)) return 'Enemy';
+            return 'Sprite';
+        }
+        
+        // Parse and display CSS graphics
+        async function loadCSSGraphics() {
+            const container = document.getElementById('css-graphics');
+            const countEl = document.getElementById('css-count');
+            
+            try {
+                const response = await fetch('graphics2.css');
+                const content = await response.text();
+                
+                const graphics = parseCSS2Graphics(content);
+                
+                container.innerHTML = '';
+                countEl.textContent = graphics.length;
+                
+                if (graphics.length === 0) {
+                    container.innerHTML = '<div class="error">No CSS graphics found</div>';
+                    return;
+                }
+                
+                graphics.forEach(graphic => {
+                    const item = createCSSGraphicItem(graphic);
+                    container.appendChild(item);
+                });
+                
+            } catch (error) {
+                container.innerHTML = `<div class="error">Error loading graphics2.css: ${error.message}</div>`;
+                countEl.textContent = '0';
+            }
+        }
+        
+        // Parse CSS2 for graphics
+        function parseCSS2Graphics(content) {
+            const graphics = [];
+            
+            // Parse enemies
+            const enemyRegex = /\.tile\.enemy\.(\w+)\.revealed\s*\{/g;
+            let match;
+            
+            while ((match = enemyRegex.exec(content)) !== null) {
+                const enemyType = match[1];
+                graphics.push({
+                    name: enemyType,
+                    className: `tile enemy ${enemyType} revealed`,
+                    category: 'Enemy'
+                });
+            }
+            
+            // Parse weapons
+            const weaponRegex = /\.tile\.weapon\.(\w+)\.revealed\s*\{/g;
+            
+            while ((match = weaponRegex.exec(content)) !== null) {
+                const weaponType = match[1];
+                graphics.push({
+                    name: `axe (${weaponType})`,
+                    className: `tile weapon ${weaponType} revealed`,
+                    category: 'Weapon'
+                });
+            }
+            
+            // Parse potions
+            const potionRegex = /\.tile\.potion\.(\w+)\.revealed\s*\{/g;
+            
+            while ((match = potionRegex.exec(content)) !== null) {
+                const potionType = match[1];
+                graphics.push({
+                    name: `potion (${potionType})`,
+                    className: `tile potion ${potionType} revealed`,
+                    category: 'Potion'
+                });
+            }
+            
+            // Parse other tiles
+            const tileRegex = /\.tile\.(hidden|empty|treasure|key|exit|shield|scroll|ring)\.?(revealed)?\s*\{/g;
+            
+            while ((match = tileRegex.exec(content)) !== null) {
+                const tileType = match[1];
+                if (tileType === 'revealed') continue;
+                
+                const categoryMap = {
+                    'hidden': 'Hidden',
+                    'empty': 'Empty',
+                    'treasure': 'Treasure',
+                    'key': 'Item',
+                    'exit': 'Location',
+                    'shield': 'Shield',
+                    'scroll': 'Scroll',
+                    'ring': 'Ring'
+                };
+                
+                const className = tileType === 'hidden' ? 'tile' : `tile ${tileType} revealed`;
+                const name = tileType === 'hidden' ? 'hidden' : tileType;
+                
+                if (!graphics.find(g => g.className === className)) {
+                    graphics.push({
+                        name: name,
+                        className: className,
+                        category: categoryMap[tileType] || 'Tile'
+                    });
+                }
+            }
+            
+            return graphics;
+        }
+        
+        // Create CSS graphic item
+        function createCSSGraphicItem(graphic) {
+            const item = document.createElement('div');
+            item.className = 'graphic-item';
+            
+            const preview = document.createElement('div');
+            preview.className = 'graphic-preview';
+            
+            const graphicDiv = document.createElement('div');
+            graphicDiv.className = `css-graphic ${graphic.className}`;
+            
+            preview.appendChild(graphicDiv);
+            
+            const nameLabel = document.createElement('div');
+            nameLabel.className = 'graphic-name';
+            nameLabel.textContent = graphic.name;
+            
+            const categoryLabel = document.createElement('div');
+            categoryLabel.className = 'graphic-category';
+            categoryLabel.textContent = graphic.category;
+            
+            item.appendChild(preview);
+            item.appendChild(nameLabel);
+            item.appendChild(categoryLabel);
+            
+            return item;
+        }
+        
+        // Parse and display RPG Awesome graphics - ALL ICONS
+        async function loadRPGAwesomeGraphics() {
+            const container = document.getElementById('rpg-graphics');
+            const countEl = document.getElementById('rpg-count');
+            
+            try {
+                // Fetch rpg-awesome.css from CDN
+                const response = await fetch('https://cdn.jsdelivr.net/npm/rpg-awesome@0.2.0/css/rpg-awesome.css');
+                const content = await response.text();
+                
+                // Extract icon names and their unicode values
+                const iconRegex = /\.ra-([\w-]+):before\s*\{\s*content:\s*"([^"]+)"/g;
+                const icons = [];
+                let match;
+                
+                while ((match = iconRegex.exec(content)) !== null) {
+                    const iconName = match[1];
+                    const iconContent = match[2];
+                    if (!icons.find(i => i.name === iconName)) {
+                        icons.push({ name: iconName, content: iconContent });
+                    }
+                }
+                
+                container.innerHTML = '';
+                countEl.textContent = icons.length;
+                
+                if (icons.length === 0) {
+                    container.innerHTML = '<div class="error">No RPG Awesome icons found</div>';
+                    return;
+                }
+                
+                // Create font style dynamically
+                const fontStyle = document.createElement('style');
+                fontStyle.id = 'rpg-font-style';
+                fontStyle.textContent = `
+                    @font-face {
+                        font-family: 'RPGAwesome';
+                        src: url('https://cdn.jsdelivr.net/npm/rpg-awesome@0.2.0/fonts/rpgawesome-webfont.woff2') format('woff2'),
+                             url('https://cdn.jsdelivr.net/npm/rpg-awesome@0.2.0/fonts/rpgawesome-webfont.woff') format('woff');
+                        font-weight: normal;
+                        font-style: normal;
+                    }
+                    .ra-icon {
+                        font-family: RPGAwesome, sans-serif !important;
+                        font-style: normal !important;
+                        font-variant: normal !important;
+                        text-transform: none !important;
+                        line-height: 1;
+                        -webkit-font-smoothing: antialiased;
+                        speak: none;
+                        display: inline-block;
+                    }
+                    .ra-icon::before {
+                        content: attr(data-icon);
+                        font-size: 35px;
+                        color: #ffd700;
+                        text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+                    }
+                `;
+                document.head.appendChild(fontStyle);
+                
+                // Display ALL icons (no limit)
+                icons.forEach(icon => {
+                    const item = createRPGAwesomeItem(icon);
+                    container.appendChild(item);
+                });
+                
+            } catch (error) {
+                container.innerHTML = `<div class="error">Error loading RPG Awesome: ${error.message}</div>`;
+                countEl.textContent = '0';
+            }
+        }
+        
+        // Create RPG Awesome item
+        function createRPGAwesomeItem(icon) {
+            const item = document.createElement('div');
+            item.className = 'graphic-item';
+            
+            const preview = document.createElement('div');
+            preview.className = 'graphic-preview';
+            
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'ra-icon';
+            iconSpan.setAttribute('data-icon', icon.content);
+            
+            preview.appendChild(iconSpan);
+            
+            const nameLabel = document.createElement('div');
+            nameLabel.className = 'graphic-name';
+            nameLabel.textContent = icon.name.replace(/-/g, ' ');
+            
+            const categoryLabel = document.createElement('div');
+            categoryLabel.className = 'graphic-category';
+            categoryLabel.textContent = getRPGCategor(icon.name);
+            
+            item.appendChild(preview);
+            item.appendChild(nameLabel);
+            item.appendChild(categoryLabel);
+            
+            return item;
+        }
+        
+        // Get RPG category
+        function getRPGCategor(iconName) {
+            for (const [keyword, category] of Object.entries(rpgCategories)) {
+                if (iconName.includes(keyword)) {
+                    return category;
+                }
+            }
+            return 'Other';
+        }
+        
+        // Load all when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadJSGraphics();
+            loadCSSGraphics();
+            loadRPGAwesomeGraphics();
+        });
+    </script>
+    
+    <!-- Load the actual CSS to render the graphics properly -->
+    <link rel="stylesheet" href="graphics2.css">
+</body>
+</html>

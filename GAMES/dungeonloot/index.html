@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+v0.07_260129 - Mostly working version
+-->	
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeon Loot v0.07</title>
+
+    <link rel="stylesheet" href="graphics.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #2c3e50;
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .game-title {
+            font-size: 2.5em;
+            color: #f39c12;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        
+        .player-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #34495e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+            margin: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #95a5a6;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 20px;
+            aspect-ratio: 7/5;
+        }
+        
+        .tile {
+            background: #7f8c8d;
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tile:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.5);
+        }
+
+        .tile.clickable {
+            animation: pulse 1.5s infinite;
+            cursor: pointer;
+        }
+
+        .tile.clickable:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.8);
+        }
+
+        .tile.combat-ready {
+            animation: pulse 1s infinite;
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
+            border-color: #e74c3c;
+        }
+
+        .tile.revealed {
+            background: #95a5a6;
+            cursor: default;
+        }
+        
+        .tile.enemy {
+            background: #c0392b;
+        }
+        
+        .tile.treasure {
+            background: #f1c40f;
+        }
+        
+        .tile.key {
+            background: #f39c12;
+        }
+        
+        .tile.exit {
+            background: #27ae60;
+        }
+        
+        .tile.weapon {
+            background: #e74c3c;
+        }
+        
+        .tile.shield {
+            background: #3498db;
+        }
+        
+        .tile.wand {
+            background: #9b59b6;
+        }
+        
+        .tile.common {
+            box-shadow: 0 0 5px rgba(189, 195, 199, 0.5);
+        }
+        
+        .tile.rare {
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.7);
+            border-color: #3498db;
+        }
+        
+        .tile.legendary {
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.8);
+            border-color: #f1c40f;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .damage-effect {
+            animation: shake 0.3s ease-in-out;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn.spell {
+            background: #9b59b6;
+        }
+        
+        .btn.spell:hover {
+            background: #8e44ad;
+        }
+        
+        .message-log {
+            background: #34495e;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 100px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .message {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #f39c12;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .message.combat {
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+        
+        .message.treasure {
+            border-left-color: #f1c40f;
+            background: rgba(241, 196, 15, 0.1);
+        }
+        
+        .message.item {
+            border-left-color: #9b59b6;
+            background: rgba(155, 89, 182, 0.1);
+        }
+        
+        .message.success {
+            border-left-color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .menu-hidden {
+            display: none !important;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .grid-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f39c12;
+            color: #2c3e50;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .main-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(44, 62, 80, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .menu-container {
+            background: #2c3e50;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 3px solid #f39c12;
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.3);
+        }
+
+        .menu-title {
+            font-size: 2em;
+            color: #f39c12;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .menu-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+            background: #34495e;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .menu-stat-item {
+            background: #2c3e50;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .menu-stat-label {
+            font-size: 0.8em;
+            color: #95a5a6;
+            margin-bottom: 5px;
+        }
+
+        .menu-stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+
+        .level-selector-container {
+            margin: 20px 0;
+        }
+
+        .level-selector {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            background: #34495e;
+            color: #ecf0f1;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .level-selector:focus {
+            outline: none;
+            border-color: #2980b9;
+        }
+
+        .btn-upgrade {
+            background: #f39c12;
+            color: #2c3e50;
+            width: 100%;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .btn-upgrade:hover {
+            background: #e67e22;
+        }
+
+        .btn-upgrade:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+        }
+
+        .btn-start {
+            background: #27ae60;
+            color: white;
+            width: 100%;
+            margin: 10px 0;
+            font-size: 1.2em;
+            padding: 15px 30px;
+            font-weight: bold;
+        }
+
+        .btn-start:hover {
+            background: #229954;
+        }
+
+        .btn-reset {
+            background: #e74c3c;
+            color: white;
+            width: 100%;
+            margin: 5px 0;
+            font-size: 0.9em;
+            padding: 10px;
+        }
+
+        .btn-reset:hover {
+            background: #c0392b;
+        }
+
+        .upgrade-cost {
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+
+        .upgrade-bonus {
+            background: #27ae60;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .menu-hidden {
+            display: none;
+        }
+
+        .game-over-message {
+            background: #e74c3c;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 600px) {
+            .grid-container {
+                grid-template-columns: repeat(5, 1fr);
+                aspect-ratio: 5/7;
+            }
+
+            .game-title {
+                font-size: 1.8em;
+            }
+
+            .menu-container {
+                padding: 20px;
+            }
+
+            .menu-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Menu Overlay -->
+    <div class="main-menu-overlay" id="mainMenuOverlay">
+        <div class="menu-container">
+            <h1 class="menu-title">Dungeon Loot</h1>
+            <div class="game-over-message menu-hidden" id="gameOverMessage">
+                Game Over! You were defeated!
+            </div>
+
+            <div class="menu-stats">
+                <div class="menu-stat-item">
+                    <div class="menu-stat-label">Player Level</div>
+                    <div class="menu-stat-value" id="menuPlayerLevel">1</div>
+                </div>
+                <div class="menu-stat-item">
+                    <div class="menu-stat-label">Gold</div>
+                    <div class="menu-stat-value" id="menuGold">0</div>
+                </div>
+                <div class="menu-stat-item">
+                    <div class="menu-stat-label">Attack</div>
+                    <div class="menu-stat-value" id="menuAttack">10</div>
+                </div>
+                <div class="menu-stat-item">
+                    <div class="menu-stat-label">Defense</div>
+                    <div class="menu-stat-value" id="menuDefense">5</div>
+                </div>
+                <div class="menu-stat-item">
+                    <div class="menu-stat-label">Max HP</div>
+                    <div class="menu-stat-value" id="menuMaxHp">100</div>
+                </div>
+                <div class="menu-stat-item">
+                    <div class="menu-stat-label">Highest Level</div>
+                    <div class="menu-stat-value" id="menuHighestLevel">1</div>
+                </div>
+            </div>
+
+            <div class="upgrade-cost">
+                Level Up Cost: <span id="upgradeCost">50</span> Gold
+            </div>
+            <div class="upgrade-bonus">
+                Bonus: +1 Attack, +1 Defense, +10 Max HP
+            </div>
+
+            <button class="btn btn-upgrade" id="upgradeBtn">Level Up!</button>
+
+            <div class="level-selector-container">
+                <label style="display: block; margin-bottom: 10px; font-weight: bold;">Select Level:</label>
+                <select class="level-selector" id="levelSelector">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+
+            <button class="btn btn-start" id="startGameBtn">Start Game</button>
+            <button class="btn btn-reset" id="resetProgressBtn">Reset All Progress</button>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="game-header">
+            <h1 class="game-title">Dungeon Loot</h1>
+        </div>
+        
+        <div class="player-stats">
+            <div class="stat">
+                <div class="stat-label">HP</div>
+                <div class="stat-value" id="hp">100</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Attack</div>
+                <div class="stat-value" id="attack">10</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Defense</div>
+                <div class="stat-value" id="defense">5</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Gold</div>
+                <div class="stat-value" id="gold">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Level</div>
+                <div class="stat-value" id="level">1</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Key</div>
+                <div class="stat-value" id="key">❌</div>
+            </div>
+        </div>
+        
+        <div class="grid-container" id="gameGrid">
+            <!-- Grid will be generated by JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="toggleGridBtn">Toggle Grid (5×7)</button>
+            <button class="btn" id="mainMenuBtn">Main Menu</button>
+            <button class="btn spell" id="healBtn">Heal (20 HP)</button>
+            <button class="btn spell" id="revealBtn">Reveal (3 tiles)</button>
+            <button class="btn spell" id="strengthBtn">Strength (+3 Atk)</button>
+            <button class="btn spell" id="shieldBtn">Shield (+3 Def)</button>
+        </div>
+        
+        <div class="message-log" id="messageLog">
+            <div class="message">Welcome to Dungeon Loot v0.07! Click tiles to reveal them, then click again to collect/fight!</div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

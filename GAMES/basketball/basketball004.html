@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Grid Basketball - Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            max-width: 100%;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .team {
+            text-align: center;
+            flex: 1;
+        }
+
+        .team-name {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .team-score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .streak-indicator {
+            font-size: 0.7em;
+            color: #ff6b00;
+            font-weight: bold;
+        }
+
+        .vs {
+            display: flex;
+            align-items: center;
+            font-size: 1em;
+            color: #666;
+            font-weight: bold;
+            padding: 0 10px;
+        }
+
+        .game-info {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #e8f4f8;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .quarter {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .shot-clock {
+            font-size: 1.1em;
+            color: #5cb85c;
+            font-weight: bold;
+        }
+
+        .shot-clock.warning {
+            color: #ff9800;
+            animation: pulse 0.5s infinite;
+        }
+
+        .shot-clock.danger {
+            color: #f44336;
+            animation: pulse 0.3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .possession {
+            font-size: 0.9em;
+            color: #5cb85c;
+            font-weight: bold;
+        }
+
+        .player-info {
+            background: #fff3e0;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            font-size: 0.8em;
+            text-align: center;
+        }
+
+        .player-info .role {
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        .player-info .stats {
+            color: #666;
+        }
+
+        .court {
+            background: #d4a574;
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 10px;
+            border: 3px solid #8b4513;
+            overflow: hidden;
+            width: 100%;
+            padding-bottom: 140%;
+        }
+
+        .court-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(14, 1fr);
+        }
+
+        .grid-cell {
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .grid-cell:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .grid-cell.valid-move {
+            background: rgba(92, 184, 92, 0.6);
+            cursor: pointer;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .grid-cell.hoop-top {
+            background: rgba(255,107,107,0.4);
+        }
+
+        .grid-cell.hoop-bottom {
+            background: rgba(78,205,196,0.4);
+        }
+
+        .hoop {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            top: 15%;
+            left: 15%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .hoop-top {
+            background: rgba(255,107,107,0.7);
+            border: 2px solid #c92a2a;
+        }
+
+        .hoop-bottom {
+            background: rgba(78,205,196,0.7);
+            border: 2px solid #087f5b;
+        }
+
+        .player {
+            position: absolute;
+            width: 75%;
+            height: 75%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.7em;
+            transition: all 0.3s ease;
+            top: 12.5%;
+            left: 12.5%;
+            z-index: 10;
+        }
+
+        .player.team-a {
+            background: #ff6b6b;
+            color: white;
+            border: 2px solid #c92a2a;
+        }
+
+        .player.team-b {
+            background: #4ecdc4;
+            color: white;
+            border: 2px solid #087f5b;
+        }
+
+        .player.has-ball {
+            box-shadow: 0 0 15px 4px rgba(255, 215, 0, 1);
+            transform: scale(1.15);
+            animation: glow 0.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px 2px rgba(255, 215, 0, 0.8); }
+            to { box-shadow: 0 0 20px 6px rgba(255, 215, 0, 1); }
+        }
+
+        .player.hot {
+            border: 3px solid #ff9800;
+        }
+
+        .player.cold {
+            opacity: 0.7;
+        }
+
+        .ball {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff8c00;
+            border-radius: 50%;
+            border: 2px solid #8b4513;
+            z-index: 20;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button .cost {
+            font-size: 0.7em;
+            opacity: 0.8;
+            font-weight: normal;
+        }
+
+        .btn-shoot {
+            background: linear-gradient(135deg, #5cb85c, #4cae4c);
+            color: white;
+        }
+
+        .btn-pass {
+            background: linear-gradient(135deg, #5bc0de, #46b8da);
+            color: white;
+        }
+
+        .btn-move {
+            background: linear-gradient(135deg, #f0ad4e, #ec971f);
+            color: white;
+        }
+
+        .btn-defend {
+            background: linear-gradient(135deg, #d9534f, #c9302c);
+            color: white;
+        }
+
+        .btn-sprint {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+            color: white;
+        }
+
+        .btn-end-turn {
+            background: linear-gradient(135deg, #ff5722, #e64a19);
+            color: white;
+        }
+
+        .btn-new-game {
+            background: linear-gradient(135deg, #1e3c72, #152a52);
+            color: white;
+        }
+
+        .mode-info {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #856404;
+            font-size: 0.85em;
+            border: 2px solid #ffc107;
+        }
+
+        .combo-display {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.8em;
+            display: inline-block;
+            margin-bottom: 5px;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.7em;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 10px;
+            height: 120px;
+            overflow-y: auto;
+            font-size: 0.8em;
+        }
+
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid #e9ecef;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry.success {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .log-entry.fail {
+            color: #dc3545;
+        }
+
+        .log-entry.combo {
+            color: #ff6b00;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .modal p {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .winner {
+            font-size: 1.8em;
+            color: #5cb85c;
+            font-weight: bold;
+        }
+
+        @media (max-width: 400px) {
+            .game-container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.1em;
+            }
+            
+            .team-score {
+                font-size: 1.5em;
+            }
+            
+            button {
+                font-size: 0.7em;
+                padding: 10px 3px;
+                min-height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🏀 Grid Basketball</h1>
+        
+        <div class="scoreboard">
+            <div class="team">
+                <div class="team-name">🔴 Red</div>
+                <div class="team-score" id="scoreA">0</div>
+                <div class="streak-indicator" id="streakA"></div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="team">
+                <div class="team-name">🔵 Blue</div>
+                <div class="team-score" id="scoreB">0</div>
+                <div class="streak-indicator" id="streakB"></div>
+            </div>
+        </div>
+
+        <div class="game-info">
+            <div class="quarter">Q<span id="quarter">1</span>/4</div>
+            <div class="shot-clock" id="shotClockDisplay">⏱️ <span id="shotClock">15</span>s</div>
+            <div class="possession" id="possession">🔴 Red Ball</div>
+        </div>
+
+        <div id="playerInfo" class="player-info" style="display: none;">
+            <span class="role" id="playerRole"></span> | <span class="stats" id="playerStats"></span>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(92, 184, 92, 0.6);"></div>
+                <span>Move</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(255,107,107,0.4);"></div>
+                <span>🔴 Hoop</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(78,205,196,0.4);"></div>
+                <span>🔵 Hoop</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff9800;"></div>
+                <span>🔥 Hot</span>
+            </div>
+        </div>
+
+        <div id="modeInfo" class="mode-info" style="display: none;"></div>
+
+        <div class="court">
+            <div class="court-grid" id="courtGrid"></div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-shoot" id="btnShoot" onclick="game.shoot()">
+                🏀 Shoot
+                <span class="cost">-5s</span>
+            </button>
+            <button class="btn-pass" id="btnPass" onclick="game.startPass()">
+                👐 Pass
+                <span class="cost">-2s</span>
+            </button>
+            <button class="btn-move" id="btnMove" onclick="game.startMove()">
+                🚶 Move
+                <span class="cost">-3s</span>
+            </button>
+            <button class="btn-sprint" id="btnSprint" onclick="game.startSprint()">
+                ⚡ Sprint
+                <span class="cost">-5s</span>
+            </button>
+            <button class="btn-end-turn" id="btnEndTurn" onclick="game.endTurn()">
+                ⏭️ End Turn
+                <span class="cost">Give Ball</span>
+            </button>
+            <button class="btn-defend" id="btnDefend" onclick="game.defend()">
+                🛡️ Defend
+                <span class="cost">-1s</span>
+            </button>
+            <button class="btn-new-game" onclick="game.newGame()">
+                🔄 New
+            </button>
+        </div>
+
+        <div class="log" id="gameLog">
+            <div class="log-entry">🔥 Game started! Red (top) vs Blue (bottom)</div>
+        </div>
+    </div>
+
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2>Game Over!</h2>
+            <p class="winner" id="winner"></p>
+            <p>Final Score: <span id="finalScore"></span></p>
+            <button class="btn-new-game" onclick="game.newGame(); document.getElementById('gameOverModal').classList.remove('show');">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        class GridBasketballGame {
+            constructor() {
+                this.cols = 6;
+                this.rows = 14;
+                this.scoreA = 0;
+                this.scoreB = 0;
+                this.quarter = 1;
+                this.shotClock = 15;
+                this.possession = 'A';
+                this.players = [];
+                this.gameLog = [];
+                this.moveMode = false;
+                this.passMode = false;
+                this.sprintMode = false;
+                this.selectedPlayer = null;
+                this.streakA = 0;
+                this.streakB = 0;
+                
+                // Role definitions
+                this.roles = {
+                    PG: { name: 'Point Guard', passBonus: 0.15, threeBonus: 0.1, speed: 1 },
+                    SG: { name: 'Shooting Guard', threeBonus: 0.2, midBonus: 0.1, speed: 1 },
+                    SF: { name: 'Small Forward', allRound: 0.05, speed: 2 },
+                    PF: { name: 'Power Forward', layupBonus: 0.15, rebound: 0.2, speed: 1 },
+                    C: { name: 'Center', layupBonus: 0.2, rebound: 0.25, speed: 0 }
+                };
+                
+                this.initializeGrid();
+                this.initializePlayers();
+                this.updateDisplay();
+                this.renderPlayers();
+            }
+
+            initializeGrid() {
+                const grid = document.getElementById('courtGrid');
+                grid.innerHTML = '';
+                
+                for (let row = 0; row < this.rows; row++) {
+                    for (let col = 0; col < this.cols; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'grid-cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        if (row === 0 && (col === 2 || col === 3)) {
+                            cell.classList.add('hoop-top');
+                            const hoop = document.createElement('div');
+                            hoop.className = 'hoop hoop-top';
+                            hoop.textContent = '🏀';
+                            cell.appendChild(hoop);
+                        }
+                        
+                        if (row === this.rows - 1 && (col === 2 || col === 3)) {
+                            cell.classList.add('hoop-bottom');
+                            const hoop = document.createElement('div');
+                            hoop.className = 'hoop hoop-bottom';
+                            hoop.textContent = '🏀';
+                            cell.appendChild(hoop);
+                        }
+                        
+                        cell.addEventListener('click', (e) => this.handleCellClick(row, col));
+                        grid.appendChild(cell);
+                    }
+                }
+            }
+
+            initializePlayers() {
+                this.players = [
+                    { team: 'A', id: 0, row: 2, col: 2, hasBall: true, role: 'PG', madeShots: 0, missedShots: 0 },
+                    { team: 'A', id: 1, row: 3, col: 1, hasBall: false, role: 'SG', madeShots: 0, missedShots: 0 },
+                    { team: 'A', id: 2, row: 3, col: 4, hasBall: false, role: 'SF', madeShots: 0, missedShots: 0 },
+                    { team: 'A', id: 3, row: 4, col: 2, hasBall: false, role: 'PF', madeShots: 0, missedShots: 0 },
+                    { team: 'A', id: 4, row: 4, col: 3, hasBall: false, role: 'C', madeShots: 0, missedShots: 0 },
+                    { team: 'B', id: 5, row: 11, col: 3, hasBall: false, role: 'PG', madeShots: 0, missedShots: 0 },
+                    { team: 'B', id: 6, row: 10, col: 4, hasBall: false, role: 'SG', madeShots: 0, missedShots: 0 },
+                    { team: 'B', id: 7, row: 10, col: 1, hasBall: false, role: 'SF', madeShots: 0, missedShots: 0 },
+                    { team: 'B', id: 8, row: 9, col: 3, hasBall: false, role: 'PF', madeShots: 0, missedShots: 0 },
+                    { team: 'B', id: 9, row: 9, col: 2, hasBall: false, role: 'C', madeShots: 0, missedShots: 0 }
+                ];
+                this.streakA = 0;
+                this.streakB = 0;
+            }
+
+            getCell(row, col) {
+                return document.querySelector(`.grid-cell[data-row="${row}"][data-col="${col}"]`);
+            }
+
+            renderPlayers() {
+                document.querySelectorAll('.player').forEach(p => p.remove());
+                document.querySelectorAll('.ball').forEach(b => b.remove());
+
+                this.players.forEach((player, index) => {
+                    const cell = this.getCell(player.row, player.col);
+                    if (cell) {
+                        const el = document.createElement('div');
+                        const isHot = player.madeShots >= 2 && player.madeShots > player.missedShots;
+                        const isCold = player.missedShots >= 2 && player.missedShots > player.madeShots;
+                        
+                        el.className = `player ${player.team === 'A' ? 'team-a' : 'team-b'} ${player.hasBall ? 'has-ball' : ''} ${isHot ? 'hot' : ''} ${isCold ? 'cold' : ''}`;
+                        el.textContent = player.role;
+                        cell.appendChild(el);
+
+                        if (player.hasBall) {
+                            const ball = document.createElement('div');
+                            ball.className = 'ball';
+                            el.appendChild(ball);
+                        }
+                    }
+                });
+            }
+
+            handleCellClick(row, col) {
+                if (this.possession !== 'A') return;
+
+                if (this.moveMode) {
+                    this.movePlayer(row, col);
+                } else if (this.sprintMode) {
+                    this.sprintPlayer(row, col);
+                } else if (this.passMode) {
+                    this.passToPlayer(row, col);
+                }
+            }
+
+            startMove() {
+                if (this.possession !== 'A' || this.shotClock < 3) return;
+                
+                this.moveMode = true;
+                this.passMode = false;
+                this.sprintMode = false;
+                this.selectedPlayer = this.players.find(p => p.hasBall && p.team === 'A');
+                
+                if (this.selectedPlayer) {
+                    this.showPlayerInfo(this.selectedPlayer);
+                    document.getElementById('modeInfo').style.display = 'block';
+                    document.getElementById('modeInfo').textContent = `🚶 ${this.selectedPlayer.role}: Tap adjacent cell (-3s)`;
+                    this.highlightValidMoves(this.selectedPlayer, 1);
+                }
+            }
+
+            startSprint() {
+                if (this.possession !== 'A' || this.shotClock < 5) return;
+                
+                this.moveMode = false;
+                this.passMode = false;
+                this.sprintMode = true;
+                this.selectedPlayer = this.players.find(p => p.hasBall && p.team === 'A');
+                
+                if (this.selectedPlayer) {
+                    const role = this.roles[this.selectedPlayer.role];
+                    if (role.speed < 1) {
+                        this.log(`${this.selectedPlayer.role} is too slow to sprint!`);
+                        this.clearMode();
+                        return;
+                    }
+                    
+                    this.showPlayerInfo(this.selectedPlayer);
+                    document.getElementById('modeInfo').style.display = 'block';
+                    document.getElementById('modeInfo').textContent = `⚡ ${this.selectedPlayer.role}: Tap cell 2 away (-5s)`;
+                    this.highlightValidMoves(this.selectedPlayer, 2);
+                }
+            }
+
+            startPass() {
+                if (this.possession !== 'A' || this.shotClock < 2) return;
+                
+                this.moveMode = false;
+                this.passMode = true;
+                this.sprintMode = false;
+                this.selectedPlayer = this.players.find(p => p.hasBall && p.team === 'A');
+                
+                if (this.selectedPlayer) {
+                    this.showPlayerInfo(this.selectedPlayer);
+                    document.getElementById('modeInfo').style.display = 'block';
+                    document.getElementById('modeInfo').textContent = `👐 ${this.selectedPlayer.role}: Tap teammate (-2s)`;
+                    this.highlightTeammates();
+                }
+            }
+
+            showPlayerInfo(player) {
+                const role = this.roles[player.role];
+                const info = document.getElementById('playerInfo');
+                const roleEl = document.getElementById('playerRole');
+                const statsEl = document.getElementById('playerStats');
+                
+                roleEl.textContent = `${player.role} (${player.team === 'A' ? 'Red' : 'Blue'})`;
+                
+                let bonuses = [];
+                if (role.passBonus) bonuses.push(`Pass +${Math.round(role.passBonus*100)}%`);
+                if (role.threeBonus) bonuses.push(`3PT +${Math.round(role.threeBonus*100)}%`);
+                if (role.layupBonus) bonuses.push(`Layup +${Math.round(role.layupBonus*100)}%`);
+                if (role.rebound) bonuses.push(`Rebound +${Math.round(role.rebound*100)}%`);
+                if (role.speed > 1) bonuses.push('Can Sprint');
+                
+                statsEl.textContent = bonuses.join(' | ');
+                info.style.display = 'block';
+            }
+
+            highlightValidMoves(player, range) {
+                document.querySelectorAll('.grid-cell').forEach(cell => {
+                    cell.classList.remove('valid-move');
+                });
+
+                const directions = [
+                    [-1, -1], [-1, 0], [-1, 1],
+                    [0, -1],           [0, 1],
+                    [1, -1],  [1, 0],  [1, 1]
+                ];
+
+                directions.forEach(([dr, dc]) => {
+                    const newRow = player.row + (dr * range);
+                    const newCol = player.col + (dc * range);
+                    
+                    if (newRow >= 0 && newRow < this.rows && newCol >= 0 && newCol < this.cols) {
+                        const occupant = this.players.find(p => p.row === newRow && p.col === newCol);
+                        if (!occupant) {
+                            const cell = this.getCell(newRow, newCol);
+                            if (cell) cell.classList.add('valid-move');
+                        }
+                    }
+                });
+            }
+
+            highlightTeammates() {
+                document.querySelectorAll('.grid-cell').forEach(cell => {
+                    cell.classList.remove('valid-move');
+                });
+
+                this.players.forEach(player => {
+                    if (player.team === 'A' && !player.hasBall) {
+                        const cell = this.getCell(player.row, player.col);
+                        if (cell) cell.classList.add('valid-move');
+                    }
+                });
+            }
+
+            movePlayer(targetRow, targetCol) {
+                if (!this.selectedPlayer || this.shotClock < 3) return;
+
+                const rowDiff = Math.abs(targetRow - this.selectedPlayer.row);
+                const colDiff = Math.abs(targetCol - this.selectedPlayer.col);
+
+                if (rowDiff > 1 || colDiff > 1 || (rowDiff === 0 && colDiff === 0)) {
+                    this.log('Can only move to adjacent cells');
+                    this.clearMode();
+                    return;
+                }
+
+                const occupant = this.players.find(p => p.row === targetRow && p.col === targetCol);
+                if (occupant) {
+                    this.log('Cell occupied!');
+                    this.clearMode();
+                    return;
+                }
+
+                this.selectedPlayer.row = targetRow;
+                this.selectedPlayer.col = targetCol;
+                this.shotClock -= 3;
+                
+                this.log(`🚶 ${this.selectedPlayer.role} moved (${this.shotClock}s left)`);
+                
+                this.clearMode();
+                this.renderPlayers();
+                this.updateDisplay();
+                this.checkGameEnd();
+            }
+
+            sprintPlayer(targetRow, targetCol) {
+                if (!this.selectedPlayer || this.shotClock < 5) return;
+
+                const rowDiff = Math.abs(targetRow - this.selectedPlayer.row);
+                const colDiff = Math.abs(targetCol - this.selectedPlayer.col);
+
+                if (rowDiff > 2 || colDiff > 2 || (rowDiff === 0 && colDiff === 0) || (rowDiff <= 1 && colDiff <= 1)) {
+                    this.log('Sprint 2 cells away!');
+                    this.clearMode();
+                    return;
+                }
+
+                const occupant = this.players.find(p => p.row === targetRow && p.col === targetCol);
+                if (occupant) {
+                    this.log('Cell occupied!');
+                    this.clearMode();
+                    return;
+                }
+
+                this.selectedPlayer.row = targetRow;
+                this.selectedPlayer.col = targetCol;
+                this.shotClock -= 5;
+                
+                this.log(`⚡ ${this.selectedPlayer.role} sprinted! (${this.shotClock}s)`);
+                
+                this.clearMode();
+                this.renderPlayers();
+                this.updateDisplay();
+                this.checkGameEnd();
+            }
+
+            passToPlayer(targetRow, targetCol) {
+                if (!this.selectedPlayer || this.shotClock < 2) return;
+
+                const targetPlayer = this.players.find(p => p.row === targetRow && p.col === targetCol && p.team === 'A');
+                
+                if (!targetPlayer) {
+                    this.log('Invalid pass!');
+                    this.clearMode();
+                    return;
+                }
+
+                // Check pass bonus
+                const role = this.roles[this.selectedPlayer.role];
+                let passSuccess = true;
+                
+                if (Math.random() > (0.9 + (role.passBonus || 0))) {
+                    this.log('❌ Turnover! Pass intercepted!', 'fail');
+                    this.changePossession();
+                    this.clearMode();
+                    this.updateDisplay();
+                    return;
+                }
+
+                this.selectedPlayer.hasBall = false;
+                targetPlayer.hasBall = true;
+                this.shotClock -= 2;
+
+                this.log(`👐 Pass to ${targetPlayer.role}! (${this.shotClock}s)`);
+
+                this.clearMode();
+                this.renderPlayers();
+                this.updateDisplay();
+
+                if (this.possession === 'B') {
+                    setTimeout(() => this.computerTurn(), 600);
+                }
+            }
+
+            clearMode() {
+                this.moveMode = false;
+                this.passMode = false;
+                this.sprintMode = false;
+                this.selectedPlayer = null;
+                document.getElementById('modeInfo').style.display = 'none';
+                document.getElementById('playerInfo').style.display = 'none';
+                document.querySelectorAll('.grid-cell').forEach(cell => {
+                    cell.classList.remove('valid-move');
+                });
+            }
+
+            log(message, type = '') {
+                const logEl = document.getElementById('gameLog');
+                const entry = document.createElement('div');
+                entry.className = `log-entry ${type}`;
+                entry.textContent = message;
+                logEl.insertBefore(entry, logEl.firstChild);
+                
+                while (logEl.children.length > 10) {
+                    logEl.removeChild(logEl.lastChild);
+                }
+            }
+
+            updateDisplay() {
+                document.getElementById('scoreA').textContent = this.scoreA;
+                document.getElementById('scoreB').textContent = this.scoreB;
+                document.getElementById('quarter').textContent = this.quarter;
+                document.getElementById('shotClock').textContent = this.shotClock;
+                document.getElementById('possession').textContent = this.possession === 'A' ? '🔴 Red Ball' : '🔵 Blue Ball';
+                
+                // Streak indicators
+                const streakAEl = document.getElementById('streakA');
+                const streakBEl = document.getElementById('streakB');
+                streakAEl.textContent = this.streakA >= 2 ? '🔥'.repeat(Math.min(this.streakA - 1, 3)) : '';
+                streakBEl.textContent = this.streakB >= 2 ? '🔥'.repeat(Math.min(this.streakB - 1, 3)) : '';
+
+                // Shot clock color
+                const clockDisplay = document.getElementById('shotClockDisplay');
+                clockDisplay.classList.remove('warning', 'danger');
+                if (this.shotClock <= 3) {
+                    clockDisplay.classList.add('danger');
+                } else if (this.shotClock <= 6) {
+                    clockDisplay.classList.add('warning');
+                }
+
+                const isPlayerTeam = this.possession === 'A';
+                const hasBall = this.players.find(p => p.hasBall && p.team === 'A');
+                const role = hasBall ? this.roles[hasBall.role] : null;
+                
+                document.getElementById('btnShoot').disabled = !isPlayerTeam;
+                document.getElementById('btnPass').disabled = !isPlayerTeam || this.shotClock < 2;
+                document.getElementById('btnMove').disabled = !isPlayerTeam || this.shotClock < 3;
+                document.getElementById('btnSprint').disabled = !isPlayerTeam || this.shotClock < 5 || (role && role.speed < 1);
+                document.getElementById('btnEndTurn').disabled = !isPlayerTeam;
+                document.getElementById('btnDefend').disabled = isPlayerTeam;
+            }
+
+            getShootingDistance(player) {
+                const hoopRow = player.team === 'A' ? this.rows - 1 : 0;
+                const hoopCol = 2.5;
+                const rowDist = Math.abs(player.row - hoopRow);
+                const colDist = Math.abs(player.col - hoopCol);
+                return Math.sqrt(rowDist * rowDist + colDist * colDist);
+            }
+
+            calculateShotChance(player, distance) {
+                const role = this.roles[player.role];
+                let baseChance;
+                
+                if (distance <= 2) {
+                    baseChance = 0.70;
+                    baseChance += role.layupBonus || 0;
+                } else if (distance <= 4) {
+                    baseChance = 0.50;
+                    baseChance += role.midBonus || 0;
+                } else {
+                    baseChance = 0.35;
+                    baseChance += role.threeBonus || 0;
+                }
+                
+                // Streak bonus/penalty
+                const streak = player.team === 'A' ? this.streakA : this.streakB;
+                if (streak >= 2) {
+                    baseChance += Math.min(streak * 0.05, 0.15);
+                } else if (streak <= -2) {
+                    baseChance -= 0.10;
+                }
+                
+                // Player hot/cold
+                if (player.madeShots >= 2 && player.madeShots > player.missedShots) {
+                    baseChance += 0.10;
+                } else if (player.missedShots >= 2 && player.missedShots > player.madeShots) {
+                    baseChance -= 0.10;
+                }
+                
+                // Clutch bonus (last 5 seconds)
+                if (this.shotClock <= 5) {
+                    baseChance += 0.05;
+                }
+                
+                return Math.max(0.15, Math.min(0.95, baseChance));
+            }
+
+            shoot() {
+                if (this.possession !== 'A' || this.shotClock < 5) return;
+
+                const holder = this.players.find(p => p.hasBall && p.team === 'A');
+                if (!holder) return;
+
+                const distance = this.getShootingDistance(holder);
+                const chance = this.calculateShotChance(holder, distance);
+                const success = Math.random() < chance;
+                
+                let points, shotType;
+                if (distance <= 2) {
+                    points = 2;
+                    shotType = 'layup';
+                } else if (distance <= 4) {
+                    points = 2;
+                    shotType = 'jumper';
+                } else {
+                    points = 3;
+                    shotType = '3-pointer';
+                }
+
+                this.shotClock -= 5;
+                
+                let chanceDisplay = Math.round(chance * 100);
+                let clutchText = this.shotClock <= 0 ? ' 🔥CLUTCH!' : '';
+                this.log(`${holder.role} ${shotType}... ${chanceDisplay}%${clutchText}`);
+
+                if (success) {
+                    this.scoreA += points;
+                    holder.madeShots++;
+                    this.streakA = Math.max(0, this.streakA) + 1;
+                    this.streakB = Math.min(0, this.streakB) - 1;
+                    
+                    let msg = points === 3 ? `🎯 THREE! +3` : `🏀 SCORE! +${points}`;
+                    if (this.streakA >= 3) msg += ` ${'🔥'.repeat(Math.min(this.streakA - 2, 3))}`;
+                    this.log(msg, 'success');
+                    
+                    this.changePossession();
+                } else {
+                    holder.missedShots++;
+                    this.streakA = Math.min(0, this.streakA) - 1;
+                    this.streakB = 0;
+                    
+                    this.log('❌ Missed!', 'fail');
+                    
+                    // Rebound check
+                    const rebounder = this.players.find(p => p.team === 'A' && p.role === 'C');
+                    const role = this.roles['C'];
+                    const reboundChance = 0.3 + (role.rebound || 0);
+                    
+                    if (Math.random() < reboundChance) {
+                        this.log(`💪 ${rebounder.role} rebound!`, 'success');
+                        this.shotClock = 10;
+                    } else {
+                        this.changePossession();
+                    }
+                }
+
+                this.renderPlayers();
+                this.updateDisplay();
+                this.checkGameEnd();
+                
+                if (this.possession === 'B') {
+                    setTimeout(() => this.computerTurn(), 600);
+                }
+            }
+
+            defend() {
+                if (this.possession === 'A') return;
+                this.shotClock -= 1;
+                this.log('🛡️ Tight defense!');
+                this.updateDisplay();
+                setTimeout(() => this.computerTurn(), 400);
+            }
+
+            endTurn() {
+                if (this.possession !== 'A') return;
+                this.log('⏭️ Turn ended - giving up possession');
+                this.clearMode();
+                this.changePossession();
+                this.updateDisplay();
+                
+                if (this.possession === 'B') {
+                    setTimeout(() => this.computerTurn(), 800);
+                }
+            }
+
+            computerTurn() {
+                if (this.possession !== 'B') return;
+
+                const holder = this.players.find(p => p.hasBall && p.team === 'B');
+                if (!holder) return;
+
+                const distance = this.getShootingDistance(holder);
+                const action = Math.random();
+                const role = this.roles[holder.role];
+
+                if (action < 0.5 && distance < 5 && this.shotClock >= 5) {
+                    const chance = this.calculateShotChance(holder, distance);
+                    const success = Math.random() < chance;
+                    
+                    let points;
+                    if (distance <= 2) {
+                        points = 2;
+                    } else if (distance <= 4) {
+                        points = 2;
+                    } else {
+                        points = 3;
+                    }
+
+                    this.shotClock -= 5;
+
+                    if (success) {
+                        this.scoreB += points;
+                        holder.madeShots++;
+                        this.streakB = Math.max(0, this.streakB) + 1;
+                        this.streakA = Math.min(0, this.streakA) - 1;
+                        this.log(`🔵 Blue ${points}pts!`, 'fail');
+                        this.changePossession();
+                    } else {
+                        holder.missedShots++;
+                        this.streakB = Math.min(0, this.streakB) - 1;
+                        this.log('🔵 Missed', 'success');
+                        if (Math.random() < 0.3) {
+                            this.shotClock = 10;
+                        } else {
+                            this.changePossession();
+                        }
+                    }
+                } else if (action < 0.75 && this.shotClock >= 2) {
+                    const teamPlayers = this.players.filter(p => p.team === 'B' && !p.hasBall);
+                    const target = teamPlayers[Math.floor(Math.random() * teamPlayers.length)];
+                    
+                    if (target) {
+                        if (Math.random() > (0.9 + (role.passBonus || 0))) {
+                            this.log('🔵 Turnover!', 'success');
+                            this.changePossession();
+                        } else {
+                            holder.hasBall = false;
+                            target.hasBall = true;
+                            this.shotClock -= 2;
+                            this.log('🔵 Pass');
+                        }
+                    }
+                } else if (this.shotClock >= 3) {
+                    const directions = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+                    const validMoves = [];
+                    
+                    directions.forEach(([dr, dc]) => {
+                        const newRow = holder.row + dr;
+                        const newCol = holder.col + dc;
+                        if (newRow >= 0 && newRow < this.rows && newCol >= 0 && newCol < this.cols) {
+                            if (!this.players.find(p => p.row === newRow && p.col === newCol)) {
+                                validMoves.push([newRow, newCol]);
+                            }
+                        }
+                    });
+
+                    if (validMoves.length > 0) {
+                        const [newRow, newCol] = validMoves[Math.floor(Math.random() * validMoves.length)];
+                        holder.row = newRow;
+                        holder.col = newCol;
+                        this.shotClock -= 3;
+                        this.log('🔵 Moves');
+                    }
+                } else {
+                    this.log('🔵 Shot clock!', 'success');
+                    this.shotClock = 0;
+                    this.checkGameEnd();
+                    return;
+                }
+
+                this.renderPlayers();
+                this.updateDisplay();
+                this.checkGameEnd();
+            }
+
+            changePossession() {
+                this.possession = this.possession === 'A' ? 'B' : 'A';
+                this.shotClock = 15;
+                
+                const currentHolder = this.players.find(p => p.hasBall);
+                if (currentHolder) currentHolder.hasBall = false;
+
+                // Reset positions
+                this.players[0].row = 2; this.players[0].col = 2;
+                this.players[1].row = 3; this.players[1].col = 1;
+                this.players[2].row = 3; this.players[2].col = 4;
+                this.players[3].row = 4; this.players[3].col = 2;
+                this.players[4].row = 4; this.players[4].col = 3;
+                this.players[5].row = 11; this.players[5].col = 3;
+                this.players[6].row = 10; this.players[6].col = 4;
+                this.players[7].row = 10; this.players[7].col = 1;
+                this.players[8].row = 9; this.players[8].col = 3;
+                this.players[9].row = 9; this.players[9].col = 2;
+
+                const newHolder = this.possession === 'A' ? this.players[0] : this.players[5];
+                newHolder.hasBall = true;
+
+                this.renderPlayers();
+                this.log(`${this.possession === 'A' ? '🔴 Red' : '🔵 Blue'} ball`);
+            }
+
+            checkGameEnd() {
+                if (this.quarter >= 4 && this.shotClock <= 0) {
+                    this.endGame();
+                } else if (this.shotClock <= 0) {
+                    this.quarter++;
+                    this.shotClock = 15;
+                    this.changePossession();
+                    this.log(`--- End Q${this.quarter - 1} ---`);
+                    this.updateDisplay();
+                    
+                    if (this.possession === 'B') {
+                        setTimeout(() => this.computerTurn(), 800);
+                    }
+                }
+            }
+
+            endGame() {
+                const winner = this.scoreA > this.scoreB ? '🔴 Red Wins!' : 
+                              this.scoreB > this.scoreA ? '🔵 Blue Wins!' : "It's a Tie!";
+                
+                document.getElementById('winner').textContent = winner;
+                document.getElementById('finalScore').textContent = `${this.scoreA} - ${this.scoreB}`;
+                document.getElementById('gameOverModal').classList.add('show');
+            }
+
+            newGame() {
+                this.scoreA = 0;
+                this.scoreB = 0;
+                this.quarter = 1;
+                this.shotClock = 15;
+                this.possession = 'A';
+                this.moveMode = false;
+                this.passMode = false;
+                this.sprintMode = false;
+                this.selectedPlayer = null;
+                this.initializePlayers();
+                this.clearMode();
+                this.log('🔥 New game! 15s clock, player roles active!');
+                this.updateDisplay();
+                this.renderPlayers();
+            }
+        }
+
+        const game = new GridBasketballGame();
+    </script>
+</body>
+</html>
