@@ -1,0 +1,265 @@
+#trade-routes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin: 25px 0;
+}
+
+#available-routes, #trade-offers {
+  background: linear-gradient(135deg, rgba(255, 248, 220, 0.5), rgba(255, 228, 181, 0.5));
+  padding: 20px;
+  border-radius: 15px;
+  border: 2px solid #CD853F;
+}
+
+.route-section-title {
+  font-size: 1.4rem;
+  color: #8B4513;
+  font-weight: bold;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid #D2691E;
+}
+
+.route-card {
+  background: linear-gradient(135deg, #FFF8DC, #FFE4B5);
+  padding: 20px;
+  border-radius: 12px;
+  border: 2px solid #CD853F;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.route-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(139, 69, 19, 0.2);
+}
+
+.route-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #DEB887;
+}
+
+.route-title {
+  font-size: 1.2rem;
+  color: #8B4513;
+  font-weight: bold;
+}
+
+.route-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.route-status.discovered {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+}
+
+.route-status.undiscovered {
+  background: linear-gradient(135deg, #9E9E9E, #757575);
+  color: white;
+}
+
+.route-info {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  background: rgba(205, 133, 63, 0.1);
+  border-radius: 6px;
+}
+
+.info-label {
+  color: #A0522D;
+  font-weight: bold;
+}
+
+.info-value {
+  color: #8B4513;
+  font-weight: bold;
+}
+
+.danger-bar {
+  height: 8px;
+  background: #E0E0E0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.danger-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4CAF50, #FFC107, #FF5722);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.route-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.route-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Times New Roman', serif;
+}
+
+.travel-btn {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+}
+
+.travel-btn:hover {
+  background: linear-gradient(135deg, #5CBF60, #4CAF50);
+  transform: scale(1.02);
+}
+
+.discover-btn {
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+  color: white;
+}
+
+.discover-btn:hover {
+  background: linear-gradient(135deg, #42A5F5, #2196F3);
+  transform: scale(1.02);
+}
+
+.trade-offer-card {
+  background: linear-gradient(135deg, #FFF8DC, #FFE4B5);
+  padding: 15px;
+  border-radius: 12px;
+  border: 2px solid #CD853F;
+  margin-bottom: 12px;
+  transition: all 0.3s ease;
+}
+
+.trade-offer-card:hover {
+  transform: translateX(5px);
+  box-shadow: 0 5px 15px rgba(139, 69, 19, 0.2);
+}
+
+.offer-type {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.offer-type.bulk_discount {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+}
+
+.offer-type.premium_price {
+  background: linear-gradient(135deg, #FFC107, #FFA000);
+  color: black;
+}
+
+.offer-type.special_order {
+  background: linear-gradient(135deg, #9C27B0, #7B1FA2);
+  color: white;
+}
+
+.offer-type.rush_delivery {
+  background: linear-gradient(135deg, #FF5722, #E64A19);
+  color: white;
+}
+
+.offer-details {
+  margin-bottom: 10px;
+}
+
+.offer-good {
+  display: inline-block;
+  padding: 3px 8px;
+  background: rgba(205, 133, 63, 0.2);
+  border-radius: 4px;
+  margin-right: 5px;
+  font-size: 0.9rem;
+  color: #8B4513;
+}
+
+.offer-expiry {
+  font-size: 0.85rem;
+  color: #A0522D;
+  font-style: italic;
+}
+
+.accept-offer-btn {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(135deg, #8B4513, #5D4037);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.accept-offer-btn:hover {
+  background: linear-gradient(135deg, #A0522D, #8B4513);
+  transform: scale(1.02);
+}
+
+.trade-history {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(205, 133, 63, 0.1);
+  border-radius: 10px;
+}
+
+.trade-history-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  background: white;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.trade-profit.positive {
+  color: #4CAF50;
+  font-weight: bold;
+}
+
+.trade-profit.negative {
+  color: #F44336;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  #trade-routes {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .route-info {
+    grid-template-columns: 1fr;
+  }
+}

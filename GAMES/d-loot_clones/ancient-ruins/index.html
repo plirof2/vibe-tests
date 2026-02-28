@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ancient Ruins - Artifact Collection</title>
+  <link rel="stylesheet" href="asset/rpg-awesome.css">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <div id="game-container">
+    <div id="header">
+      <h1><span class="ra ra-sphinx"></span> Ancient Ruins</h1>
+      <div class="stats-bar">
+        <div class="stat">
+          <span class="ra ra-level-cap"></span>
+          <span id="level">1</span>
+        </div>
+        <div class="stat">
+          <span class="ra ra-starfish"></span>
+          <span id="experience">0/500</span>
+        </div>
+        <div class="stat">
+          <span class="ra ra-coins"></span>
+          <span id="gold">1000</span>
+        </div>
+        <div class="stat">
+          <span class="ra ra-pyramids"></span>
+          <span id="reputation">50</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="main-game">
+      <div id="excavation-grid"></div>
+    </div>
+
+    <div id="info-panels">
+      <div id="tool-panel" class="panel">
+        <h3><span class="ra ra-shovel"></span> Tools</h3>
+        <div id="tools-container"></div>
+      </div>
+
+      <div id="team-panel" class="panel">
+        <h3><span class="ra ra-player-thief"></span> Team</h3>
+        <div id="team-members"></div>
+      </div>
+    </div>
+
+    <div id="artifact-discovery" class="panel hidden">
+      <h3><span class="ra ra-gem"></span> New Discoveries</h3>
+      <div id="discoveries-list"></div>
+    </div>
+
+    <div id="action-buttons">
+      <button id="rest-btn" class="action-btn">
+        <span class="ra ra-bed"></span> Rest Team
+      </button>
+      <button id="museum-btn" class="action-btn">
+        <span class="ra ra-building"></span> Museum
+      </button>
+      <button id="shop-btn" class="action-btn">
+        <span class="ra ra-cart"></span> Shop
+      </button>
+      <button id="new-excavation-btn" class="action-btn">
+        <span class="ra ra-spy"></span> New Excavation
+      </button>
+    </div>
+  </div>
+
+  <div id="puzzle-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2><span class="ra ra-puzzle"></span> Ancient Puzzle</h2>
+      <div id="puzzle-container"></div>
+      <div id="puzzle-controls"></div>
+    </div>
+  </div>
+
+  <div id="artifact-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2><span class="ra ra-gem"></span> Artifact Details</h2>
+      <div id="artifact-details"></div>
+      <div id="restoration-controls"></div>
+    </div>
+  </div>
+
+  <div id="museum-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2><span class="ra ra-building"></span> Your Museum</h2>
+      <div id="museum-exhibits"></div>
+      <div id="museum-stats"></div>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2><span class="ra ra-cart"></span> Excavation Shop</h2>
+      <div id="shop-items"></div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

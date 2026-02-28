@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Explorer</title>
+  <link rel="stylesheet" href="asset/rpg-awesome.css">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <div id="game-container">
+    <div id="header">
+      <h1><span class="ra ra-space-shuttle"></span> Space Explorer</h1>
+      <div class="stats-bar">
+        <div class="stat">
+          <span class="ra ra-level-up"></span>
+          <span id="level">1</span>
+        </div>
+        <div class="stat">
+          <span class="ra ra-lightning-bolt"></span>
+          <span id="energy">100/100</span>
+        </div>
+        <div class="stat">
+          <span class="ra ra-science"></span>
+          <span id="research">0/1000</span>
+        </div>
+        <div class="stat">
+          <span class="ra ra-coins"></span>
+          <span id="gold">500</span>
+        </div>
+      </div>
+      <div class="resources-bar">
+        <div class="resource">
+          <span class="ra ra-crystals"></span>
+          <span id="minerals">100</span>
+        </div>
+        <div class="resource">
+          <span class="ra ra-lightning-bolt"></span>
+          <span id="energy-resource">200</span>
+        </div>
+        <div class="resource">
+          <span class="ra ra-diamond"></span>
+          <span id="rare">10</span>
+        </div>
+        <div class="resource">
+          <span class="ra ra-relic-blade"></span>
+          <span id="artifacts">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="main-game">
+      <div id="galaxy-grid"></div>
+    </div>
+
+    <div id="planet-info-panel" class="panel hidden">
+      <h3><span class="ra ra-planet"></span> Planet Information</h3>
+      <div id="planet-details"></div>
+    </div>
+
+    <div id="action-panel" class="panel">
+      <h3><span class="ra ra-sword"></span> Actions</h3>
+      <div class="action-buttons">
+        <button id="scan-btn" class="action-btn"><span class="ra ra-target-laser"></span> Scan</button>
+        <button id="move-btn" class="action-btn"><span class="ra ra-boot-prints"></span> Move</button>
+        <button id="colonize-btn" class="action-btn"><span class="ra ra-castle-emblem"></span> Colonize</button>
+        <button id="harvest-btn" class="action-btn"><span class="ra ra-pickaxe"></span> Harvest</button>
+      </div>
+    </div>
+
+    <div id="mission-panel" class="panel">
+      <h3><span class="ra ra-scroll-unfurled"></span> Current Mission</h3>
+      <div id="mission-info">No active mission</div>
+    </div>
+
+    <div id="action-buttons">
+      <button id="next-turn-btn" class="action-btn main"><span class="ra ra-player-next"></span> Next Turn</button>
+      <button id="shop-btn" class="action-btn"><span class="ra ra-shop"></span> Ship Shop</button>
+      <button id="tech-btn" class="action-btn"><span class="ra ra-science"></span> Tech Tree</button>
+      <button id="mission-new-btn" class="action-btn"><span class="ra ra-scroll"></span> New Mission</button>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2><span class="ra ra-shop"></span> Ship Shop</h2>
+      <div id="shop-items"></div>
+    </div>
+  </div>
+
+  <div id="tech-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2><span class="ra ra-science"></span> Technology Tree</h2>
+      <div id="tech-tree"></div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

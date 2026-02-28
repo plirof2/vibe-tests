@@ -1,0 +1,231 @@
+#market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  margin: 25px 0;
+}
+
+.stall-card {
+  background: linear-gradient(145deg, #FFF8DC, #FFE4B5);
+  padding: 25px;
+  border-radius: 15px;
+  border: 3px solid #D2691E;
+  box-shadow: 0 8px 20px rgba(139, 69, 19, 0.2);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stall-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #8B4513, #D2691E, #CD853F);
+}
+
+.stall-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(139, 69, 19, 0.35);
+}
+
+.stall-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 3px solid #CD853F;
+}
+
+.stall-name {
+  font-size: 1.5rem;
+  color: #8B4513;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.stall-merchant {
+  font-size: 0.95rem;
+  color: #A0522D;
+  font-style: italic;
+}
+
+.goods-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.good-item {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 248, 220, 0.8));
+  padding: 15px;
+  border-radius: 10px;
+  border: 2px solid #CD853F;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.good-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #8B4513;
+  border-radius: 10px 0 0 10px;
+  transition: width 0.3s ease;
+}
+
+.good-item:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 248, 220, 0.95));
+  transform: translateX(8px);
+  box-shadow: 0 4px 12px rgba(139, 69, 19, 0.2);
+}
+
+.good-item:hover::before {
+  width: 8px;
+}
+
+.good-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.good-name {
+  font-weight: bold;
+  color: #5D4037;
+  font-size: 1.1rem;
+}
+
+.good-price {
+  color: #8B4513;
+  font-weight: bold;
+  font-size: 1.2rem;
+  background: linear-gradient(135deg, #DEB887, #D2691E);
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: white;
+}
+
+.good-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  padding: 10px;
+  background: rgba(205, 133, 63, 0.1);
+  border-radius: 8px;
+}
+
+.good-quality {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.good-quality.excellent {
+  background: #4CAF50;
+  color: white;
+}
+
+.good-quality.good {
+  background: #8BC34A;
+  color: white;
+}
+
+.good-quality.fair {
+  background: #FFC107;
+  color: black;
+}
+
+.good-quality.poor {
+  background: #FF5722;
+  color: white;
+}
+
+.buy-btn, .sell-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.buy-btn {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+}
+
+.buy-btn:hover {
+  background: linear-gradient(135deg, #5CBF60, #4CAF50);
+  transform: scale(1.02);
+}
+
+.sell-btn {
+  background: linear-gradient(135deg, #FF5722, #E64A19);
+  color: white;
+}
+
+.sell-btn:hover {
+  background: linear-gradient(135deg, #FF6B3D, #FF5722);
+  transform: scale(1.02);
+}
+
+.good-quantity {
+  font-size: 1.1rem;
+  color: #8B4513;
+  font-weight: bold;
+}
+
+.stall-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 15px;
+  padding: 10px;
+  background: rgba(205, 133, 63, 0.1);
+  border-radius: 8px;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #8B4513;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #A0522D;
+}
+
+@media (max-width: 768px) {
+  #market-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .stall-card {
+    padding: 20px;
+  }
+  
+  .good-item {
+    padding: 12px;
+  }
+}

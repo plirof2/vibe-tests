@@ -1,0 +1,321 @@
+#crafting-workshop {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+  margin: 25px 0;
+}
+
+#recipes-list {
+  background: linear-gradient(135deg, rgba(255, 248, 220, 0.5), rgba(255, 228, 181, 0.5));
+  padding: 20px;
+  border-radius: 15px;
+  border: 2px solid #CD853F;
+}
+
+.recipe-card {
+  background: linear-gradient(135deg, #FFF8DC, #FFE4B5);
+  padding: 20px;
+  border-radius: 12px;
+  border: 2px solid #CD853F;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+}
+
+.recipe-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(139, 69, 19, 0.2);
+}
+
+.recipe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #DEB887;
+}
+
+.recipe-name {
+  font-size: 1.3rem;
+  color: #8B4513;
+  font-weight: bold;
+}
+
+.recipe-difficulty {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.recipe-difficulty.easy {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+}
+
+.recipe-difficulty.medium {
+  background: linear-gradient(135deg, #FFC107, #FFA000);
+  color: black;
+}
+
+.recipe-difficulty.hard {
+  background: linear-gradient(135deg, #FF5722, #E64A19);
+  color: white;
+}
+
+.recipe-difficulty.expert {
+  background: linear-gradient(135deg, #9C27B0, #7B1FA2);
+  color: white;
+}
+
+.recipe-description {
+  color: #5D4037;
+  font-size: 0.95rem;
+  margin-bottom: 15px;
+  font-style: italic;
+}
+
+.recipe-section {
+  margin-bottom: 15px;
+}
+
+.recipe-section-title {
+  font-weight: bold;
+  color: #8B4513;
+  margin-bottom: 8px;
+}
+
+.recipe-inputs, .recipe-output {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(205, 133, 63, 0.1);
+  border-radius: 8px;
+}
+
+.recipe-item {
+  display: inline-block;
+  padding: 4px 10px;
+  background: white;
+  border: 1px solid #CD853F;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #5D4037;
+}
+
+.recipe-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #A0522D;
+  font-size: 0.9rem;
+  margin-bottom: 15px;
+}
+
+.craft-btn {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #8B4513, #5D4037);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Times New Roman', serif;
+}
+
+.craft-btn:hover {
+  background: linear-gradient(135deg, #A0522D, #8B4513);
+  transform: scale(1.02);
+}
+
+.craft-btn:disabled {
+  background: linear-gradient(135deg, #9E9E9E, #757575);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+#crafting-slots, #crafted-items {
+  background: linear-gradient(135deg, rgba(255, 248, 220, 0.5), rgba(255, 228, 181, 0.5));
+  padding: 20px;
+  border-radius: 15px;
+  border: 2px solid #CD853F;
+  margin-bottom: 15px;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  color: #8B4513;
+  font-weight: bold;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #D2691E;
+}
+
+.crafting-slot {
+  background: rgba(255, 255, 255, 0.5);
+  border: 2px dashed #CD853F;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 10px;
+  text-align: center;
+  color: #A0522D;
+  font-style: italic;
+}
+
+.active-crafting-slot {
+  background: linear-gradient(135deg, #FFF8DC, #FFE4B5);
+  border: 2px solid #8B4513;
+}
+
+.slot-progress {
+  margin-top: 10px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #E0E0E0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4CAF50, #8BC34A);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.slot-item-name {
+  font-weight: bold;
+  color: #8B4513;
+  margin-bottom: 5px;
+}
+
+.slot-time-remaining {
+  font-size: 0.85rem;
+  color: #A0522D;
+}
+
+.crafted-item {
+  background: linear-gradient(135deg, #FFF8DC, #FFE4B5);
+  padding: 15px;
+  border-radius: 10px;
+  border: 2px solid #CD853F;
+  margin-bottom: 10px;
+  transition: all 0.3s ease;
+}
+
+.crafted-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 5px 15px rgba(139, 69, 19, 0.2);
+}
+
+.crafted-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.crafted-item-name {
+  font-weight: bold;
+  color: #8B4513;
+}
+
+.crafted-item-quality {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.crafted-item-quality.excellent {
+  background: #4CAF50;
+  color: white;
+}
+
+.crafted-item-quality.good {
+  background: #8BC34A;
+  color: white;
+}
+
+.crafted-item-quality.fair {
+  background: #FFC107;
+  color: black;
+}
+
+.crafted-item-quality.poor {
+  background: #FF5722;
+  color: white;
+}
+
+.crafted-item-quality.legendary {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: black;
+}
+
+.crafting-stats {
+  background: rgba(205, 133, 63, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(205, 133, 63, 0.3);
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.skill-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.skill-name {
+  flex: 1;
+  color: #8B4513;
+  font-weight: bold;
+}
+
+.skill-level {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #8B4513;
+  color: white;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+.skill-progress {
+  flex: 2;
+  height: 6px;
+  background: #E0E0E0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.skill-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8B4513, #D2691E);
+  border-radius: 3px;
+}
+
+@media (max-width: 768px) {
+  #crafting-workshop {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
