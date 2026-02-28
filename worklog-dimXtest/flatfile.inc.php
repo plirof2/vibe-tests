@@ -1,9 +1,10 @@
 <?php
 date_default_timezone_set('Europe/Athens'); //added to avoid PHP warning for date 160920
 #####################################################################################
-# Flat File Database Manager 1.2jmod11-200109_isset_checks
+# Flat File Database Manager 1.2jmod13-260124a
 #
 # changes:
+# 1.2jmod13-260124a - added UNIQUESELECT field type with client-side unique value filtering via worklog_helper_functions.js
 # 1.2jmod12-260121e - fixed edit mode redirect to prevent F5 refresh resubmission  
 # 1.2jmod12-260121d - added newline preservation for TEXT fields (both single+edit) (configurable placeholder) $newline_placeholder='{[NL]}'
 # 1.2jmod12-260117b - fixed ?single entry bug
@@ -289,6 +290,8 @@ echo "<head><title>$data_file</title>
 
 if($sorttable_js) echo'<script src="sorttable.js"></script>'."\n";
 
+echo '<script src="worklog_helper_functions.js"></script>'."\n";
+
 echo "</head>";
 echo "<body><h1>$data_file</h1>
 ";
@@ -470,7 +473,18 @@ foreach($data as $datakey => $line) {
         }
         echo '</select>';
         //echo "hello";
-        break;                 
+        break;
+# UNIQUESELECT: Rendered as select box with unique values only. Row format:
+#          title,UNIQUESELECT,size (values from worklog_helper_functions.js)
+      case 'UNIQUESELECT':
+        if($show_internal_element_text_outside)echo '<b>'.sprintf("%02d", $item).'</b><BR>';
+        $field_name = $single_entry_mode ? $name : $name.'['.$datakey.']';
+        $unique_select_class = $class_name ? $class_name . ' unique-select' : 'class="unique-select"';
+        $saved_value = htmlspecialchars($item);
+        echo '<select onchange="cdf('.$datakey.'); updateUniqueSelectSavedValue(this); refreshUniqueSelects()" name="'.$field_name.'" '.$unique_select_class.' data-id="UNIQUESELECT" data-saved-value="'.$saved_value.'" size="'.$structure[$key]['format'].'">';
+        echo '<option value="">Loading...</option>';
+        echo '</select>';
+        break;
     }
     echo '</td>';
   }  // end of   foreach ($items as $key => $item) {

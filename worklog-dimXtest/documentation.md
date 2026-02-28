@@ -76,6 +76,15 @@ Example: Week,LISTWEEKSSCH,1
 Renders: <select> with school week numbers (37-53 range)
 ```
 
+#### UNIQUESELECT
+```
+Format: title,UNIQUESELECT,size (values from worklog_helper_functions.js)
+Example: Task,UNIQUESELECT,1
+Renders: <select> with unique values only (each value can be used once across all records)
+Note: Dropdown values are defined in the `uniqueSelectValues` array in worklog_helper_functions.js
+Behavior: Shows "-- Empty --" option to clear the current selection (updates stored value)
+```
+
 ### Mode: Single Entry vs Edit
 
 #### Configuration
@@ -246,6 +255,17 @@ checkbox_show_submit_Function() {
   // Toggles submit button visibility
 }
 ```
+
+### UNIQUESELECT Dropdowns
+
+Client-side unique value enforcement for dropdowns:
+```javascript
+function refreshUniqueSelects() {
+  // Filters dropdown options to show only unused values
+}
+```
+To configure options, edit the `uniqueSelectValues` array in worklog_helper_functions.js.
+Note: The "-- Empty --" option allows users to clear the current selection (updates stored value).
 
 ## Usage Examples
 

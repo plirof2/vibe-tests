@@ -2,3 +2,4 @@ Class,LIST,1,suggest:dim15-all:dim69-all:NOTE:dim15-Α-Β:dim15-Γ-ΣΤ:dim15-A:
 Date,DATE,8,NY:CA:LA
 Entry,TEXT,70:2
 Comments,STRING,30
+Task,UNIQUESELECT,1,placeholder
