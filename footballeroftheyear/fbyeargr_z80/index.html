@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FB Year - Football Management (ZX Spectrum Style)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="emulator">
+        <div id="screen">
+            <div id="border">
+                <div id="content">
+                    <div id="header">
+                        <h1>FB YEAR</h1>
+                        <p id="subtitle">FOOTBALL MANAGEMENT</p>
+                    </div>
+                    
+                    <div id="main-menu">
+                        <h2>SELECT LEAGUE</h2>
+                        <ul class="menu-list">
+                            <li><button onclick="selectLeague('english')">ENGLISH PREMIER</button></li>
+                            <li><button onclick="selectLeague('greek')">GREEK LEAGUE</button></li>
+                            <li><button onclick="selectLeague('european')">EUROPEAN CUP</button></li>
+                            <li><button onclick="selectLeague('all')">ALL TEAMS</button></li>
+                        </ul>
+                    </div>
+                    
+                    <div id="team-select" class="hidden">
+                        <h2 id="league-title">SELECT YOUR TEAM</h2>
+                        <div id="team-list"></div>
+                        <button onclick="backToMenu()" class="btn-back">BACK</button>
+                    </div>
+                    
+                    <div id="game-screen" class="hidden">
+                        <div id="top-bar">
+                            <span id="current-team">TEAM</span>
+                            <span id="season-info">SEASON 1</span>
+                            <span id="date-info">WEEK 1</span>
+                        </div>
+                        <div id="standings"></div>
+                        <div id="actions">
+                            <button onclick="nextWeek()" class="btn-action">NEXT WEEK</button>
+                            <button onclick="playMatch()" class="btn-action">PLAY MATCH</button>
+                            <button onclick="viewResults()" class="btn-action">RESULTS</button>
+                            <button onclick="backToMenu()" class="btn-action">QUIT</button>
+                        </div>
+                    </div>
+                    
+                    <div id="match-screen" class="hidden">
+                        <h2 id="match-title">MATCH</h2>
+                        <div id="match-teams">
+                            <div id="home-team">HOME</div>
+                            <div id="score-board">0 - 0</div>
+                            <div id="away-team">AWAY</div>
+                        </div>
+                        <div id="match-log"></div>
+                        <button onclick="finishMatch()" class="btn-action">FINISH</button>
+                    </div>
+                    
+                    <div id="results-screen" class="hidden">
+                        <h2>RECENT RESULTS</h2>
+                        <div id="results-list"></div>
+                        <button onclick="closeResults()" class="btn-action">BACK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="keyboard">
+            <div class="key-row">
+                <button data-key="1">1</button>
+                <button data-key="2">2</button>
+                <button data-key="3">3</button>
+                <button data-key="4">4</button>
+                <button data-key="5">5</button>
+            </div>
+            <div class="key-row">
+                <button data-key="6">6</button>
+                <button data-key="7">7</button>
+                <button data-key="8">8</button>
+                <button data-key="9">9</button>
+                <button data-key="0">0</button>
+            </div>
+            <div class="key-row">
+                <button data-key="Q">Q</button>
+                <button data-key="W">W</button>
+                <button data-key="E">E</button>
+                <button data-key="R">R</button>
+                <button data-key="T">T</button>
+            </div>
+            <div class="key-row">
+                <button data-key="Y">Y</button>
+                <button data-key="U">U</button>
+                <button data-key="I">I</button>
+                <button data-key="O">O</button>
+                <button data-key="P">P</button>
+            </div>
+            <div class="key-row">
+                <button data-key="A">A</button>
+                <button data-key="S">S</button>
+                <button data-key="D">D</button>
+                <button data-key="F">F</button>
+                <button data-key="G">G</button>
+            </div>
+            <div class="key-row">
+                <button data-key="H">H</button>
+                <button data-key="J">J</button>
+                <button data-key="K">K</button>
+                <button data-key="L">L</button>
+                <button data-key="ENTER">ENT</button>
+            </div>
+            <div class="key-row">
+                <button data-key="CAPS">CAPS</button>
+                <button data-key="Z">Z</button>
+                <button data-key="X">X</button>
+                <button data-key="C">C</button>
+                <button data-key="V">V</button>
+            </div>
+            <div class="key-row">
+                <button data-key="B">B</button>
+                <button data-key="N">N</button>
+                <button data-key="M">M</button>
+                <button data-key="SYMBOL">.</button>
+                <button data-key="SPACE">SP</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="teams.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

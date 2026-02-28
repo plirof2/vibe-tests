@@ -1,0 +1,538 @@
+{
+  "countries": [
+    {
+      "name": "England",
+      "divisions": {
+        "1": {
+          "name": "Premier League",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Manchester City", "rating": 94, "color1": "skyblue", "color2": "white"},
+            {"name": "Manchester United", "rating": 88, "color1": "red", "color2": "white"},
+            {"name": "Liverpool", "rating": 86, "color1": "red", "color2": "white"},
+            {"name": "Arsenal", "rating": 85, "color1": "red", "color2": "white"},
+            {"name": "Chelsea", "rating": 83, "color1": "blue", "color2": "white"},
+            {"name": "Tottenham", "rating": 82, "color1": "white", "color2": "navy"},
+            {"name": "Newcastle", "rating": 80, "color1": "black", "color2": "white"},
+            {"name": "Aston Villa", "rating": 78, "color1": "maroon", "color2": "skyblue"},
+            {"name": "West Ham", "rating": 77, "color1": "claret", "color2": "skyblue"},
+            {"name": "Brighton", "rating": 76, "color1": "blue", "color2": "white"},
+            {"name": "Wolves", "rating": 75, "color1": "gold", "color2": "black"},
+            {"name": "Fulham", "rating": 74, "color1": "white", "color2": "black"},
+            {"name": "Crystal Palace", "rating": 73, "color1": "red", "color2": "blue"},
+            {"name": "Brentford", "rating": 72, "color1": "red", "color2": "white"},
+            {"name": "Nottingham Forest", "rating": 71, "color1": "red", "color2": "white"}
+          ]
+        },
+        "2": {
+          "name": "Championship",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Leicester City", "rating": 75, "color1": "blue", "color2": "white"},
+            {"name": "Leeds United", "rating": 73, "color1": "white", "color2": "blue"},
+            {"name": "Southampton", "rating": 72, "color1": "red", "color2": "white"},
+            {"name": "West Bromwich", "rating": 70, "color1": "blue", "color2": "white"},
+            {"name": "Ipswich Town", "rating": 68, "color1": "blue", "color2": "white"},
+            {"name": "Norwich City", "rating": 66, "color1": "yellow", "color2": "green"},
+            {"name": "Coventry City", "rating": 64, "color1": "skyblue", "color2": "white"},
+            {"name": "Preston North", "rating": 62, "color1": "white", "color2": "navy"},
+            {"name": "Middlesbrough", "rating": 61, "color1": "red", "color2": "white"},
+            {"name": "Bristol City", "rating": 60, "color1": "red", "color2": "white"},
+            {"name": "Swansea City", "rating": 59, "color1": "white", "color2": "black"},
+            {"name": "Hull City", "rating": 58, "color1": "orange", "color2": "black"},
+            {"name": "Cardiff City", "rating": 57, "color1": "blue", "color2": "white"},
+            {"name": "Birmingham City", "rating": 56, "color1": "blue", "color2": "white"},
+            {"name": "Derby County", "rating": 55, "color1": "white", "color2": "black"}
+          ]
+        },
+        "3": {
+          "name": "League One",
+          "goalCardPrice": 750,
+          "teams": [
+            {"name": "Bristol Rovers", "rating": 60, "color1": "blue", "color2": "white"},
+            {"name": "Oxford United", "rating": 58, "color1": "yellow", "color2": "blue"},
+            {"name": "Wycombe", "rating": 56, "color1": "blue", "color2": "white"},
+            {"name": "Fleetwood Town", "rating": 54, "color1": "blue", "color2": "white"},
+            {"name": "Port Vale", "rating": 52, "color1": "white", "color2": "red"},
+            {"name": "Charlton", "rating": 50, "color1": "red", "color2": "white"},
+            {"name": "Shrewsbury", "rating": 48, "color1": "blue", "color2": "yellow"},
+            {"name": "Burton Albion", "rating": 46, "color1": "blue", "color2": "white"},
+            {"name": "Barnsley", "rating": 45, "color1": "red", "color2": "white"},
+            {"name": "Peterborough", "rating": 44, "color1": "red", "color2": "white"},
+            {"name": "Bolton Wanderers", "rating": 43, "color1": "white", "color2": "blue"},
+            {"name": "Lincoln City", "rating": 42, "color1": "red", "color2": "white"},
+            {"name": "Exeter City", "rating": 41, "color1": "red", "color2": "white"},
+            {"name": "Stevenage", "rating": 39, "color1": "blue", "color2": "white"},
+            {"name": "Wigan Athletic", "rating": 38, "color1": "white", "color2": "blue"}
+          ]
+        },
+        "4": {
+          "name": "League Two",
+          "goalCardPrice": 500,
+          "teams": [
+            {"name": "AFC Wimbledon", "rating": 45, "color1": "blue", "color2": "white"},
+            {"name": "Harrogate Town", "rating": 43, "color1": "black", "color2": "orange"},
+            {"name": "Barrow", "rating": 41, "color1": "blue", "color2": "white"},
+            {"name": "Accrington", "rating": 39, "color1": "red", "color2": "white"},
+            {"name": "Crawley Town", "rating": 37, "color1": "red", "color2": "white"},
+            {"name": "Gillingham", "rating": 35, "color1": "blue", "color2": "white"},
+            {"name": "Mansfield Town", "rating": 33, "color1": "yellow", "color2": "blue"},
+            {"name": "Sutton United", "rating": 31, "color1": "red", "color2": "white"},
+            {"name": "Tranmere Rovers", "rating": 30, "color1": "white", "color2": "blue"},
+            {"name": "Morecambe", "rating": 29, "color1": "blue", "color2": "white"},
+            {"name": "Salford City", "rating": 28, "color1": "red", "color2": "white"},
+            {"name": "Colchester United", "rating": 27, "color1": "red", "color2": "white"},
+            {"name": "Grimsby Town", "rating": 26, "color1": "black", "color2": "white"},
+            {"name": "Carlisle United", "rating": 25, "color1": "blue", "color2": "white"},
+            {"name": "Newport County", "rating": 24, "color1": "red", "color2": "white"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Spain",
+      "divisions": {
+        "1": {
+          "name": "La Liga",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Real Madrid", "rating": 95, "color1": "white", "color2": "gold"},
+            {"name": "Barcelona", "rating": 92, "color1": "blue", "color2": "red"},
+            {"name": "Atletico Madrid", "rating": 89, "color1": "red", "color2": "white"},
+            {"name": "Sevilla", "rating": 84, "color1": "red", "color2": "white"},
+            {"name": "Real Sociedad", "rating": 81, "color1": "blue", "color2": "white"},
+            {"name": "Real Betis", "rating": 79, "color1": "green", "color2": "white"},
+            {"name": "Villarreal", "rating": 77, "color1": "yellow", "color2": "blue"},
+            {"name": "Athletic Bilbao", "rating": 76, "color1": "red", "color2": "white"},
+            {"name": "Valencia", "rating": 74, "color1": "white", "color2": "black"},
+            {"name": "Osasuna", "rating": 72, "color1": "red", "color2": "blue"},
+            {"name": "Mallorca", "rating": 70, "color1": "red", "color2": "black"},
+            {"name": "Girona", "rating": 69, "color1": "red", "color2": "blue"},
+            {"name": "Alaves", "rating": 67, "color1": "blue", "color2": "white"},
+            {"name": "Rayo Vallecano", "rating": 65, "color1": "red", "color2": "white"},
+            {"name": "Celta Vigo", "rating": 63, "color1": "red", "color2": "white"}
+          ]
+        },
+        "2": {
+          "name": "La Liga 2",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Eibar", "rating": 72, "color1": "blue", "color2": "red"},
+            {"name": "Girona", "rating": 71, "color1": "red", "color2": "blue"},
+            {"name": "Almeria", "rating": 69, "color1": "red", "color2": "white"},
+            {"name": "Leganes", "rating": 67, "color1": "blue", "color2": "white"},
+            {"name": "Elche", "rating": 65, "color1": "green", "color2": "white"},
+            {"name": "Racing Santander", "rating": 63, "color1": "white", "color2": "red"},
+            {"name": "Sporting Gijon", "rating": 61, "color1": "red", "color2": "white"},
+            {"name": "Tenerife", "rating": 59, "color1": "blue", "color2": "white"},
+            {"name": "Espanyol", "rating": 58, "color1": "blue", "color2": "white"},
+            {"name": "Zaragoza", "rating": 56, "color1": "red", "color2": "white"},
+            {"name": "Alcorcon", "rating": 54, "color1": "yellow", "color2": "blue"},
+            {"name": "Burgos", "rating": 52, "color1": "red", "color2": "white"},
+            {"name": "Castellon", "rating": 50, "color1": "orange", "color2": "white"},
+            {"name": "Malaga", "rating": 49, "color1": "blue", "color2": "white"},
+            {"name": "Deportivo La Coruna", "rating": 48, "color1": "white", "color2": "blue"}
+          ]
+        },
+        "3": {
+          "name": "Primera RFEF",
+          "goalCardPrice": 750,
+          "teams": [
+            {"name": "Cultural Leonesa", "rating": 57, "color1": "blue", "color2": "white"},
+            {"name": "Bilbao Athletic", "rating": 55, "color1": "red", "color2": "white"},
+            {"name": "Sabadell", "rating": 53, "color1": "blue", "color2": "white"},
+            {"name": "Algeciras", "rating": 51, "color1": "red", "color2": "white"},
+            {"name": "Linares", "rating": 49, "color1": "blue", "color2": "white"},
+            {"name": "Gimnastic", "rating": 47, "color1": "green", "color2": "white"},
+            {"name": "San Fernando", "rating": 45, "color1": "blue", "color2": "white"},
+            {"name": "Merida", "rating": 43, "color1": "red", "color2": "white"},
+            {"name": "Real Madrid Castilla", "rating": 42, "color1": "white", "color2": "blue"},
+            {"name": "Barcelona Atletic", "rating": 41, "color1": "blue", "color2": "red"},
+            {"name": "Sevilla Atletico", "rating": 40, "color1": "red", "color2": "white"},
+            {"name": "Rayano", "rating": 38, "color1": "red", "color2": "white"},
+            {"name": "Recreativo Huelva", "rating": 37, "color1": "blue", "color2": "white"},
+            {"name": "Cordoba", "rating": 36, "color1": "white", "color2": "blue"},
+            {"name": "Granada B", "rating": 35, "color1": "red", "color2": "white"}
+          ]
+        },
+        "4": {
+          "name": "Segunda RFEF",
+          "goalCardPrice": 500,
+          "teams": [
+            {"name": "Villanovense", "rating": 42, "color1": "blue", "color2": "white"},
+            {"name": "Brea", "rating": 40, "color1": "blue", "color2": "white"},
+            {"name": "Sanluqueno", "rating": 38, "color1": "green", "color2": "white"},
+            {"name": "Atletico Sanluqueno", "rating": 36, "color1": "red", "color2": "white"},
+            {"name": "Algeciras CF", "rating": 34, "color1": "red", "color2": "blue"},
+            {"name": "Don Benito", "rating": 32, "color1": "blue", "color2": "white"},
+            {"name": "Melilla", "rating": 30, "color1": "red", "color2": "white"},
+            {"name": "Huercal-Overa", "rating": 28, "color1": "blue", "color2": "white"},
+            {"name": "Marbella", "rating": 27, "color1": "blue", "color2": "white"},
+            {"name": "Betis Deportivo", "rating": 26, "color1": "green", "color2": "white"},
+            {"name": "Villarrobledo", "rating": 25, "color1": "red", "color2": "white"},
+            {"name": "Mestalla", "rating": 24, "color1": "white", "color2": "black"},
+            {"name": "Llagostera", "rating": 23, "color1": "yellow", "color2": "red"},
+            {"name": "Teruel", "rating": 22, "color1": "red", "color2": "white"},
+            {"name": "Sestao", "rating": 21, "color1": "blue", "color2": "white"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Argentina",
+      "divisions": {
+        "1": {
+          "name": "Primera Division",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "River Plate", "rating": 91, "color1": "red", "color2": "white"},
+            {"name": "Boca Juniors", "rating": 89, "color1": "blue", "color2": "gold"},
+            {"name": "Independiente", "rating": 84, "color1": "red", "color2": "white"},
+            {"name": "Racing Club", "rating": 82, "color1": "skyblue", "color2": "white"},
+            {"name": "San Lorenzo", "rating": 80, "color1": "blue", "color2": "red"},
+            {"name": "Argentinos Juniors", "rating": 77, "color1": "red", "color2": "white"},
+            {"name": "Estudiantes LP", "rating": 75, "color1": "red", "color2": "white"},
+            {"name": "Talleres Cordoba", "rating": 73, "color1": "blue", "color2": "white"},
+            {"name": "Velez Sarsfield", "rating": 72, "color1": "red", "color2": "white"},
+            {"name": "Rosario Central", "rating": 70, "color1": "yellow", "color2": "blue"},
+            {"name": "Newells Old Boys", "rating": 68, "color1": "red", "color2": "black"},
+            {"name": "Union Santa Fe", "rating": 66, "color1": "red", "color2": "white"},
+            {"name": "Lanus", "rating": 64, "color1": "red", "color2": "white"},
+            {"name": "Banfield", "rating": 62, "color1": "green", "color2": "white"},
+            {"name": "Godoy Cruz", "rating": 60, "color1": "green", "color2": "white"}
+          ]
+        },
+        "2": {
+          "name": "Primera Nacional",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Gimnasia LP", "rating": 70, "color1": "blue", "color2": "white"},
+            {"name": "Quilmes", "rating": 68, "color1": "maroon", "color2": "white"},
+            {"name": "Atl. Tucuman", "rating": 66, "color1": "red", "color2": "gold"},
+            {"name": "Almagro", "rating": 64, "color1": "blue", "color2": "white"},
+            {"name": "Deportivo Maipu", "rating": 62, "color1": "blue", "color2": "white"},
+            {"name": "Temperley", "rating": 60, "color1": "skyblue", "color2": "white"},
+            {"name": "All Boys", "rating": 58, "color1": "red", "color2": "white"},
+            {"name": "Sacachispas", "rating": 56, "color1": "orange", "color2": "white"},
+            {"name": "San Martin SJ", "rating": 55, "color1": "white", "color2": "red"},
+            {"name": "Alvarado", "rating": 54, "color1": "blue", "color2": "white"},
+            {"name": "Atlanta", "rating": 53, "color1": "blue", "color2": "white"},
+            {"name": "Villa Dalmata", "rating": 51, "color1": "green", "color2": "white"},
+            {"name": "Tristan Suarez", "rating": 50, "color1": "blue", "color2": "white"},
+            {"name": "Ursula", "rating": 49, "color1": "red", "color2": "white"},
+            {"name": "Club Atletico", "rating": 48, "color1": "blue", "color2": "white"}
+          ]
+        },
+        "3": {
+          "name": "Torneo Federal A",
+          "goalCardPrice": 750,
+          "teams": [
+            {"name": "Chaco For Ever", "rating": 55, "color1": "green", "color2": "white"},
+            {"name": "Deportivo Madryn", "rating": 53, "color1": "blue", "color2": "white"},
+            {"name": "Guarani Antonio", "rating": 51, "color1": "red", "color2": "white"},
+            {"name": "Racing Cordoba", "rating": 49, "color1": "skyblue", "color2": "white"},
+            {"name": "San Martin Mendoza", "rating": 47, "color1": "green", "color2": "white"},
+            {"name": "Sol de Mayo", "rating": 45, "color1": "blue", "color2": "white"},
+            {"name": "Juventud Unida", "rating": 43, "color1": "green", "color2": "white"},
+            {"name": "Defensores Belgrano", "rating": 41, "color1": "green", "color2": "white"},
+            {"name": "Boca Rio", "rating": 40, "color1": "blue", "color2": "gold"},
+            {"name": "Crucero del Norte", "rating": 39, "color1": "red", "color2": "white"},
+            {"name": "Gimnasia CdU", "rating": 38, "color1": "blue", "color2": "white"},
+            {"name": "Sansinena", "rating": 37, "color1": "red", "color2": "white"},
+            {"name": "Club Social", "rating": 36, "color1": "blue", "color2": "white"},
+            {"name": "Deportivo Guemes", "rating": 35, "color1": "red", "color2": "white"},
+            {"name": "Atletico Parana", "rating": 34, "color1": "blue", "color2": "white"}
+          ]
+        },
+        "4": {
+          "name": "Torneo Federal B",
+          "goalCardPrice": 500,
+          "teams": [
+            {"name": "Sportivo Belgrano", "rating": 40, "color1": "green", "color2": "white"},
+            {"name": "Central Norte", "rating": 38, "color1": "red", "color2": "white"},
+            {"name": "Deportivo Roca", "rating": 36, "color1": "blue", "color2": "white"},
+            {"name": "Gimnasia y Tiro", "rating": 34, "color1": "blue", "color2": "white"},
+            {"name": "Huracan Las Heras", "rating": 32, "color1": "skyblue", "color2": "white"},
+            {"name": "Independiente Chivilcoy", "rating": 30, "color1": "red", "color2": "white"},
+            {"name": "Libertad", "rating": 28, "color1": "red", "color2": "white"},
+            {"name": "Real Pilar", "rating": 26, "color1": "blue", "color2": "white"},
+            {"name": "Atletico Uruguayan", "rating": 25, "color1": "blue", "color2": "white"},
+            {"name": "Ferroviario", "rating": 24, "color1": "green", "color2": "white"},
+            {"name": "Velez Rio", "rating": 23, "color1": "red", "color2": "white"},
+            {"name": "Union Vecinal", "rating": 22, "color1": "blue", "color2": "white"},
+            {"name": "Once Tigres", "rating": 21, "color1": "red", "color2": "black"},
+            {"name": "Deportivo La Boca", "rating": 20, "color1": "blue", "color2": "gold"},
+            {"name": "Escuela de Jose", "rating": 19, "color1": "green", "color2": "white"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "France",
+      "divisions": {
+        "1": {
+          "name": "Ligue 1",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "PSG", "rating": 93, "color1": "blue", "color2": "red"},
+            {"name": "Monaco", "rating": 85, "color1": "red", "color2": "white"},
+            {"name": "Marseille", "rating": 83, "color1": "white", "color2": "blue"},
+            {"name": "Lyon", "rating": 81, "color1": "white", "color2": "blue"},
+            {"name": "Lille", "rating": 80, "color1": "blue", "color2": "white"},
+            {"name": "Nice", "rating": 78, "color1": "black", "color2": "red"},
+            {"name": "Rennes", "rating": 76, "color1": "red", "color2": "black"},
+            {"name": "Lens", "rating": 74, "color1": "gold", "color2": "red"},
+            {"name": "Brest", "rating": 73, "color1": "white", "color2": "blue"},
+            {"name": "Reims", "rating": 72, "color1": "red", "color2": "white"},
+            {"name": "Strasbourg", "rating": 70, "color1": "blue", "color2": "white"},
+            {"name": "Toulouse", "rating": 68, "color1": "purple", "color2": "white"},
+            {"name": "Nantes", "rating": 67, "color1": "yellow", "color2": "green"},
+            {"name": "Montpellier", "rating": 65, "color1": "blue", "color2": "orange"},
+            {"name": "Le Havre", "rating": 63, "color1": "blue", "color2": "white"}
+          ]
+        },
+        "2": {
+          "name": "Ligue 2",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Saint-Etienne", "rating": 71, "color1": "green", "color2": "white"},
+            {"name": "Guingamp", "rating": 69, "color1": "red", "color2": "white"},
+            {"name": "Caen", "rating": 67, "color1": "blue", "color2": "red"},
+            {"name": "Bordeaux", "rating": 65, "color1": "navy", "color2": "white"},
+            {"name": "Ajaccio", "rating": 63, "color1": "white", "color2": "red"},
+            {"name": "Pau", "rating": 61, "color1": "blue", "color2": "white"},
+            {"name": "Grenoble", "rating": 59, "color1": "blue", "color2": "white"},
+            {"name": "Amiens", "rating": 57, "color1": "white", "color2": "red"},
+            {"name": "Metz", "rating": 56, "color1": "red", "color2": "white"},
+            {"name": "Lorient", "rating": 55, "color1": "orange", "color2": "blue"},
+            {"name": "Paris FC", "rating": 54, "color1": "blue", "color2": "white"},
+            {"name": "Troyes", "rating": 52, "color1": "blue", "color2": "white"},
+            {"name": "Bastia", "rating": 51, "color1": "blue", "color2": "white"},
+            {"name": "Dunkerque", "rating": 49, "color1": "red", "color2": "white"},
+            {"name": "Annecy", "rating": 47, "color1": "blue", "color2": "white"}
+          ]
+        },
+        "3": {
+          "name": "National",
+          "goalCardPrice": 750,
+          "teams": [
+            {"name": "Orleans", "rating": 56, "color1": "blue", "color2": "white"},
+            {"name": "Sochaux", "rating": 54, "color1": "yellow", "color2": "blue"},
+            {"name": "Villefranche", "rating": 52, "color1": "blue", "color2": "white"},
+            {"name": "Concarneau", "rating": 50, "color1": "blue", "color2": "white"},
+            {"name": "Dijon", "rating": 48, "color1": "red", "color2": "white"},
+            {"name": "Niort", "rating": 46, "color1": "green", "color2": "white"},
+            {"name": "Avranches", "rating": 44, "color1": "blue", "color2": "white"},
+            {"name": "Red Star", "rating": 42, "color1": "red", "color2": "white"},
+            {"name": "Laval", "rating": 41, "color1": "white", "color2": "blue"},
+            {"name": "Chateauroux", "rating": 40, "color1": "blue", "color2": "white"},
+            {"name": "Nimes", "rating": 38, "color1": "red", "color2": "black"},
+            {"name": "Rouen", "rating": 37, "color1": "red", "color2": "white"},
+            {"name": "Martigues", "rating": 36, "color1": "green", "color2": "white"},
+            {"name": "Versailles", "rating": 34, "color1": "blue", "color2": "white"},
+            {"name": "Boulogne", "rating": 33, "color1": "blue", "color2": "white"}
+          ]
+        },
+        "4": {
+          "name": "National 2",
+          "goalCardPrice": 500,
+          "teams": [
+            {"name": "Stade Briochin", "rating": 41, "color1": "blue", "color2": "white"},
+            {"name": "Marignane", "rating": 39, "color1": "green", "color2": "white"},
+            {"name": "Concarneau", "rating": 37, "color1": "blue", "color2": "white"},
+            {"name": "Rouen", "rating": 35, "color1": "red", "color2": "white"},
+            {"name": "Poissy", "rating": 33, "color1": "blue", "color2": "white"},
+            {"name": "Beziers", "rating": 31, "color1": "red", "color2": "white"},
+            {"name": "Schiltigheim", "rating": 29, "color1": "blue", "color2": "white"},
+            {"name": "Wasquehal", "rating": 27, "color1": "red", "color2": "white"},
+            {"name": "Epinal", "rating": 26, "color1": "green", "color2": "white"},
+            {"name": "Blanc Mesnil", "rating": 25, "color1": "blue", "color2": "white"},
+            {"name": "Saint Quentin", "rating": 24, "color1": "red", "color2": "white"},
+            {"name": "Liberation", "rating": 23, "color1": "blue", "color2": "white"},
+            {"name": "Grenoble B", "rating": 22, "color1": "blue", "color2": "white"},
+            {"name": "Feignies", "rating": 21, "color1": "red", "color2": "white"},
+            {"name": "Haguenau", "rating": 20, "color1": "red", "color2": "white"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Germany",
+      "divisions": {
+        "1": {
+          "name": "Bundesliga",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Bayern Munich", "rating": 96, "color1": "red", "color2": "blue"},
+            {"name": "Borussia Dortmund", "rating": 90, "color1": "yellow", "color2": "black"},
+            {"name": "RB Leipzig", "rating": 87, "color1": "red", "color2": "white"},
+            {"name": "Bayer Leverkusen", "rating": 85, "color1": "red", "color2": "black"},
+            {"name": "Union Berlin", "rating": 82, "color1": "red", "color2": "white"},
+            {"name": "Freiburg", "rating": 80, "color1": "red", "color2": "white"},
+            {"name": "Eintracht Frankfurt", "rating": 78, "color1": "red", "color2": "white"},
+            {"name": "Wolfsburg", "rating": 77, "color1": "green", "color2": "white"},
+            {"name": "Stuttgart", "rating": 76, "color1": "red", "color2": "white"},
+            {"name": "Hoffenheim", "rating": 75, "color1": "blue", "color2": "white"},
+            {"name": "Borussia M'gladbach", "rating": 74, "color1": "green", "color2": "white"},
+            {"name": "Eintracht Frankfurt", "rating": 72, "color1": "red", "color2": "white"},
+            {"name": "Augsburg", "rating": 70, "color1": "red", "color2": "green"},
+            {"name": "Heidenheim", "rating": 68, "color1": "red", "color2": "white"},
+            {"name": "Mainz 05", "rating": 66, "color1": "red", "color2": "white"}
+          ]
+        },
+        "2": {
+          "name": "2. Bundesliga",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Hamburg SV", "rating": 74, "color1": "blue", "color2": "white"},
+            {"name": "Hertha Berlin", "rating": 72, "color1": "blue", "color2": "white"},
+            {"name": "St. Pauli", "rating": 70, "color1": "brown", "color2": "white"},
+            {"name": "Darmstadt", "rating": 68, "color1": "blue", "color2": "white"},
+            {"name": "Hannover", "rating": 66, "color1": "red", "color2": "white"},
+            {"name": "Karlsruher", "rating": 64, "color1": "blue", "color2": "white"},
+            {"name": "Paderborn", "rating": 62, "color1": "blue", "color2": "white"},
+            {"name": "Greuther Furth", "rating": 60, "color1": "claret", "color2": "white"},
+            {"name": "Schalke 04", "rating": 65, "color1": "blue", "color2": "white"},
+            {"name": "Koln", "rating": 63, "color1": "red", "color2": "white"},
+            {"name": "Nurnberg", "rating": 61, "color1": "red", "color2": "white"},
+            {"name": "Fortuna Dusseldorf", "rating": 59, "color1": "red", "color2": "white"},
+            {"name": "Kaiserslautern", "rating": 58, "color1": "red", "color2": "white"},
+            {"name": "Magdeburg", "rating": 56, "color1": "blue", "color2": "white"},
+            {"name": "Elversberg", "rating": 54, "color1": "red", "color2": "white"}
+          ]
+        },
+        "3": {
+          "name": "3. Liga",
+          "goalCardPrice": 750,
+          "teams": [
+            {"name": "Dynamo Dresden", "rating": 59, "color1": "red", "color2": "white"},
+            {"name": "Erzgebirge Aue", "rating": 57, "color1": "red", "color2": "white"},
+            {"name": "Saarbrucken", "rating": 55, "color1": "red", "color2": "blue"},
+            {"name": "1860 Munich", "rating": 53, "color1": "blue", "color2": "white"},
+            {"name": "Unterhaching", "rating": 51, "color1": "red", "color2": "white"},
+            {"name": "Waldhof Mannheim", "rating": 49, "color1": "green", "color2": "white"},
+            {"name": "Verl", "rating": 47, "color1": "skyblue", "color2": "white"},
+            {"name": "Lubeck", "rating": 45, "color1": "black", "color2": "white"},
+            {"name": "Bayern Munich II", "rating": 44, "color1": "red", "color2": "blue"},
+            {"name": "Duisburg", "rating": 43, "color1": "blue", "color2": "white"},
+            {"name": "Meppen", "rating": 41, "color1": "blue", "color2": "white"},
+            {"name": "Wurzburger", "rating": 40, "color1": "red", "color2": "white"},
+            {"name": "Ingolstadt", "rating": 38, "color1": "red", "color2": "white"},
+            {"name": "Viktoria Berlin", "rating": 37, "color1": "red", "color2": "white"},
+            {"name": "Zwickau", "rating": 35, "color1": "red", "color2": "white"}
+          ]
+        },
+        "4": {
+          "name": "Regionalliga",
+          "goalCardPrice": 500,
+          "teams": [
+            {"name": "Chemnitzer FC", "rating": 44, "color1": "red", "color2": "white"},
+            {"name": "Rot-Weiss Erfurt", "rating": 42, "color1": "red", "color2": "white"},
+            {"name": "Carl Zeiss Jena", "rating": 40, "color1": "red", "color2": "white"},
+            {"name": "Halle", "rating": 38, "color1": "blue", "color2": "white"},
+            {"name": "Zwickau", "rating": 36, "color1": "red", "color2": "white"},
+            {"name": "Eilenburg", "rating": 34, "color1": "red", "color2": "white"},
+            {"name": "Lokomotive Leipzig", "rating": 32, "color1": "red", "color2": "white"},
+            {"name": "Babelsberg", "rating": 30, "color1": "blue", "color2": "white"},
+            {"name": "Berlin AK", "rating": 29, "color1": "blue", "color2": "white"},
+            {"name": "Neubrandenburg", "rating": 28, "color1": "blue", "color2": "white"},
+            {"name": "Optik Rathenow", "rating": 26, "color1": "green", "color2": "white"},
+            {"name": "Hertha Berlin II", "rating": 25, "color1": "blue", "color2": "white"},
+            {"name": "Lichtenberg", "rating": 24, "color1": "red", "color2": "white"},
+            {"name": "Tasmania Berlin", "rating": 23, "color1": "blue", "color2": "white"},
+            {"name": "Stern Marienborn", "rating": 22, "color1": "green", "color2": "white"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Greece",
+      "divisions": {
+        "1": {
+          "name": "Super League",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "Olympiacos", "rating": 86, "color1": "red", "color2": "white"},
+            {"name": "PAOK", "rating": 82, "color1": "black", "color2": "white"},
+            {"name": "Panathinaikos", "rating": 80, "color1": "green", "color2": "white"},
+            {"name": "AEK Athens", "rating": 79, "color1": "yellow", "color2": "black"},
+            {"name": "Aris Thessaloniki", "rating": 76, "color1": "yellow", "color2": "black"},
+            {"name": "Volos", "rating": 73, "color1": "blue", "color2": "white"},
+            {"name": "Lamia", "rating": 70, "color1": "blue", "color2": "white"},
+            {"name": "PAS Giannina", "rating": 68, "color1": "purple", "color2": "white"},
+            {"name": "Olympiacos B", "rating": 67, "color1": "red", "color2": "white"},
+            {"name": "Atromitos", "rating": 65, "color1": "blue", "color2": "white"},
+            {"name": "Ergotelis", "rating": 63, "color1": "green", "color2": "white"},
+            {"name": "Ionikos", "rating": 61, "color1": "blue", "color2": "white"},
+            {"name": "Levadiakos", "rating": 59, "color1": "green", "color2": "white"},
+            {"name": "Kissamikos", "rating": 57, "color1": "blue", "color2": "white"},
+            {"name": "Xanthi", "rating": 55, "color1": "blue", "color2": "white"}
+          ]
+        },
+        "2": {
+          "name": "Super League 2",
+          "goalCardPrice": 1000,
+          "teams": [
+            {"name": "OFI Crete", "rating": 66, "color1": "green", "color2": "white"},
+            {"name": "Panetolikos", "rating": 64, "color1": "green", "color2": "white"},
+            {"name": "Kalamata", "rating": 62, "color1": "blue", "color2": "white"},
+            {"name": "AEL Larissa", "rating": 60, "color1": "yellow", "color2": "blue"},
+            {"name": "Ergotelis", "rating": 58, "color1": "green", "color2": "white"},
+            {"name": "Diagoras", "rating": 56, "color1": "blue", "color2": "white"},
+            {"name": "Irodotos", "rating": 54, "color1": "red", "color2": "white"},
+            {"name": "Kallithea", "rating": 52, "color1": "blue", "color2": "white"},
+            {"name": "Trikala", "rating": 51, "color1": "green", "color2": "white"},
+            {"name": "Iraklis", "rating": 49, "color1": "yellow", "color2": "black"},
+            {"name": "Apollon Larissa", "rating": 48, "color1": "green", "color2": "white"},
+            {"name": "Niki Volos", "rating": 47, "color1": "blue", "color2": "white"},
+            {"name": "Veria", "rating": 45, "color1": "blue", "color2": "white"},
+            {"name": "Panserraikos", "rating": 43, "color1": "blue", "color2": "white"},
+            {"name": "Pierikos", "rating": 41, "color1": "black", "color2": "white"}
+          ]
+        },
+        "3": {
+          "name": "Gamma Ethniki",
+          "goalCardPrice": 750,
+          "teams": [
+            {"name": "AEL Limassol", "rating": 51, "color1": "yellow", "color2": "blue"},
+            {"name": "Almopos", "rating": 49, "color1": "blue", "color2": "white"},
+            {"name": "Anagennisi Karditsas", "rating": 47, "color1": "green", "color2": "white"},
+            {"name": "Apollon Smyrnis", "rating": 45, "color1": "blue", "color2": "white"},
+            {"name": "Asteras Tripolis", "rating": 43, "color1": "orange", "color2": "white"},
+            {"name": "Episkopi", "rating": 41, "color1": "green", "color2": "white"},
+            {"name": "Fostiras", "rating": 39, "color1": "blue", "color2": "white"},
+            {"name": "Glyfada", "rating": 37, "color1": "blue", "color2": "white"},
+            {"name": "Kifisia", "rating": 36, "color1": "blue", "color2": "white"},
+            {"name": "Egaleo", "rating": 35, "color1": "blue", "color2": "white"},
+            {"name": "Fenix", "rating": 34, "color1": "red", "color2": "white"},
+            {"name": "Triglia", "rating": 33, "color1": "green", "color2": "white"},
+            {"name": "Panathaiatikos", "rating": 32, "color1": "green", "color2": "white"},
+            {"name": "Thyella", "rating": 31, "color1": "blue", "color2": "white"},
+            {"name": "Olympiacos Volos", "rating": 30, "color1": "red", "color2": "white"}
+          ]
+        },
+        "4": {
+          "name": "Gamma Ethniki B",
+          "goalCardPrice": 500,
+          "teams": [
+            {"name": "Acharnaikos", "rating": 36, "color1": "green", "color2": "white"},
+            {"name": "Aetos Makrychori", "rating": 34, "color1": "green", "color2": "white"},
+            {"name": "Agios Ierotheos", "rating": 32, "color1": "green", "color2": "white"},
+            {"name": "Akadimia Platonos", "rating": 30, "color1": "blue", "color2": "white"},
+            {"name": "Anagennisi Arta", "rating": 28, "color1": "green", "color2": "white"},
+            {"name": "Apollon Paralimniou", "rating": 26, "color1": "blue", "color2": "white"},
+            {"name": "Atromitos", "rating": 24, "color1": "blue", "color2": "white"},
+            {"name": "Ethnikos Gazoros", "rating": 22, "color1": "green", "color2": "white"},
+            {"name": "Aris Avaton", "rating": 21, "color1": "red", "color2": "white"},
+            {"name": "AO Trikala", "rating": 20, "color1": "blue", "color2": "white"},
+            {"name": "Aias", "rating": 19, "color1": "green", "color2": "white"},
+            {"name": "AO Chania", "rating": 18, "color1": "blue", "color2": "white"},
+            {"name": "Epanomi", "rating": 17, "color1": "blue", "color2": "white"},
+            {"name": "Apollon Pontou", "rating": 16, "color1": "blue", "color2": "white"},
+            {"name": "Odysseas", "rating": 15, "color1": "green", "color2": "white"}
+          ]
+        }
+      }
+    }
+  ]
+}
