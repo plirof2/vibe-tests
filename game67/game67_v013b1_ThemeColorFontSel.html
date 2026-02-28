@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6-7 Dungeon Crawler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nosifer&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Eater&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Noto Color Emoji WOFF2';
+            src: url('fonts/NotoColorEmoji-Regular1.0.7.woff2') format('woff2');
+            font-display: swap;
+        }
+
+        :root {
+            --bg-color: #1a1a2e;
+            --container-bg: #16213e;
+            --stat-bg: #0f3460;
+            --stat-label-color: #8892b0;
+            --stat-value-color: #64ffda;
+            --target-stat-label-color: #ccd6f6;
+            --button-bg: #e94560;
+            --button-hover: #ff6b6b;
+            --instructions-bg: #0f3460;
+            --instructions-text: #8892b0;
+            --instructions-header: #e94560;
+            --number-1: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            --number-2: linear-gradient(135deg, #39ff14 0%, #00cc00 100%);
+            --number-3: linear-gradient(135deg, #ffff00 0%, #ffaa00 100%);
+            --number-4: linear-gradient(135deg, #ff6b00 0%, #ff3300 100%);
+            --number-5: linear-gradient(135deg, #ff00ff 0%, #cc00cc 100%);
+            --number-6: linear-gradient(135deg, #bf00ff 0%, #8000ff 100%);
+            --number-7: linear-gradient(135deg, #ff1744 0%, #d50000 100%);
+            --number-shadow-color: rgba(255,255,255,0.3);
+            --six-color: #00d9ff;
+            --seven-color: #ffd700;
+            --combo-color: #ffd700;
+            --progress-bg: #0a0a1a;
+            --progress-fill: linear-gradient(90deg, #00d9ff, #ffd700);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f0f4f8;
+            --container-bg: #ffffff;
+            --stat-bg: #e8f4fc;
+            --stat-label-color: #5a6c7d;
+            --stat-value-color: #00a8cc;
+            --target-stat-label-color: #2d3748;
+            --button-bg: #3182ce;
+            --button-hover: #4299e1;
+            --instructions-bg: #e8f4fc;
+            --instructions-text: #5a6c7d;
+            --instructions-header: #3182ce;
+            --number-1: linear-gradient(135deg, #4fc3f7 0%, #0288d1 100%);
+            --number-2: linear-gradient(135deg, #81c784 0%, #388e3c 100%);
+            --number-3: linear-gradient(135deg, #fff176 0%, #fbc02d 100%);
+            --number-4: linear-gradient(135deg, #ff8a65 0%, #e64a19 100%);
+            --number-5: linear-gradient(135deg, #ce93d8 0%, #8e24aa 100%);
+            --number-6: linear-gradient(135deg, #b39ddb 0%, #5e35b1 100%);
+            --number-7: linear-gradient(135deg, #ef5350 0%, #c62828 100%);
+            --number-shadow-color: rgba(0,0,0,0.1);
+            --six-color: #0288d1;
+            --seven-color: #fbc02d;
+            --combo-color: #fbc02d;
+            --progress-bg: #e0e7ff;
+            --progress-fill: linear-gradient(90deg, #4fc3f7, #fbc02d);
+        }
+
+        [data-theme="fire"] {
+            --bg-color: #1a0a0a;
+            --container-bg: #2d1010;
+            --stat-bg: #3d1515;
+            --stat-label-color: #ff8a80;
+            --stat-value-color: #ff5252;
+            --target-stat-label-color: #ffccbc;
+            --button-bg: #ff3d00;
+            --button-hover: #ff5722;
+            --instructions-bg: #3d1515;
+            --instructions-text: #ff8a80;
+            --instructions-header: #ff3d00;
+            --number-1: linear-gradient(135deg, #ffeb3b 0%, #ffc107 100%);
+            --number-2: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            --number-3: linear-gradient(135deg, #ff5722 0%, #e64a19 100%);
+            --number-4: linear-gradient(135deg, #f44336 0%, #c62828 100%);
+            --number-5: linear-gradient(135deg, #e91e63 0%, #ad1457 100%);
+            --number-6: linear-gradient(135deg, #9c27b0 0%, #6a1b9a 100%);
+            --number-7: linear-gradient(135deg, #673ab7 0%, #4527a0 100%);
+            --number-shadow-color: rgba(255,255,255,0.2);
+            --six-color: #f57c00;
+            --seven-color: #ffc107;
+            --combo-color: #ff5722;
+            --progress-bg: #1a0505;
+            --progress-fill: linear-gradient(90deg, #ff3d00, #ffc107);
+        }
+
+        [data-theme="ocean"] {
+            --bg-color: #0a1628;
+            --container-bg: #0d2137;
+            --stat-bg: #102a40;
+            --stat-label-color: #81d4fa;
+            --stat-value-color: #4dd0e1;
+            --target-stat-label-color: #b3e5fc;
+            --button-bg: #00bcd4;
+            --button-hover: #26c6da;
+            --instructions-bg: #102a40;
+            --instructions-text: #81d4fa;
+            --instructions-header: #00bcd4;
+            --number-1: linear-gradient(135deg, #4fc3f7 0%, #0288d1 100%);
+            --number-2: linear-gradient(135deg, #29b6f6 0%, #0277bd 100%);
+            --number-3: linear-gradient(135deg, #03a9f4 0%, #01579b 100%);
+            --number-4: linear-gradient(135deg, #00bcd4 0%, #00838f 100%);
+            --number-5: linear-gradient(135deg, #0097a7 0%, #006064 100%);
+            --number-6: linear-gradient(135deg, #0277bd 0%, #01579b 100%);
+            --number-7: linear-gradient(135deg, #01579b 0%, #0d47a1 100%);
+            --number-shadow-color: rgba(255,255,255,0.3);
+            --six-color: #0288d1;
+            --seven-color: #00bcd4;
+            --combo-color: #4dd0e1;
+            --progress-bg: #05101a;
+            --progress-fill: linear-gradient(90deg, #00bcd4, #4fc3f7);
+        }
+
+        [data-theme="forest"] {
+            --bg-color: #0a1a0a;
+            --container-bg: #0d2d0d;
+            --stat-bg: #1a3d1a;
+            --stat-label-color: #a5d6a7;
+            --stat-value-color: #66bb6a;
+            --target-stat-label-color: #c8e6c9;
+            --button-bg: #4caf50;
+            --button-hover: #66bb6a;
+            --instructions-bg: #1a3d1a;
+            --instructions-text: #a5d6a7;
+            --instructions-header: #4caf50;
+            --number-1: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+            --number-2: linear-gradient(135deg, #a5d6a7 0%, #81c784 100%);
+            --number-3: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+            --number-4: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            --number-5: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            --number-6: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+            --number-7: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            --number-shadow-color: rgba(255,255,255,0.2);
+            --six-color: #4caf50;
+            --seven-color: #81c784;
+            --combo-color: #66bb6a;
+            --progress-bg: #051505;
+            --progress-fill: linear-gradient(90deg, #4caf50, #a5d6a7);
+        }
+
+        [data-theme="vaporwave"] {
+            --bg-color: #1a0a2e;
+            --container-bg: #2d1b4e;
+            --stat-bg: #3d2a5e;
+            --stat-label-color: #f48fb1;
+            --stat-value-color: #ce93d8;
+            --target-stat-label-color: #f8bbd9;
+            --button-bg: #e91e63;
+            --button-hover: #f48fb1;
+            --instructions-bg: #3d2a5e;
+            --instructions-text: #f48fb1;
+            --instructions-header: #e91e63;
+            --number-1: linear-gradient(135deg, #ff80ab 0%, #f50057 100%);
+            --number-2: linear-gradient(135deg, #ea80fc 0%, #aa00ff 100%);
+            --number-3: linear-gradient(135deg, #b388ff 0%, #6200ea 100%);
+            --number-4: linear-gradient(135deg, #8c9eff 0%, #304ffe 100%);
+            --number-5: linear-gradient(135deg, #82b1ff 0%, #2962ff 100%);
+            --number-6: linear-gradient(135deg, #80d8ff 0%, #00b0ff 100%);
+            --number-7: linear-gradient(135deg, #a7ffeb 0%, #00bfa5 100%);
+            --number-shadow-color: rgba(255,255,255,0.3);
+            --six-color: #f50057;
+            --seven-color: #00b0ff;
+            --combo-color: #e91e63;
+            --progress-bg: #150525;
+            --progress-fill: linear-gradient(90deg, #f50057, #00b0ff);
+        }
+
+        [data-theme="royal"] {
+            --bg-color: #1a1a2e;
+            --container-bg: #2a2a4e;
+            --stat-bg: #3d3d5e;
+            --stat-label-color: #ffd54f;
+            --stat-value-color: #ffb300;
+            --target-stat-label-color: #ffe082;
+            --button-bg: #ff8f00;
+            --button-hover: #ffa000;
+            --instructions-bg: #3d3d5e;
+            --instructions-text: #ffd54f;
+            --instructions-header: #ff8f00;
+            --number-1: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            --number-2: linear-gradient(135deg, #ffe082 0%, #ffd54f 100%);
+            --number-3: linear-gradient(135deg, #ffca28 0%, #ffb300 100%);
+            --number-4: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%);
+            --number-5: linear-gradient(135deg, #ff8f00 0%, #e65100 100%);
+            --number-6: linear-gradient(135deg, #e65100 0%, #bf360c 100%);
+            --number-7: linear-gradient(135deg, #bf360c 0%, #8d260a 100%);
+            --number-shadow-color: rgba(255,215,0,0.3);
+            --six-color: #ffb300;
+            --seven-color: #ffd700;
+            --combo-color: #ffd700;
+            --progress-bg: #0d0d1a;
+            --progress-fill: linear-gradient(90deg, #ff8f00, #ffd700);
+        }
+
+        [data-theme="terminal"] {
+            --bg-color: #0a0f0a;
+            --container-bg: #0d120d;
+            --stat-bg: #1a1f1a;
+            --stat-label-color: #33ff33;
+            --stat-value-color: #00ff00;
+            --target-stat-label-color: #66ff66;
+            --button-bg: #00cc00;
+            --button-hover: #33ff33;
+            --instructions-bg: #1a1f1a;
+            --instructions-text: #33ff33;
+            --instructions-header: #00cc00;
+            --number-1: linear-gradient(135deg, #33ff33 0%, #00cc00 100%);
+            --number-2: linear-gradient(135deg, #00ff00 0%, #009900 100%);
+            --number-3: linear-gradient(135deg, #00ff66 0%, #00cc4d 100%);
+            --number-4: linear-gradient(135deg, #00ffcc 0%, #00cc99 100%);
+            --number-5: linear-gradient(135deg, #00ffff 0%, #00cccc 100%);
+            --number-6: linear-gradient(135deg, #00ccff 0%, #0099cc 100%);
+            --number-7: linear-gradient(135deg, #0066ff 0%, #004d99 100%);
+            --number-shadow-color: rgba(0,255,0,0.2);
+            --six-color: #00cc00;
+            --seven-color: #33ff33;
+            --combo-color: #00ff00;
+            --progress-bg: #050805;
+            --progress-fill: linear-gradient(90deg, #00ff00, #00ff66);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Noto Color Emoji WOFF2';
+            background: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        #game-container {
+            background: var(--container-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #e94560;
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+
+        #stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: var(--stat-bg);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 80px;
+            transition: background 0.3s ease;
+        }
+
+        .stat-label {
+            color: var(--stat-label-color);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: var(--stat-value-color);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+            margin-bottom: 20px;
+            aspect-ratio: 1;
+        }
+
+        .cell {
+            background: #0f3460;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            user-select: none;
+        }
+
+        .cell:hover:not(.cleared) {
+            transform: scale(1.05);
+            z-index: 1;
+        }
+
+        .cell.one { color: #fff; background: var(--number-1); box-shadow: 0 0 15px var(--number-1), inset 0 0 10px var(--number-shadow-color); }
+        .cell.two { color: #fff; background: var(--number-2); box-shadow: 0 0 15px var(--number-2), inset 0 0 10px var(--number-shadow-color); }
+        .cell.three { color: #fff; background: var(--number-3); box-shadow: 0 0 15px var(--number-3), inset 0 0 10px var(--number-shadow-color); }
+        .cell.four { color: #fff; background: var(--number-4); box-shadow: 0 0 15px var(--number-4), inset 0 0 10px var(--number-shadow-color); }
+        .cell.five { color: #fff; background: var(--number-5); box-shadow: 0 0 15px var(--number-5), inset 0 0 10px var(--number-shadow-color); }
+        .cell.six { color: #fff; background: var(--number-6); box-shadow: 0 0 15px var(--number-6), inset 0 0 10px var(--number-shadow-color); }
+        .cell.seven { color: #fff; background: var(--number-7); box-shadow: 0 0 15px var(--number-7), inset 0 0 10px var(--number-shadow-color); }
+
+        .cell.cleared {
+            background: #1a1a2e;
+            color: #333;
+            cursor: default;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .cell:hover:not(.cleared) {
+            transform: scale(1.1);
+            z-index: 1;
+            filter: brightness(1.2);
+        }
+
+        .cell.cleared:hover {
+            transform: none;
+        }
+
+        .cell.shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .cell.correct-flash {
+            animation: flash 0.3s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+
+        @keyframes flash {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #instructions {
+            background: var(--instructions-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+
+        #instructions h3 {
+            color: var(--instructions-header);
+            margin-bottom: 10px;
+        }
+
+        #instructions p {
+            color: var(--instructions-text);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        #buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--button-bg);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: var(--button-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px var(--button-bg);
+        }
+
+        #message {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: none;
+            pointer-events: none;
+        }
+
+        #message.win {
+            display: block;
+            background: linear-gradient(135deg, #0f3460 0%, #1a5a3a 100%);
+            color: #64ffda;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        #message.penalty {
+            display: block;
+            background: linear-gradient(135deg, #3a0f0f 0%, #5a1a1a 100%);
+            color: #ff6b6b;
+        }
+
+        #message.stuck {
+            display: block;
+            background: linear-gradient(135deg, #3a1a0f 0%, #5a2a1a 100%);
+            color: #ffd700;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .cell.valid-move {
+            animation: pulse 1s ease-in-out infinite;
+            border-color: #64ffda;
+        }
+
+        .cell.invalid-move {
+            border-color: #ff6b6b;
+            opacity: 0.5;
+        }
+
+        .cell.valid-move {
+            animation: validPulse 1s ease-in-out infinite;
+            border-color: #64ffda;
+        }
+
+        .cell.invalid-move {
+            border-color: #ff6b6b;
+            opacity: 0.5;
+        }
+
+        @keyframes validPulse {
+            0%, 100% { box-shadow: 0 0 5px #64ffda; }
+            50% { box-shadow: 0 0 20px #64ffda, 0 0 30px #64ffda; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        #combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        #combo-display.show {
+            opacity: 1;
+            animation: comboPopup 0.5s ease-out;
+        }
+
+        @keyframes comboPopup {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        #gesture-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 6rem;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        #gesture-display.show {
+            animation: gesture67 1.5s ease-in-out forwards;
+        }
+
+        #gesture-hands {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 100px;
+        }
+
+        #gesture-hand-left, #gesture-hand-right {
+            display: inline-block;
+            font-size: 8rem;
+            transform: rotate(0deg);
+            filter: brightness(0.5) drop-shadow(0 0 15px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 25px rgba(255, 215, 0, 0.7));
+        }
+
+        #gesture-hand-left {
+            transform: rotate(0deg) scaleX(-1);
+        }
+
+        @keyframes gesture67Left {
+            0% { transform: rotate(0deg) scaleX(-1) translateY(80px) scale(0.5); }
+            10% { transform: rotate(0deg) scaleX(-1) translateY(0) scale(1); }
+            20% { transform: rotate(0deg) scaleX(-1) translateY(-20px) scale(1.1); }
+            30% { transform: rotate(0deg) scaleX(-1) translateY(-100px) scale(1.5); }
+            40% { transform: rotate(0deg) scaleX(-1) translateY(-20px) scale(1.1); }
+            45% { transform: rotate(0deg) scaleX(-1) translateY(0) scale(1); }
+            55% { transform: rotate(0deg) scaleX(-1) translateY(20px) scale(1.1); }
+            65% { transform: rotate(0deg) scaleX(-1) translateY(-60px) scale(1.4); }
+            75% { transform: rotate(0deg) scaleX(-1) translateY(0) scale(1); }
+            90% { transform: rotate(0deg) scaleX(-1) translateY(0); }
+            100% { transform: rotate(0deg) scaleX(-1) translateY(-50px) scale(0.5); }
+        }
+
+        @keyframes gesture67Right {
+            0% { transform: rotate(0deg) translateY(-80px) scale(0.5); }
+            10% { transform: rotate(0deg) translateY(0) scale(1); }
+            20% { transform: rotate(0deg) translateY(20px) scale(1.1); }
+            30% { transform: rotate(0deg) translateY(100px) scale(1.5); }
+            40% { transform: rotate(0deg) translateY(20px) scale(1.1); }
+            45% { transform: rotate(0deg) translateY(0) scale(1); }
+            55% { transform: rotate(0deg) translateY(-20px) scale(1.1); }
+            65% { transform: rotate(0deg) translateY(60px) scale(1.4); }
+            75% { transform: rotate(0deg) translateY(0) scale(1); }
+            90% { transform: rotate(0deg) translateY(0); }
+            100% { transform: rotate(0deg) translateY(50px) scale(0.5); }
+        }
+
+        #gesture-display.show #gesture-hand-left {
+            animation: gesture67Left 1.5s ease-in-out forwards;
+        }
+
+        #gesture-display.show #gesture-hand-right {
+            animation: gesture67Right 1.5s ease-in-out forwards;
+        }
+
+        @keyframes gesture67 {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .particle {
+            position: fixed;
+            font-size: 2.5rem;
+            pointer-events: none;
+            z-index: 1000;
+            animation: particleExplode 1.2s ease-out forwards;
+        }
+
+        @keyframes particleExplode {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+        }
+
+        .gesture-text {
+            display: block;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-top: -20px;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        #progress {
+            width: 100%;
+            height: 8px;
+            background: var(--progress-bg);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="header">
+            <h1>6-7 Dungeon</h1>
+            <div id="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Level</div>
+                    <div class="stat-value" id="level">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Next Target</div>
+                    <div class="stat-value" id="expected">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Combo</div>
+                    <div class="stat-value" id="combo" style="color: #8892b0;">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="progress">
+            <div id="progress-bar"></div>
+        </div>
+
+        <div id="grid"></div>
+
+        <div id="settings-row" style="display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap;">
+            <div class="setting-box">
+                <label for="font-selector" style="color: var(--stat-label-color); font-size: 0.8rem; display: block; margin-bottom: 5px;">FONT</label>
+                <select id="font-selector" style="background: var(--stat-bg); color: var(--stat-value-color); border: 1px solid var(--stat-label-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; min-width: 150px;">
+                    <option value="default">Default</option>
+                    <option value="'Fredoka One', cursive">Fredoka One</option>
+                    <option value="'Bangers', cursive">Bangers</option>
+                    <option value="'Press Start 2P', cursive">Press Start 2P</option>
+                    <option value="'MedievalSharp', cursive">MedievalSharp</option>
+                    <option value="'Orbitron', sans-serif">Orbitron</option>
+                    <option value="'Audiowide', cursive">Audiowide</option>
+                    <option value="'Russo One', sans-serif">Russo One</option>
+                    <option value="'Nosifer', cursive">Nosifer</option>
+                    <option value="'Eater', cursive">Eater</option>
+                    <option value="'Luckiest Guy', cursive">Luckiest Guy</option>
+                    <option value="'Chewy', cursive">Chewy</option>
+                    <option value="'Baloo 2', cursive">Baloo 2</option>
+                    <option value="'Righteous', cursive">Righteous</option>
+                    <option value="'Comfortaa', cursive">Comfortaa</option>
+                    <option value="'Quicksand', sans-serif">Quicksand</option>
+                    <option value="'VT323', monospace">VT323</option>
+                    <option value="'Cinzel Decorative', cursive">Cinzel Decorative</option>
+                    <option value="'Creepster', cursive">Creepster</option>
+                </select>
+            </div>
+            <div class="setting-box">
+                <label for="theme-selector" style="color: var(--stat-label-color); font-size: 0.8rem; display: block; margin-bottom: 5px;">THEME</label>
+                <select id="theme-selector" style="background: var(--stat-bg); color: var(--stat-value-color); border: 1px solid var(--stat-label-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; min-width: 150px;">
+                    <option value="default">Default (Neon)</option>
+                    <option value="light">Light Clean</option>
+                    <option value="fire">Fire/Hot</option>
+                    <option value="ocean">Ocean Blue</option>
+                    <option value="forest">Forest Green</option>
+                    <option value="vaporwave">Purple Vaporwave</option>
+                    <option value="royal">Gold Royal</option>
+                    <option value="terminal">Retro Terminal</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="message"></div>
+        <div id="instructions">
+            <h3>How to Play</h3>
+            <p><strong>Phase 1:</strong> Click cells 1→2→3→4→5→6 in sequence.<br>
+            When you click N, all cells with (N-1) transform to (N+1).<br>
+            <strong>Phase 2:</strong> After 6, alternate 6↔7 until stuck.<br>
+            Only the clicked cell empties when moving to next.<br>
+            <strong>Movement:</strong> Hard mode = adjacent + 2 diagonal.<br>
+            Easy mode = all adjacent + 2 diagonal + 2 orthogonal.<br>
+            <strong>Stuck?</strong> Grid repopulates with random numbers. Click on 1 to continue!<br>
+            Points = number clicked!</p>
+        </div>
+
+        <div id="buttons">
+            <button onclick="resetGameEasy()">New easy game</button>
+            <button onclick="resetGameHard()">New hard game</button>
+        </div>
+    </div>
+
+    <div id="combo-display"></div>
+    <div id="gesture-display">
+        <div id="gesture-hands">
+            <span id="gesture-hand-right" style="font-family: 'Noto Color Emoji WOFF2';">👋</span>
+            <span id="gesture-hand-left" style="font-family: 'Noto Color Emoji WOFF2';">👋</span>
+        </div>
+        <span class="gesture-text">6-7 Mode Activated!</span>
+    </div>
+
+    <script>
+        const MAX_GRID_SIZE = 10;
+        let GRID_SIZE = 6;
+        let grid = [];
+        let gridValues = [];
+        let score = 0;
+        let expectedNumber = 1;
+        let gameStarted = false;
+        let cellsCleared = 0;
+        let totalCells = 0;
+        let lastRow = null;
+        let lastCol = null;
+        let level = 1;
+        let phase = 1;
+        let inPhase2 = false;
+        let previousCellIndex = null;
+        let stuckMode = false;
+        let easier_movement = true;
+        let combo67Count = 0;
+        let comboMultiplier = 1;
+        let comboPhase = 0;
+        console.log('[INIT] Combo initialized:', { combo67Count, comboMultiplier, comboPhase });
+
+        const numberClasses = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+        const numberColors = ['#00d4ff', '#39ff14', '#ffff00', '#ff6b00', '#ff00ff', '#bf00ff', '#ff1744'];
+        let selectedFont = 'default';
+
+        function setFont(fontFamily) {
+            selectedFont = fontFamily;
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                if (fontFamily === 'default') {
+                    cell.style.fontFamily = '';
+                } else {
+                    cell.style.fontFamily = fontFamily;
+                }
+            });
+            localStorage.setItem('game67-font', fontFamily);
+        }
+
+        function setTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('game67-theme', themeName);
+        }
+
+        function initializeSettings() {
+            const savedFont = localStorage.getItem('game67-font');
+            const savedTheme = localStorage.getItem('game67-theme');
+
+            if (savedFont) {
+                document.getElementById('font-selector').value = savedFont;
+                setFont(savedFont);
+            }
+
+            if (savedTheme) {
+                document.getElementById('theme-selector').value = savedTheme;
+                setTheme(savedTheme);
+            }
+
+            document.getElementById('font-selector').addEventListener('change', (e) => {
+                setFont(e.target.value);
+            });
+
+            document.getElementById('theme-selector').addEventListener('change', (e) => {
+                setTheme(e.target.value);
+            });
+        }
+
+        function getRandomNumber() {
+            const weightedNumbers = [1,1, 2, 2, 2, 3, 3, 3,4, 4, 5, 5, 6, 7];
+            return weightedNumbers[Math.floor(Math.random() * weightedNumbers.length)];
+        }
+
+        function initGame() {
+            //GRID_SIZE = Math.min(4 + level, MAX_GRID_SIZE);
+            GRID_SIZE = Math.max(GRID_SIZE, Math.min(4 + level, MAX_GRID_SIZE));
+
+            const gridElement = document.getElementById('grid');
+            gridElement.innerHTML = '';
+            grid = [];
+            gridValues = [];
+            expectedNumber = 1;
+            gameStarted = false;
+            cellsCleared = 0;
+            totalCells = GRID_SIZE * GRID_SIZE;
+            lastRow = null;
+            lastCol = null;
+            inPhase2 = false;
+            previousCellIndex = null;
+            stuckMode = false;
+            combo67Count = 0;
+            comboMultiplier = 1;
+            comboPhase = 0;
+            console.log('[INITGAME] Combo reset:', { combo67Count, comboMultiplier, comboPhase });
+
+            gridElement.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
+
+            const fontSize = Math.max(0.8, 1.5 - (GRID_SIZE - 5) * 0.1);
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.style.fontSize = fontSize + 'rem';
+            });
+
+            for (let i = 0; i < totalCells; i++) {
+                const num = getRandomNumber();
+                gridValues.push(num);
+
+                const cell = document.createElement('div');
+                cell.className = 'cell ' + numberClasses[num - 1];
+                cell.textContent = num;
+                cell.dataset.index = i;
+                cell.style.fontSize = fontSize + 'rem';
+                if (selectedFont !== 'default') {
+                    cell.style.fontFamily = selectedFont;
+                }
+                cell.addEventListener('click', () => handleCellClick(i));
+                gridElement.appendChild(cell);
+                grid.push(cell);
+            }
+
+            const randomIndex = Math.floor(Math.random() * totalCells);
+            gridValues[randomIndex] = 1;
+            grid[randomIndex].className = 'cell ' + numberClasses[0];
+            grid[randomIndex].textContent = '1';
+
+            updateDisplay();
+            clearMessage();
+            document.getElementById('progress-bar').style.width = '0%';
+            checkStuck();
+        }
+
+        function getRowCol(index) {
+            return { row: Math.floor(index / GRID_SIZE), col: index % GRID_SIZE };
+        }
+
+        function isValidMove(fromRow, fromCol, toRow, toCol) {
+            const rowDiff = Math.abs(toRow - fromRow);
+            const colDiff = Math.abs(toCol - fromCol);
+            const adjacentOrthogonal = (rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1);
+            const twoDiagonal = (rowDiff === 2 && colDiff === 2);
+
+            if (easier_movement) {
+                const adjacentDiagonal = rowDiff === 1 && colDiff === 1;
+                const twoOrthogonal = (rowDiff === 2 && colDiff === 0) || (rowDiff === 0 && colDiff === 2);
+                return adjacentOrthogonal || twoDiagonal || adjacentDiagonal || twoOrthogonal;
+            }
+
+            return adjacentOrthogonal || twoDiagonal;
+        }
+
+        function getValidMoves(expectedNum) {
+            const valid = [];
+            if (lastRow === null || lastCol === null) {
+                for (let i = 0; i < totalCells; i++) {
+                    if (gridValues[i] === expectedNum) valid.push(i);
+                }
+                return valid;
+            }
+
+            for (let i = 0; i < totalCells; i++) {
+                if (gridValues[i] !== expectedNum) continue;
+                const pos = getRowCol(i);
+                if (isValidMove(lastRow, lastCol, pos.row, pos.col)) {
+                    valid.push(i);
+                }
+            }
+            return valid;
+        }
+
+        function highlightValidMoves() {
+            grid.forEach((cell, index) => {
+                cell.classList.remove('valid-move', 'invalid-move');
+                if (gridValues[index] === 0) return;
+                if (gridValues[index] !== expectedNumber) {
+                    if (lastRow !== null && lastCol !== null) {
+                        cell.classList.add('invalid-move');
+                    }
+                    return;
+                }
+
+                if (lastRow === null || lastCol === null) {
+                    cell.classList.add('valid-move');
+                } else {
+                    const pos = getRowCol(index);
+                    if (isValidMove(lastRow, lastCol, pos.row, pos.col)) {
+                        cell.classList.add('valid-move');
+                    } else {
+                        cell.classList.add('invalid-move');
+                    }
+                }
+            });
+        }
+
+        function handleCellClick(index) {
+            const value = gridValues[index];
+
+            if (value === 0) {
+                checkAllCleared();
+                return;
+            }
+
+            if (stuckMode) {
+                if (value !== 1) {
+                    showPenalty(index, 'Must click on 1!');
+                    return;
+                }
+                stuckMode = false;
+                gameStarted = true;
+                const pos = getRowCol(index);
+                lastRow = pos.row;
+                lastCol = pos.col;
+                expectedNumber = 2;
+                emptyCell(index);
+                clearMessage();
+                updateDisplay();
+                highlightValidMoves();
+                checkStuck();
+                checkAllCleared();
+                return;
+            }
+
+            if (!gameStarted) {
+                if (value !== 1) {
+                    showPenalty(index, 'First click must be 1!');
+                    return;
+                }
+                gameStarted = true;
+                const pos = getRowCol(index);
+                lastRow = pos.row;
+                lastCol = pos.col;
+                collectCell(index);
+                expectedNumber++;
+                updateDisplay();
+                highlightValidMoves();
+                checkStuck();
+                return;
+            }
+
+            const validMoves = getValidMoves(expectedNumber);
+
+            if (value === expectedNumber && validMoves.includes(index)) {
+                const pos = getRowCol(index);
+                lastRow = pos.row;
+                lastCol = pos.col;
+
+                if (inPhase2 && previousCellIndex !== null) {
+                    emptyCell(previousCellIndex);
+                } else if (!inPhase2 && previousCellIndex !== null && gridValues[previousCellIndex] === 1) {
+                    emptyCell(previousCellIndex);
+                }
+
+                if (expectedNumber === 5 && !inPhase2) {
+                    transformGrid(value);
+                    const validMoves6 = getValidMoves(6);
+                    if (validMoves6.length === 0) {
+                        expectedNumber++;
+                        previousCellIndex = index;
+                        collectCell(index);
+                    } else {
+                        console.log('[PHASE2_ENTRY] Before reset:', { combo67Count, comboMultiplier, comboPhase });
+                        combo67Count = 0;
+                        comboMultiplier = 1;
+                        comboPhase = 0;
+                        console.log('[PHASE2_ENTRY] After reset:', { combo67Count, comboMultiplier, comboPhase });
+                        updateComboDisplay();
+                        transformTo67Phase();
+                        inPhase2 = true;
+                        expectedNumber = 6;
+                        showGesture67();
+                        previousCellIndex = index;
+                        collectCell(index);
+                    }
+                } else if (!inPhase2) {
+                    transformGrid(value);
+                    expectedNumber++;
+                    previousCellIndex = index;
+                    collectCell(index);
+                } else {
+                    expectedNumber = expectedNumber === 6 ? 7 : 6;
+                    previousCellIndex = index;
+                    console.log('[67-CLICK] Before increment:', { value, combo67Count });
+                    combo67Count++;
+                    console.log('[67-CLICK] After increment:', { value, combo67Count });
+                    if (value === 7) {
+                        const nextValidMoves = getValidMoves(6);
+                        if (nextValidMoves.length > 0) {
+                            updateComboPhase();
+                        }
+                    }
+                    collectCell(index);
+                }
+
+                updateDisplay();
+                highlightValidMoves();
+                checkStuck();
+            } else {
+                if (value !== expectedNumber) {
+                    showPenalty(index, 'Wrong number!');
+                } else {
+                    showPenalty(index, 'Too far!');
+                }
+            }
+        }
+
+        function transformGrid(clickedValue) {
+            if (clickedValue <= 1) return;
+
+            const transformValue = clickedValue + 1;
+
+            gridValues = gridValues.map(val => {
+                if (val === 0) return 0;
+                if (val === clickedValue - 1) {
+                    return Math.min(transformValue, 7);
+                }
+                return val;
+            });
+
+            refreshGridDisplay();
+        }
+
+        function transformTo67Phase() {
+            gridValues = gridValues.map(val => {
+                if (val === 0) return 0;
+                if (val === 6 || val === 7) return val;
+                return Math.random() < 0.5 ? 6 : 7;
+            });
+
+            refreshGridDisplay();
+        }
+
+        function refreshGridDisplay() {
+            grid.forEach((cell, index) => {
+                const val = gridValues[index];
+                if (val === 0) {
+                    cell.className = 'cell cleared';
+                    cell.textContent = '';
+                } else {
+                    cell.className = 'cell ' + numberClasses[val - 1];
+                    cell.textContent = val;
+                    if (selectedFont !== 'default') {
+                        cell.style.fontFamily = selectedFont;
+                    }
+                }
+            });
+        }
+
+        function emptyCell(index) {
+            const cell = grid[index];
+            if (gridValues[index] === 0) return;
+            gridValues[index] = 0;
+            cell.classList.add('cleared');
+            cell.textContent = '';
+        }
+
+        function collectCell(index) {
+            const cell = grid[index];
+            const value = gridValues[index];
+
+            cell.classList.add('correct-flash');
+            cell.classList.remove('valid-move', 'invalid-move');
+
+            gridValues[index] = 0;
+            cell.classList.add('cleared');
+            cell.textContent = '';
+            cellsCleared++;
+
+            score += value * comboMultiplier;
+
+            updateDisplay();
+            updateProgress();
+
+            setTimeout(() => cell.classList.remove('correct-flash'), 300);
+
+            checkAllCleared();
+        }
+
+        function showPenalty(index, message) {
+            const cell = grid[index];
+            cell.classList.add('shake');
+
+            const msg = document.getElementById('message');
+            msg.textContent = message;
+            msg.className = 'penalty';
+            msg.style.display = 'block';
+
+            setTimeout(() => {
+                cell.classList.remove('shake');
+                msg.style.display = 'none';
+            }, 400);
+        }
+
+        function clearMessage() {
+            const msg = document.getElementById('message');
+            msg.className = '';
+            msg.style.display = 'none';
+        }
+
+        function checkStuck() {
+            if (!gameStarted) return;
+
+            const validMoves = getValidMoves(expectedNumber);
+            const nonEmptyCount = gridValues.filter(v => v !== 0).length;
+
+            if (validMoves.length === 0 && nonEmptyCount > 0) {
+                stuckMode = true;
+                expectedNumber = 1;
+                lastRow = null;
+                lastCol = null;
+                previousCellIndex = null;
+                inPhase2 = false;
+                console.log('[CHECKSTUCK] Before reset:', { combo67Count, comboMultiplier, comboPhase });
+                combo67Count = 0;
+                comboMultiplier = 1;
+                comboPhase = 0;
+                console.log('[CHECKSTUCK] After reset:', { combo67Count, comboMultiplier, comboPhase });
+                updateComboDisplay();
+
+                gridValues = gridValues.map(val => {
+                    if (val === 0) return 0;
+                    return getRandomNumber();
+                });
+
+                const nonEmptyIndices = gridValues.map((val, i) => val !== 0 ? i : -1).filter(i => i !== -1);
+                if (nonEmptyIndices.length > 0) {
+                    const randomIndex = nonEmptyIndices[Math.floor(Math.random() * nonEmptyIndices.length)];
+                    gridValues[randomIndex] = 1;
+                }
+
+                refreshGridDisplay();
+
+                const msg = document.getElementById('message');
+                msg.textContent = '⚠️ STUCK! Click on a cell with 1';
+                msg.className = 'stuck';
+                msg.style.display = 'block';
+
+                highlightValidMoves();
+            }
+        }
+
+        function checkAllCleared() {
+            const nonEmptyCount = gridValues.filter(v => v !== 0).length;
+            if (nonEmptyCount === 0) {
+                showWin();
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('expected').textContent = expectedNumber;
+            updateComboDisplay();
+        }
+
+        function updateProgress() {
+            const percent = (cellsCleared / totalCells) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+        }
+
+        function showComboPopup(text) {
+            const popup = document.getElementById('combo-display');
+            popup.textContent = text;
+            popup.classList.add('show');
+            setTimeout(() => popup.classList.remove('show'), 500);
+        }
+
+        function showGesture67() {
+            console.log('[SHOW_GESTURE67] Phase 2 animation triggered');
+            const gesture = document.getElementById('gesture-display');
+            const leftHand = document.getElementById('gesture-hand-left');
+            const rightHand = document.getElementById('gesture-hand-right');
+            const gestureText = gesture.querySelector('.gesture-text');
+
+            leftHand.textContent = '👋';
+            rightHand.textContent = '👋';
+            gestureText.textContent = '6-7 Mode Activated!';
+
+            gesture.classList.add('show');
+
+            setTimeout(() => {
+                gesture.classList.remove('show');
+            }, 2000);
+        }
+
+        function showComboAnimation(phase, emoji) {
+            const gesture = document.getElementById('gesture-display');
+            const leftHand = document.getElementById('gesture-hand-left');
+            const rightHand = document.getElementById('gesture-hand-right');
+            const gestureText = gesture.querySelector('.gesture-text');
+
+            leftHand.textContent = emoji;
+            rightHand.textContent = emoji;
+
+            const phaseTexts = ['', 'COMBO 2X!', 'COMBO 4X!', 'COMBO 6X!'];
+            gestureText.textContent = phaseTexts[phase];
+
+            gesture.classList.add('show');
+
+            if (phase === 3) {
+                createExplosion();
+            }
+
+            setTimeout(() => {
+                gesture.classList.remove('show');
+            }, 2000);
+        }
+
+        function createExplosion() {
+            const particles = ['✨', '🌟', '💥', '⭐', '⚡', '🔥'];
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+
+            for (let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = particles[Math.floor(Math.random() * particles.length)];
+
+                const angle = (i / 12) * Math.PI * 2;
+                const distance = 150 + Math.random() * 100;
+                const tx = Math.cos(angle) * distance + 'px';
+                const ty = Math.sin(angle) * distance + 'px';
+
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                particle.style.setProperty('--tx', tx);
+                particle.style.setProperty('--ty', ty);
+
+                document.body.appendChild(particle);
+
+                setTimeout(() => {
+                    particle.remove();
+                }, 1200);
+            }
+        }
+
+        function updateComboPhase() {
+            const pairsCount = Math.floor(combo67Count / 2);
+            const oldPhase = comboPhase;
+            let newPhase;
+            let newMultiplier;
+
+            if (pairsCount < 2) {
+                newPhase = 0;
+                newMultiplier = 1;
+            } else if (pairsCount < 4) {
+                newPhase = 1;
+                newMultiplier = 2;
+            } else if (pairsCount < 6) {
+                newPhase = 2;
+                newMultiplier = 4;
+            } else {
+                newPhase = 3;
+                newMultiplier = 6;
+            }
+
+            console.log('[UPDATE_COMBO_PHASE] Before assignment:', { pairsCount, oldPhase, newPhase, newMultiplier });
+            comboPhase = newPhase;
+            comboMultiplier = newMultiplier;
+            console.log('[UPDATE_COMBO_PHASE] After assignment:', { combo67Count, comboPhase, comboMultiplier, oldPhase });
+
+            if (comboPhase > oldPhase) {
+                const emojis = ['', '☝️', '✌️', '🖖'];
+                showComboAnimation(comboPhase, emojis[comboPhase]);
+            }
+
+            updateComboDisplay();
+        }
+
+        function updateComboDisplay() {
+            const comboEl = document.getElementById('combo');
+            if (comboPhase === 0) {
+                comboEl.textContent = '-';
+                comboEl.style.color = '#8892b0';
+            } else {
+                comboEl.textContent = 'X' + (comboPhase === 1 ? 2 : (comboPhase === 2 ? 4 : 6));
+                const colors = ['', '#4ade80', '#ffd700', '#ff6b6b'];
+                comboEl.style.color = colors[comboPhase];
+            }
+        }
+
+        function showWin() {
+            const msg = document.getElementById('message');
+            msg.innerHTML = '🎉 Level ' + level + ' Cleared!<br>Score: <strong>' + score + '</strong>';
+            msg.className = 'win';
+            msg.style.display = 'block';
+
+            setTimeout(() => {
+                level++;
+                initGame();
+            }, 2000);
+        }
+
+        function resetGameEasy() {
+            easier_movement = true;
+            level = 1;
+            score = 0;
+            console.log('[RESET_EASY] Before reset:', { combo67Count, comboMultiplier, comboPhase });
+            combo67Count = 0;
+            comboMultiplier = 1;
+            comboPhase = 0;
+            console.log('[RESET_EASY] After reset:', { combo67Count, comboMultiplier, comboPhase });
+            initGame();
+        }
+
+        function resetGameHard() {
+            easier_movement = false;
+            level = 1;
+            score = 0;
+            console.log('[RESET_HARD] Before reset:', { combo67Count, comboMultiplier, comboPhase });
+            combo67Count = 0;
+            comboMultiplier = 1;
+            comboPhase = 0;
+            console.log('[RESET_HARD] After reset:', { combo67Count, comboMultiplier, comboPhase });
+            initGame();
+        }
+
+        function resetGame() {
+            easier_movement = false;
+            level = 1;
+            score = 0;
+            console.log('[RESET_GAME] Before reset:', { combo67Count, comboMultiplier, comboPhase });
+            combo67Count = 0;
+            comboMultiplier = 1;
+            comboPhase = 0;
+            console.log('[RESET_GAME] After reset:', { combo67Count, comboMultiplier, comboPhase });
+            initGame();
+        }
+
+        initGame();
+        initializeSettings();
+    </script>
+</body>
+</html>

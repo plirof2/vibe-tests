@@ -1,0 +1,25 @@
+Game Rules: 6-7 Dungeon Crawler
+Objective: Clear all 100 cells on a 10x10 grid
+Core Mechanics:
+1. Sequence: Click cells alternating 6 → 7 → 6 → 7
+2. First move: Click any cell to start; game expects opposite number next
+3. Movement: Next cell must be:
+   - Adjacent orthogonally (up/down/left/right) OR
+   - Exactly 2 squares diagonal
+4. Scoring:
+   - Correct: +10 × streak points
+   - Wrong number or invalid move: -10 points
+5. Win: Clear all cells
+Visual Cues:
+- Cyan cells = 6, Gold cells = 7
+- Valid moves glow green, invalid dimmed
+- Combo popup every 5 streaks
+
+
+
+Changes
+- When we start grid cells all have a value from 1 to 7 randomly.
+-The first cell we click must be a 1
+- When we click on a cell (following the rules) the numbers above the number that we are change in all the grid. eg if we were on a 2 and move to 3 then all the 2 will go up +2 so, 2->4. So, all the numbers from our previous cell go up +2 in al grid.
+- Maximum number in a cell is 6 or 7 . This means that the previous rule will not apply if the cell numbers are 6 or 7. Numbers 6 or 7 just dissapear leaving an empty cell. So, the change in numbers are 1>3,2->4,3->5,4->6,5->7, 6->empty , 7->empty
+- if we are out of moves then we can click in whateven cell we want and it becomes a 1 and the remaining grid numbers go again from 6,7 to 1-7.
